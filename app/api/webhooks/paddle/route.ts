@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyPaddleSignature } from '@/lib/identity/paddle-signature'
 import { createAdminClient } from '@/app/lib/supabase/admin'
 import { mapSubscriptionFields } from '@/lib/identity/sub-mapping'
+import { isPremiumStatus, LIVE_SUB_STATUSES } from '@/lib/identity/tier'
 import { welcomeToPremiumEmail, claimPremiumAccountEmail } from '@/app/lib/email/messages'
 import { NOREPLY_FROM } from '@/app/lib/config'
 import { claimAccountOf, fetchPaddleCustomerEmail, provisionUserByEmail, signInLinkFor } from '@/lib/identity/paddle-provision'
@@ -133,6 +134,62 @@ async function handleLifetimeEvent(admin: AdminClient, evt: PaddleEvent): Promis
   return { res: NextResponse.json({ ok: true, effect: out.effect }), userId: out.row.user_id, lifetime }
 }
 
+/**
+ * Write the subscription row only when this event is newer than the one the row
+ * already carries, with the comparison INSIDE the write. A read followed by an
+ * unconditional upsert let two deliveries that arrive together both pass the
+ * check, so the older one could land last (a past_due over the recovery that
+ * followed it). Each statement here is one conditional UPDATE or one INSERT:
+ * 1. update the row whose watermark is older than this event;
+ * 2. else update a row that has no watermark yet (the checkout fast path made it);
+ * 3. else insert the row (first event for this account);
+ * 4. if the insert met an existing row, another delivery or the checkout fast
+ *    path created it a moment ago: try steps 1 and 2 once more.
+ * 'stale' means the row already carries this event or a newer one. An event
+ * with no occurred_at cannot be ordered and is written as before.
+ */
+async function writeInOrder(
+  admin: AdminClient,
+  userId: string,
+  patch: Record<string, unknown>,
+  occurredAt: string | null,
+): Promise<'written' | 'stale' | { error: unknown }> {
+  const table = () => admin.from('user_subscriptions')
+  if (!occurredAt) {
+    const { error } = await table().upsert(patch, { onConflict: 'user_id' })
+    return error ? { error } : 'written'
+  }
+  const overOlder = () => table().update(patch).eq('user_id', userId).lt('last_event_at', occurredAt).select('user_id')
+  const overUnmarked = () => table().update(patch).eq('user_id', userId).is('last_event_at', null).select('user_id')
+  // Steps 1 and 2. NULL never matches `<`, so a row with no watermark needs its own statement.
+  const overExisting = async (): Promise<'written' | 'none' | { error: unknown }> => {
+    for (const attempt of [overOlder, overUnmarked]) {
+      const { data, error } = await attempt()
+      if (error) return { error }
+      if (data && data.length > 0) return 'written'
+    }
+    return 'none'
+  }
+
+  const first = await overExisting()
+  if (first !== 'none') return first
+
+  const created = await table().insert(patch)
+  if (!created.error) return 'written'
+  // 23505 = a unique column is taken. Anything else is a real failure.
+  if ((created.error as { code?: string }).code !== '23505') return { error: created.error }
+
+  const again = await overExisting()
+  if (again !== 'none') return again
+
+  // The account's row exists and is not older: stale. No row for the account
+  // means the clash was on paddle_subscription_id (another account holds this
+  // subscription), which is a failure, not a stale event.
+  const { data: own, error: ownErr } = await table().select('user_id').eq('user_id', userId).maybeSingle()
+  if (ownErr) return { error: ownErr }
+  return own ? 'stale' : { error: created.error }
+}
+
 async function handleSubscriptionEvent(admin: AdminClient, evt: PaddleEvent): Promise<Handled> {
   const data: any = evt.data ?? {}
   const fields = mapSubscriptionFields(data)
@@ -191,11 +248,41 @@ async function handleSubscriptionEvent(admin: AdminClient, evt: PaddleEvent): Pr
   // the "welcome to Premium" email fire ONLY on a real non-active→active
   // transition — so an existing subscriber is never re-welcomed on a renewal
   // (active→active) or any later active event.
-  const { data: existing } = await admin
+  const { data: existing, error: readErr } = await admin
     .from('user_subscriptions')
-    .select('status, last_event_at')
+    .select('status, last_event_at, paddle_subscription_id')
     .eq('user_id', userId)
     .maybeSingle()
+  // Without the row the checks below cannot run, and a blind write could cancel
+  // a paying customer. Paddle re-delivers.
+  if (readErr) {
+    console.error('[paddle webhook] subscription read failed:', readErr)
+    return { res: NextResponse.json({ error: 'read failed' }, { status: 500 }) }
+  }
+
+  // One row per account, but an account can hold two Paddle subscriptions: a
+  // card fails, the subscription goes past_due, the site offers Premium again
+  // and the customer buys a new one. When Paddle later gives up on the old one
+  // its `canceled` must not overwrite the row of the subscription still being
+  // paid (the nightly reconcile skips canceled rows, so nothing would heal it
+  // before the next renewal). A row that tracks a live subscription is replaced
+  // only by another subscription's PREMIUM event; that other subscription's
+  // past_due / paused / canceled is ignored.
+  const storedSubId: string | null = existing?.paddle_subscription_id ?? null
+  if (
+    storedSubId &&
+    fields.paddle_subscription_id &&
+    storedSubId !== fields.paddle_subscription_id &&
+    LIVE_SUB_STATUSES.includes(existing?.status) &&
+    !isPremiumStatus(fields.status)
+  ) {
+    console.error(
+      '[paddle webhook] ignored', evt.event_type, fields.status, 'for', fields.paddle_subscription_id,
+      '— the row tracks live subscription', storedSubId,
+    )
+    return { res: NextResponse.json({ ok: true, ignored: 'other_subscription' }), userId }
+  }
+
   if (
     occurredAt &&
     existing?.last_event_at &&
@@ -219,16 +306,16 @@ async function handleSubscriptionEvent(admin: AdminClient, evt: PaddleEvent): Pr
     ...fields,
   }
 
-  const { error } = await admin
-    .from('user_subscriptions')
-    .upsert(patch, { onConflict: 'user_id' })
+  const written = await writeInOrder(admin, userId, patch, occurredAt)
 
   // A failed write must NOT 200 — Paddle's retry schedule is the recovery
   // mechanism for transient DB errors.
-  if (error) {
-    console.error('[paddle webhook] upsert failed:', error)
+  if (typeof written === 'object') {
+    console.error('[paddle webhook] upsert failed:', written.error)
     return { res: NextResponse.json({ error: 'write failed' }, { status: 500 }) }
   }
+  // A newer event landed between the read above and this write.
+  if (written === 'stale') return { res: NextResponse.json({ ok: true, stale: true }), userId }
 
   // Anonymous conversion/churn counters (no user id, no email — just a
   // count plus the prior status so dashboards can split new signups from
