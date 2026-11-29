@@ -39,8 +39,12 @@ export async function getEntitlement(req: Request): Promise<Entitlement> {
       .eq('token', token)
       .eq('revoked', false)
       .maybeSingle()
-    // bad/revoked token. A failed read is not labelled: "your token changed" would be wrong.
-    if (!key) return keyError ? { tier: 'anonymous', userId: null } : { tier: 'anonymous', userId: null, tokenUnknown: true }
+    // A failed read proves nothing about the token: reading it as anonymous
+    // handed a paying customer the upgrade placeholder as a successful install.
+    // Throw like getPremiumForUser does, so the premium gate answers a retryable 503.
+    if (keyError) throw keyError
+    // bad/revoked token.
+    if (!key) return { tier: 'anonymous', userId: null, tokenUnknown: true }
     // Fire-and-forget usage stamp so leaked-token anomalies are detectable.
     void admin
       .from('user_api_keys')

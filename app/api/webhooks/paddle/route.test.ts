@@ -23,6 +23,8 @@ let linkFails = false
 // Every select().eq() the handler makes, as [table, column, value]. The reads
 // themselves ignore the filter; this is what proves which column was asked.
 const reads: unknown[][] = []
+// Makes the subscription-row read fail (a database blip).
+let readFails = false
 
 vi.mock('@/app/lib/supabase/admin', () => ({
   createAdminClient: () => ({
@@ -32,6 +34,7 @@ vi.mock('@/app/lib/supabase/admin', () => ({
           reads.push([table, col, val])
           return {
             maybeSingle: () => {
+              if (readFails) return Promise.resolve({ data: null, error: { message: 'read failed' } })
               const snapshot = row ? { ...row } : null
               return new Promise((resolve) => setTimeout(() => resolve({ data: snapshot, error: null }), 5))
             },
@@ -43,10 +46,40 @@ vi.mock('@/app/lib/supabase/admin', () => ({
         row = { ...(row ?? {}), ...patch }
         return { error: null }
       },
+      // The first event for an account creates its row; a second insert meets
+      // the unique user_id, as it would in Postgres.
+      insert: async (patch: Record<string, unknown>) => {
+        if (row) return { error: { code: '23505', message: 'duplicate key' } }
+        upserts.push(patch)
+        row = { ...patch }
+        return { error: null }
+      },
       update: (patch: Record<string, unknown>) => ({
         eq: (col: string, val: unknown) => ({
+          // The ordered row write: one synchronous check-and-set, only over a
+          // row whose watermark is older than the event.
+          lt: (col2: string, val2: string) => ({
+            select: async () => {
+              const stored = row?.[col2]
+              if (row && stored != null && new Date(String(stored)).getTime() < new Date(val2).getTime()) {
+                upserts.push(patch)
+                row = { ...row, ...patch }
+                return { data: [{ user_id: row.user_id }], error: null }
+              }
+              return { data: [], error: null }
+            },
+          }),
           is: (col2: string, val2: unknown) => ({
             select: async () => {
+              // The ordered row write over a row that has no watermark yet.
+              if (col2 === 'last_event_at') {
+                if (row && row.last_event_at == null) {
+                  upserts.push(patch)
+                  row = { ...row, ...patch }
+                  return { data: [{ user_id: row.user_id }], error: null }
+                }
+                return { data: [], error: null }
+              }
               claims.attempted++
               claims.filters.push([table, col, val, col2, val2])
               if (claimFails) return { data: null, error: { message: 'claim failed' } }
@@ -149,6 +182,7 @@ beforeEach(() => {
   linkCalls.length = 0
   linkFails = false
   reads.length = 0
+  readFails = false
   for (const k of Object.keys(users)) delete users[k]
   users.u1 = { email: 'buyer@example.com', user_metadata: {} }
   process.env.PADDLE_WEBHOOK_SECRET = SECRET
@@ -400,5 +434,121 @@ describe('POST /api/webhooks/paddle anonymous checkout customer lookup', () => {
     expect(upserts).toHaveLength(1)
     expect(row).toMatchObject({ user_id: 'u1', status: 'active', last_event_at: '2026-09-24T08:19:05.000Z' })
     expect(sentSubjects()).toEqual([])
+  })
+})
+
+// One row per account, and an account can hold two Paddle subscriptions (a card
+// fails, the old one sits past_due, the customer buys a new one).
+function subEvent(o: { id: string; status: string; at: string; type?: string }) {
+  return JSON.stringify({
+    event_type: o.type ?? `subscription.${o.status === 'active' ? 'updated' : o.status}`,
+    occurred_at: o.at,
+    data: {
+      id: o.id,
+      status: o.status,
+      customer_id: 'ctm_1',
+      custom_data: { user_id: 'u1' },
+      current_billing_period: { ends_at: '2026-12-24T08:19:04Z' },
+      items: [{ price: { billing_cycle: { interval: 'month' } } }],
+    },
+  })
+}
+
+describe('POST /api/webhooks/paddle two subscriptions on one account', () => {
+  const paying = () => ({
+    user_id: 'u1',
+    status: 'active',
+    paddle_subscription_id: 'sub_new',
+    paddle_customer_id: 'ctm_1',
+    last_event_at: '2026-11-25T10:00:00.000Z',
+    welcome_claimed_at: '2026-08-01T00:00:00Z',
+  })
+
+  it("the old subscription's cancel never touches the row of the one still being paid", async () => {
+    row = paying()
+    const res = await post(subEvent({ id: 'sub_old', status: 'canceled', at: '2026-12-01T00:00:00.000Z' }))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true, ignored: 'other_subscription' })
+    expect(upserts).toEqual([])
+    expect(row).toEqual(paying())
+  })
+
+  it("the old subscription's past_due and paused are ignored the same way", async () => {
+    row = paying()
+    await post(subEvent({ id: 'sub_old', status: 'past_due', at: '2026-12-01T00:00:00.000Z' }))
+    await post(subEvent({ id: 'sub_old', status: 'paused', at: '2026-12-02T00:00:00.000Z' }))
+    expect(upserts).toEqual([])
+    expect(row).toEqual(paying())
+  })
+
+  it('the whole story: past_due, a new purchase takes the row over, then the old one is cancelled', async () => {
+    row = { ...paying(), status: 'past_due', paddle_subscription_id: 'sub_old' }
+    expect((await post(subEvent({ id: 'sub_new', status: 'active', at: '2026-11-26T00:00:00.000Z', type: 'subscription.activated' }))).status).toBe(200)
+    expect(row).toMatchObject({ status: 'active', paddle_subscription_id: 'sub_new' })
+    expect((await post(subEvent({ id: 'sub_old', status: 'canceled', at: '2026-12-10T00:00:00.000Z' }))).status).toBe(200)
+    expect(row).toMatchObject({ status: 'active', paddle_subscription_id: 'sub_new', last_event_at: '2026-11-26T00:00:00.000Z' })
+  })
+
+  it("the row's OWN subscription still cancels", async () => {
+    row = paying()
+    const res = await post(subEvent({ id: 'sub_new', status: 'canceled', at: '2026-12-01T00:00:00.000Z' }))
+    expect(res.status).toBe(200)
+    expect(row).toMatchObject({ status: 'canceled', paddle_subscription_id: 'sub_new' })
+  })
+
+  it('a row that tracks a finished subscription is not protected: another subscription may write it', async () => {
+    row = { ...paying(), status: 'canceled', paddle_subscription_id: 'sub_old' }
+    await post(subEvent({ id: 'sub_new', status: 'past_due', at: '2026-12-01T00:00:00.000Z' }))
+    expect(row).toMatchObject({ status: 'past_due', paddle_subscription_id: 'sub_new' })
+  })
+
+  it('a row read that fails answers 500 and writes nothing, so Paddle re-delivers', async () => {
+    row = paying()
+    readFails = true
+    const res = await post(subEvent({ id: 'sub_new', status: 'canceled', at: '2026-12-01T00:00:00.000Z' }))
+    expect(res.status).toBe(500)
+    expect(upserts).toEqual([])
+    expect(row).toEqual(paying())
+  })
+})
+
+describe('POST /api/webhooks/paddle events that arrive together land in order', () => {
+  const start = () => ({
+    user_id: 'u1',
+    status: 'active',
+    paddle_subscription_id: 'sub_1',
+    paddle_customer_id: 'ctm_1',
+    last_event_at: '2026-11-24T00:00:00.000Z',
+    welcome_claimed_at: '2026-08-01T00:00:00Z',
+  })
+
+  // Both deliveries read the row before either writes, so both pass the stale
+  // check. The recovery (newer) writes first; the past_due (older) must not land.
+  it('an older past_due delivered with the recovery that followed it does not win', async () => {
+    row = start()
+    const [newer, older] = await Promise.all([
+      post(subEvent({ id: 'sub_1', status: 'active', at: '2026-11-24T23:50:00.000Z' })),
+      post(subEvent({ id: 'sub_1', status: 'past_due', at: '2026-11-24T23:45:00.000Z' })),
+    ])
+    expect(newer.status).toBe(200)
+    expect(older.status).toBe(200)
+    expect(await older.json()).toEqual({ ok: true, stale: true })
+    expect(upserts).toHaveLength(1)
+    expect(row).toMatchObject({ status: 'active', last_event_at: '2026-11-24T23:50:00.000Z' })
+  })
+
+  it('the other arrival order ends in the same state', async () => {
+    row = start()
+    await Promise.all([
+      post(subEvent({ id: 'sub_1', status: 'past_due', at: '2026-11-24T23:45:00.000Z' })),
+      post(subEvent({ id: 'sub_1', status: 'active', at: '2026-11-24T23:50:00.000Z' })),
+    ])
+    expect(row).toMatchObject({ status: 'active', last_event_at: '2026-11-24T23:50:00.000Z' })
+  })
+
+  it('a row the checkout fast path made (no watermark yet) takes the first event', async () => {
+    row = { user_id: 'u1', status: 'active', welcome_claimed_at: '2026-08-01T00:00:00Z' }
+    await post(subEvent({ id: 'sub_1', status: 'active', at: '2026-11-24T23:50:00.000Z' }))
+    expect(row).toMatchObject({ paddle_subscription_id: 'sub_1', last_event_at: '2026-11-24T23:50:00.000Z' })
   })
 })

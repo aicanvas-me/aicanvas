@@ -10,6 +10,8 @@ const rows: { user_api_keys: Row; user_subscriptions: Row } = {
 }
 // Lifetime rows are a list (a user may hold a purchase and a gift).
 let lifetimeRows: Record<string, unknown>[] = []
+// Makes the token lookup itself fail (a database blip), not miss.
+let keyReadFails = false
 function table(name: keyof typeof rows | 'user_lifetime_access') {
   const filters: [string, unknown][] = []
   const matches = (row: Record<string, unknown>) => filters.every(([c, v]) => !(c in row) || row[c] === v)
@@ -20,6 +22,7 @@ function table(name: keyof typeof rows | 'user_lifetime_access') {
       return q
     },
     maybeSingle: async () => {
+      if (name === 'user_api_keys' && keyReadFails) return { data: null, error: { message: 'connection reset' } }
       const row = rows[name as keyof typeof rows]
       const hit = row !== null && matches(row)
       return { data: hit ? row : null, error: null }
@@ -47,6 +50,7 @@ beforeEach(() => {
   rows.user_api_keys = null
   rows.user_subscriptions = null
   lifetimeRows = []
+  keyReadFails = false
 })
 
 describe('getEntitlement (token path)', () => {
@@ -63,6 +67,13 @@ describe('getEntitlement (token path)', () => {
 
   it('an unknown token is anonymous, flagged so the registry can say it changed', async () => {
     expect(await getEntitlement(req())).toEqual({ tier: 'anonymous', userId: null, tokenUnknown: true })
+  })
+
+  it('a token lookup that FAILS throws, never anonymous: a paying customer must not get the upgrade placeholder', async () => {
+    rows.user_api_keys = { user_id: 'u1' }
+    rows.user_subscriptions = { status: 'active', current_period_end: null }
+    keyReadFails = true
+    await expect(getEntitlement(req())).rejects.toMatchObject({ message: 'connection reset' })
   })
 
   it('a revoked token is anonymous even with an active subscription', async () => {

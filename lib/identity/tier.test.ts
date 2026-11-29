@@ -35,6 +35,17 @@ describe('isPremiumNow', () => {
   it('active with no recorded period end trusts the status', () => {
     expect(isPremiumNow('active', null, now)).toBe(true)
   })
+  it('active stays premium for 48 hours past the period end, so a renewal never reads as free', () => {
+    expect(isPremiumNow('active', '2026-06-12T11:59:00Z', now)).toBe(true)
+    expect(isPremiumNow('active', '2026-06-10T12:00:01Z', now)).toBe(true)
+  })
+  it('active more than 48 hours past the period end is NOT premium', () => {
+    expect(isPremiumNow('active', '2026-06-10T11:59:59Z', now)).toBe(false)
+  })
+  it('the grace never applies to a non-premium status: past_due right at the period end is free', () => {
+    expect(isPremiumNow('past_due', '2026-06-12T11:59:00Z', now)).toBe(false)
+    expect(isPremiumNow('canceled', '2026-06-12T11:59:00Z', now)).toBe(false)
+  })
   it('non-premium statuses are never premium', () => {
     expect(isPremiumNow('canceled', '2027-01-01T00:00:00Z', now)).toBe(false)
     expect(isPremiumNow('none', null, now)).toBe(false)
