@@ -25,6 +25,9 @@ let linkFails = false
 const reads: unknown[][] = []
 // Makes the subscription-row read fail (a database blip).
 let readFails = false
+// A row the checkout fast path writes in the instant before the webhook's
+// insert: the insert then meets it, as two writers racing would.
+let rowLandsBeforeInsert: Record<string, unknown> | null = null
 
 vi.mock('@/app/lib/supabase/admin', () => ({
   createAdminClient: () => ({
@@ -49,6 +52,10 @@ vi.mock('@/app/lib/supabase/admin', () => ({
       // The first event for an account creates its row; a second insert meets
       // the unique user_id, as it would in Postgres.
       insert: async (patch: Record<string, unknown>) => {
+        if (rowLandsBeforeInsert) {
+          row = rowLandsBeforeInsert
+          rowLandsBeforeInsert = null
+        }
         if (row) return { error: { code: '23505', message: 'duplicate key' } }
         upserts.push(patch)
         row = { ...patch }
@@ -183,6 +190,7 @@ beforeEach(() => {
   linkFails = false
   reads.length = 0
   readFails = false
+  rowLandsBeforeInsert = null
   for (const k of Object.keys(users)) delete users[k]
   users.u1 = { email: 'buyer@example.com', user_metadata: {} }
   process.env.PADDLE_WEBHOOK_SECRET = SECRET
@@ -544,6 +552,13 @@ describe('POST /api/webhooks/paddle events that arrive together land in order', 
       post(subEvent({ id: 'sub_1', status: 'active', at: '2026-11-24T23:50:00.000Z' })),
     ])
     expect(row).toMatchObject({ status: 'active', last_event_at: '2026-11-24T23:50:00.000Z' })
+  })
+
+  it('a fast-path row that lands in the instant before the insert still takes the event', async () => {
+    rowLandsBeforeInsert = { user_id: 'u1', status: 'active', welcome_claimed_at: '2026-08-01T00:00:00Z' }
+    const res = await post(subEvent({ id: 'sub_1', status: 'active', at: '2026-11-24T23:50:00.000Z' }))
+    expect(await res.json()).toEqual({ ok: true })
+    expect(row).toMatchObject({ paddle_subscription_id: 'sub_1', last_event_at: '2026-11-24T23:50:00.000Z' })
   })
 
   it('a row the checkout fast path made (no watermark yet) takes the first event', async () => {

@@ -143,8 +143,8 @@ async function handleLifetimeEvent(admin: AdminClient, evt: PaddleEvent): Promis
  * 1. update the row whose watermark is older than this event;
  * 2. else update a row that has no watermark yet (the checkout fast path made it);
  * 3. else insert the row (first event for this account);
- * 4. if the insert met an existing row, another delivery created it a moment
- *    ago: try step 1 once more.
+ * 4. if the insert met an existing row, another delivery or the checkout fast
+ *    path created it a moment ago: try steps 1 and 2 once more.
  * 'stale' means the row already carries this event or a newer one. An event
  * with no occurred_at cannot be ordered and is written as before.
  */
@@ -160,23 +160,27 @@ async function writeInOrder(
     return error ? { error } : 'written'
   }
   const overOlder = () => table().update(patch).eq('user_id', userId).lt('last_event_at', occurredAt).select('user_id')
+  const overUnmarked = () => table().update(patch).eq('user_id', userId).is('last_event_at', null).select('user_id')
+  // Steps 1 and 2. NULL never matches `<`, so a row with no watermark needs its own statement.
+  const overExisting = async (): Promise<'written' | 'none' | { error: unknown }> => {
+    for (const attempt of [overOlder, overUnmarked]) {
+      const { data, error } = await attempt()
+      if (error) return { error }
+      if (data && data.length > 0) return 'written'
+    }
+    return 'none'
+  }
 
-  const first = await overOlder()
-  if (first.error) return { error: first.error }
-  if (first.data && first.data.length > 0) return 'written'
-
-  const unmarked = await table().update(patch).eq('user_id', userId).is('last_event_at', null).select('user_id')
-  if (unmarked.error) return { error: unmarked.error }
-  if (unmarked.data && unmarked.data.length > 0) return 'written'
+  const first = await overExisting()
+  if (first !== 'none') return first
 
   const created = await table().insert(patch)
   if (!created.error) return 'written'
   // 23505 = a unique column is taken. Anything else is a real failure.
   if ((created.error as { code?: string }).code !== '23505') return { error: created.error }
 
-  const again = await overOlder()
-  if (again.error) return { error: again.error }
-  if (again.data && again.data.length > 0) return 'written'
+  const again = await overExisting()
+  if (again !== 'none') return again
 
   // The account's row exists and is not older: stale. No row for the account
   // means the clash was on paddle_subscription_id (another account holds this
