@@ -34,7 +34,7 @@ import { RailFooter } from '@/app/components/RailFooter'
 import { ICON_GRID_CLASS } from '../_lib/tile-grid'
 import type { IconGridMeta, IconMarkupMap, IconMeta, IconStyle } from '../_lib/types'
 import { ColourControl } from './ColourControl'
-import { IconTile } from './IconTile'
+import { IconTile, TileLookContext } from './IconTile'
 import { StylePicker } from './StylePicker'
 import { TuneSlider } from './TuneSlider'
 import { useIconVariant } from './useIconVariant'
@@ -304,6 +304,20 @@ export function IconsOverview({
   const gridSize = useDeferredValue(size)
   const gridWeight = useDeferredValue(weight)
   const gridColour = useDeferredValue(colour)
+  // A style switch redraws every tile, so it renders in the background too, art and style as one pair.
+  const variant = useMemo(() => ({ data, style }), [data, style])
+  const gridVariant = useDeferredValue(variant)
+  const gridLook = useMemo(
+    () => ({
+      size: gridSize,
+      weight: gridWeight,
+      colour: gridColour,
+      exportColour: colourOverride,
+      exportSize: gridSize,
+      style: gridVariant.style,
+    }),
+    [gridSize, gridWeight, gridColour, colourOverride, gridVariant.style],
+  )
   const grid = useMemo(
     () => (
       visible.length > 0 ? (
@@ -319,13 +333,8 @@ export function IconsOverview({
                     <IconTile
                       key={icon.name}
                       icon={icon}
-                      markup={data[icon.name] ?? lineIcons[icon.name] ?? ''}
-                      size={gridSize}
-                      weight={gridWeight}
-                      colour={gridColour}
-                      exportColour={colourOverride}
-                      style={style}
-                      href={`/icons/${icon.name}${settingsQuery}`}
+                      markup={gridVariant.data[icon.name] ?? lineIcons[icon.name] ?? ''}
+                      liveQuery
                     />
                   ))}
                 </div>
@@ -339,7 +348,7 @@ export function IconsOverview({
           </div>
         )
     ),
-    [visible.length, grouped, data, lineIcons, gridSize, gridWeight, gridColour, colourOverride, style, settingsQuery],
+    [visible.length, grouped, gridVariant.data, lineIcons],
   )
 
   return (
@@ -496,7 +505,7 @@ export function IconsOverview({
           <p className="px-4 pb-3 text-xs font-normal text-sand-600 dark:text-sand-400">Size, weight and colour apply to SVG downloads. In code, set them on each icon.</p>
         </section>
 
-        {grid}
+        <TileLookContext.Provider value={gridLook}>{grid}</TileLookContext.Provider>
       </PageFrame>
     </main>
     <RailFooter />
