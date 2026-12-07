@@ -6,6 +6,7 @@ import { generateIconRegistry } from './icon-registry.mjs'
 import { ICON_RUNTIME_NOTICE, LINE_ICON_NOTICE } from './lib/icon-notice.mjs'
 
 const MARKER = ['AICANVAS', 'PREMIUM', 'DO', 'NOT', 'COMMIT'].join('-')
+const BASE_IMPORTS = "import { forwardRef } from 'react'\nimport type {\n  SVGProps,\n} from 'react'\n"
 const NAMES = ['search', 'image-sparkle', 'map']
 const STYLES = [
   { suffix: '', componentSuffix: '', style: 'line', path: 'M1 1L2 2' },
@@ -40,7 +41,7 @@ beforeEach(() => {
   sourceDir = join(workDir, 'source')
   outDir = join(workDir, 'output')
   mkdirSync(join(sourceDir, 'react/icons'), { recursive: true })
-  writeFileSync(join(sourceDir, 'react/IconBase.tsx'), `// ${MARKER}\nexport const createIcon = () => null\n`)
+  writeFileSync(join(sourceDir, 'react/IconBase.tsx'), `// ${MARKER}\n${BASE_IMPORTS}export const createIcon = () => null\n`)
   // A package barrel must never be shipped as an icon.
   writeFileSync(join(sourceDir, 'react/icons/index.ts'), 'export {}\n')
   for (const name of NAMES) {
@@ -82,7 +83,7 @@ describe('icon registry generator', () => {
     expect(base.name).toBe('icon-base')
     expect(base.files).toEqual([{
       path: 'components/icons/IconBase.tsx',
-      content: `// ${ICON_RUNTIME_NOTICE}\nexport const createIcon = () => null\n`,
+      content: `${BASE_IMPORTS}// ${ICON_RUNTIME_NOTICE}\nexport const createIcon = () => null\n`,
       type: 'registry:ui',
       target: 'components/icons/IconBase.tsx',
     }])
@@ -152,20 +153,21 @@ describe('icon registry generator', () => {
         const filename = file.target.split('/').at(-1)!
         const original = readFileSync(join(sourceDir, 'react/icons', filename), 'utf8')
         const notice = /-(?:duotone|solid)\.tsx$/.test(filename) ? '' : `// ${LINE_ICON_NOTICE}\n`
-        const expected = notice + original.split('\n').filter((line) => !line.startsWith('//')).join('\n')
-          .replace("from '../IconBase'", "from './IconBase'")
+        const expected = original.split('\n').filter((line) => !line.startsWith('//')).join('\n')
+          .replace("from '../IconBase'\n", `from './IconBase'\n${notice}`)
         expect(file.content).toBe(expected)
         expect(file.content).toMatch(/export const \w+Icon = \w+\n$/)
       }
     }
   })
 
-  it('opens every Line file and the runtime with the licence notice, and no paid style file', () => {
+  // The shadcn CLI drops leading comments, so the notice sits after the imports.
+  it('puts the licence notice after the imports of every Line file and the runtime, and no paid style file', () => {
     generateIconRegistry({ sourceDir, outDir })
-    expect(readItem('icon-base').files[0].content.split('\n')[0]).toBe(`// ${ICON_RUNTIME_NOTICE}`)
+    expect(readItem('icon-base').files[0].content.split('\n')[4]).toBe(`// ${ICON_RUNTIME_NOTICE}`)
     for (const name of NAMES) {
       const line = readItem(`icon-${name}`).files[0].content
-      expect(line.split('\n')[0]).toBe(`// ${LINE_ICON_NOTICE}`)
+      expect(line.split('\n').slice(0, 2)).toEqual(["import { createIcon } from './IconBase'", `// ${LINE_ICON_NOTICE}`])
       expect(line.split(LINE_ICON_NOTICE)).toHaveLength(2)
       for (const { suffix } of STYLES.slice(1)) {
         const paid = readItem(`icon-${name}${suffix}`).files[0].content
@@ -173,7 +175,10 @@ describe('icon registry generator', () => {
         expect(paid).not.toContain('aicanvas.me')
       }
     }
-    for (const file of readItem('icons').files) expect(file.content).toMatch(/^\/\/ AI Canvas (Line icon|icon runtime) \(aicanvas\.me\)\./)
+    for (const file of readItem('icons').files) {
+      expect(file.content).toMatch(/^\/\/ AI Canvas (Line icon|icon runtime) \(aicanvas\.me\)\./m)
+      expect(file.content).not.toMatch(/^\/\//)
+    }
     expect(LINE_ICON_NOTICE.length + 3).toBeLessThanOrEqual(100)
     expect(LINE_ICON_NOTICE).not.toMatch(/[\u2013\u2014\n]/)
   })
