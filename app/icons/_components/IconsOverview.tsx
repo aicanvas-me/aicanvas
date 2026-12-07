@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from '@/app/_icons/icons/rotate-ccw'
 import { Check } from '@/app/_icons/icons/check'
 import { Copy } from '@/app/_icons/icons/copy'
@@ -300,6 +300,48 @@ export function IconsOverview({
     setTimeout(() => setInstallCopied(false), 2000)
   }
 
+  // The sliders move at once; the tiles follow a beat later (deferred), so dragging stays smooth.
+  const gridSize = useDeferredValue(size)
+  const gridWeight = useDeferredValue(weight)
+  const gridColour = useDeferredValue(colour)
+  const grid = useMemo(
+    () => (
+      visible.length > 0 ? (
+          <div className="mt-8 space-y-8">
+            {grouped.map((group) => (
+              <section key={group.slug} aria-labelledby={`icons-${group.slug}`}>
+                <h2 id={`icons-${group.slug}`} className="mb-3 text-sm font-bold text-sand-900 dark:text-sand-50">
+                  {group.label}
+                  <span className="ml-2 font-normal text-sand-600 dark:text-sand-400">{group.icons.length}</span>
+                </h2>
+                <div className={ICON_GRID_CLASS}>
+                  {group.icons.map((icon) => (
+                    <IconTile
+                      key={icon.name}
+                      icon={icon}
+                      markup={data[icon.name] ?? lineIcons[icon.name] ?? ''}
+                      size={gridSize}
+                      weight={gridWeight}
+                      colour={gridColour}
+                      exportColour={colourOverride}
+                      style={style}
+                      href={`/icons/${icon.name}${settingsQuery}`}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-20 text-center">
+            <p className="text-lg font-bold text-sand-900 dark:text-sand-50">No icons found</p>
+            <p className="mt-1 text-sm text-sand-600 dark:text-sand-400">Try another name or tag.</p>
+          </div>
+        )
+    ),
+    [visible.length, grouped, data, lineIcons, gridSize, gridWeight, gridColour, colourOverride, style, settingsQuery],
+  )
+
   return (
     <>
     {/* shrink-0: in the flex scroll column a shrinking main clipped its own
@@ -454,38 +496,7 @@ export function IconsOverview({
           <p className="px-4 pb-3 text-xs font-normal text-sand-600 dark:text-sand-400">Size, weight and colour apply to SVG downloads. In code, set them on each icon.</p>
         </section>
 
-        {visible.length > 0 ? (
-          <div className="mt-8 space-y-8">
-            {grouped.map((group) => (
-              <section key={group.slug} aria-labelledby={`icons-${group.slug}`}>
-                <h2 id={`icons-${group.slug}`} className="mb-3 text-sm font-bold text-sand-900 dark:text-sand-50">
-                  {group.label}
-                  <span className="ml-2 font-normal text-sand-600 dark:text-sand-400">{group.icons.length}</span>
-                </h2>
-                <div className={ICON_GRID_CLASS}>
-                  {group.icons.map((icon) => (
-                    <IconTile
-                      key={icon.name}
-                      icon={icon}
-                      markup={data[icon.name] ?? lineIcons[icon.name] ?? ''}
-                      size={size}
-                      weight={weight}
-                      colour={colour}
-                      exportColour={colourOverride}
-                      style={style}
-                      href={`/icons/${icon.name}${settingsQuery}`}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-20 text-center">
-            <p className="text-lg font-bold text-sand-900 dark:text-sand-50">No icons found</p>
-            <p className="mt-1 text-sm text-sand-600 dark:text-sand-400">Try another name or tag.</p>
-          </div>
-        )}
+        {grid}
       </PageFrame>
     </main>
     <RailFooter />
