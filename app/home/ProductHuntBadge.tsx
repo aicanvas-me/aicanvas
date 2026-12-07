@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { track } from '../lib/analytics'
 
 // The Product Hunt launch badge above the hero. Product Hunt forbids asking for
-// votes in any wording, so it only links to the launch; the ribbon carries the code.
+// votes in any wording, so it only links to the launch.
 // It shows only during the launch day; ?ph=1 previews it at any time.
 
 const PH_URL = 'https://www.producthunt.com/posts/ai-canvas-3'
