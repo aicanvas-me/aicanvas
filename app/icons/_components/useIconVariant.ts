@@ -65,5 +65,7 @@ export function useIconVariant(initialLine: IconMarkupMap, style: IconStyle, loa
     }
   }, [failedStyles, lockedStyles, loadFullLine, style])
 
-  return { data, loading, ready }
+  // A paid style not loaded yet or locked shows raster previews, which weight cannot change
+  const preview = style !== 'line' && !cached
+  return { data, loading, ready, preview }
 }

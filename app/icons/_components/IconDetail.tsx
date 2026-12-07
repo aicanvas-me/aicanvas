@@ -14,7 +14,7 @@ import { useTheme } from '@/app/components/ThemeProvider'
 import { RailFooter } from '@/app/components/RailFooter'
 import { ICON_CATEGORIES, ICON_CATEGORY_COUNTS, ICON_CATEGORY_LABELS, type IconCategorySlug } from '../_lib/categories'
 import { iconInstallCommand, MASKED_INSTALL_TOKEN } from '../_lib/constants'
-import { DARK_PREVIEW_COLOUR, FIXED_WEIGHT, LIGHT_PREVIEW_COLOUR } from '../_lib/constants'
+import { DARK_PREVIEW_COLOUR, FIXED_WEIGHT, PREVIEW_WEIGHT, LIGHT_PREVIEW_COLOUR } from '../_lib/constants'
 import { iconLead, ICON_WEIGHTS, takesStroke, titleCase, type IconWeight } from '../_lib/icon-utils'
 import { fromIconQuery, SIZE_MAX, SIZE_MIN, SIZE_STEP, toIconQuery } from '../_lib/settings-query'
 import { ICON_DEFAULTS, isSeeded, storeSettings, storedSettings } from '../_lib/settings-store'
@@ -85,7 +85,7 @@ export function IconDetail({
   const [previewSurface, setPreviewSurface] = useState<'dark' | 'light'>(theme)
   const siteColour = colourOverride ?? (theme === 'dark' ? DARK_PREVIEW_COLOUR : LIGHT_PREVIEW_COLOUR)
   const previewColour = colourOverride ?? (previewSurface === 'dark' ? DARK_PREVIEW_COLOUR : LIGHT_PREVIEW_COLOUR)
-  const { data, loading, ready } = useIconVariant(lineIcons, style)
+  const { data, loading, ready, preview } = useIconVariant(lineIcons, style)
   const installToken = useInstallToken()
   const markup = data[icon.name] ?? lineIcons[icon.name] ?? ''
   const categoryLabel = ICON_CATEGORY_LABELS[icon.category]
@@ -200,9 +200,9 @@ export function IconDetail({
             />
             <TuneSlider
               label="Weight"
-              disabled={!takesStroke(style)}
-              hint={FIXED_WEIGHT}
-              disabledValue="Fixed"
+              disabled={!takesStroke(style) || preview}
+              hint={takesStroke(style) ? PREVIEW_WEIGHT : FIXED_WEIGHT}
+              disabledValue={takesStroke(style) ? 'Premium' : 'Fixed'}
               value={ICON_WEIGHTS.findIndex((entry) => entry.id === weight)}
               onChange={(index) => setWeight(ICON_WEIGHTS[index].id)}
               min={0}

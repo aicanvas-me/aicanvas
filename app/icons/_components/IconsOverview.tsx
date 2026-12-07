@@ -22,6 +22,7 @@ import {
   DARK_PREVIEW_COLOUR,
   DARK_TILE,
   FIXED_WEIGHT,
+  PREVIEW_WEIGHT,
   LIGHT_PREVIEW_COLOUR,
   LIGHT_TILE,
   MASKED_INSTALL_TOKEN,
@@ -208,7 +209,7 @@ export function IconsOverview({
   const [metadata, setMetadata] = useState<IconMeta[] | null>(null)
   const [installCopied, setInstallCopied] = useState(false)
   const colour = colourOverride ?? (theme === 'dark' ? DARK_PREVIEW_COLOUR : LIGHT_PREVIEW_COLOUR)
-  const { data, loading } = useIconVariant(lineIcons, style, loadFullLine)
+  const { data, loading, preview } = useIconVariant(lineIcons, style, loadFullLine)
   const installToken = useInstallToken()
   const gate = useInstallGate(style)
   const styleLabel = ICON_STYLES.find((entry) => entry.id === style)!.label
@@ -418,9 +419,9 @@ export function IconsOverview({
             />
             <TuneSlider
               label="Weight"
-              disabled={!takesStroke(style)}
-              hint={FIXED_WEIGHT}
-              disabledValue="Fixed"
+              disabled={!takesStroke(style) || preview}
+              hint={takesStroke(style) ? PREVIEW_WEIGHT : FIXED_WEIGHT}
+              disabledValue={takesStroke(style) ? 'Premium' : 'Fixed'}
               value={ICON_WEIGHTS.findIndex((entry) => entry.id === weight)}
               onChange={(index) => setWeight(ICON_WEIGHTS[index].id)}
               min={0}

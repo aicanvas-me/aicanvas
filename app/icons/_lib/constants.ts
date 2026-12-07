@@ -17,6 +17,7 @@ export const LIGHT_TILE = '#EEEEF3'
 export const DARK_TILE = '#1B1B1C'
 // The note on Weight while a solid style is picked.
 export const FIXED_WEIGHT = 'Solid styles are filled shapes with a fixed weight'
+export const PREVIEW_WEIGHT = 'Weight applies to the vector icons, included with Premium'
 
 // The colour picker's presets. Content colours, not chrome: every one has the
 // same contrast, 3.3:1 on the light tile and 4.5:1 on the dark one, so no pick

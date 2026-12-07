@@ -65,6 +65,14 @@ describe('buildIconZip', () => {
     expect(new Date(saved.generatedAt as string).toISOString()).toBe(saved.generatedAt)
   })
 
+  it.each([['light', '1.13625'], ['extrabold', '2.2725']] as const)('writes the chosen %s weight into every Duotone SVG', async (weight, width) => {
+    const duo = { alpha: '<path d="M4 4H20V20H4Z" fill="currentColor" stroke="none" opacity=".12" /><path d="M4 4H20V20H4Z" />' }
+    const files = unzip(await buildIconZip(input({ style: 'duotone', weight, names: ['alpha'], markup: duo })))
+    const svg = strFromU8((files['svg/alpha.svg'] ?? files['svg/alpha-duotone.svg']))
+    expect(svg).toContain(`stroke-width="${width}"`)
+    expect(svg).not.toMatch(/<path(?![^>]*stroke="none")[^>]*stroke-width/)
+  })
+
   it.each(['line', 'duotone', 'solid', 'solid-duotone'] as const)(
     'keeps React sources byte-identical and omits SVG settings for %s',
     async (style) => {

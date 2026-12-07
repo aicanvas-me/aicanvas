@@ -47,7 +47,9 @@ const metaOf = (name) => {
   return Function(`return (${m[1]})`)()
 }
 
-const fresh = new Set(JSON.parse(readFileSync(join(SRC, 'batch-4.json'), 'utf8')).icons.map((i) => i.name))
+// The New mark: the icons of the latest release, listed in new-icons.json (batch-4.json before it existed).
+const newList = ['new-icons.json', 'batch-4.json'].map((f) => join(SRC, f)).find((f) => existsSync(f))
+const fresh = new Set(newList ? JSON.parse(readFileSync(newList, 'utf8')).icons.map((i) => i.name) : [])
 const names = readdirSync(join(SRC, 'svg')).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)).sort()
 
 const index = names.map((name) => {
