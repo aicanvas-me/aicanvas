@@ -21,7 +21,7 @@ export function IconSvg({
   large?: boolean
 }) {
   if (isPreview(markup)) {
-    const mask = `url(${previewSrc(markup, large)}) center / contain no-repeat`
+    const mask = `url(${previewSrc(markup, large, weight)}) center / contain no-repeat`
     return (
       <span
         className={`inline-block shrink-0 ${className}`}
