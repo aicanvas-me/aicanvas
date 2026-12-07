@@ -6,7 +6,7 @@ import { join } from 'node:path'
 export const ICONS_KEPT = '.icons-source'
 
 // Everything under icons/ that the icon scripts read, so all of it goes into .icons-source.
-export const ICON_PARTS = ['react', 'src', 'svg', 'svg-duotone', 'svg-solid', 'svg-solid-duotone', 'batch-4.json']
+export const ICON_PARTS = ['react', 'src', 'svg', 'svg-duotone', 'svg-solid', 'svg-solid-duotone', 'new-icons.json', 'batch-4.json']
 
 export const iconSourceCandidates = (root) =>
   [

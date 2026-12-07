@@ -12,6 +12,7 @@
 //                                           by app/icons/style-data/[style]/route.ts
 //   public/icons-preview/<style>/<name>.png raster previews of the paid styles, no vectors
 //   public/icons-preview/<style>/<name>.large.webp  the same at 640px, for the big preview stage
+//   public/icons-preview/duotone/<weight>/...      Duotone at the other four weights
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,6 +23,8 @@ const STYLES = { line: 'svg', duotone: 'svg-duotone', solid: 'svg-solid', 'solid
 const PREVIEW_PX = 192
 // The stage draws a preview up to about 300px; 640 keeps it sharp on a 2x screen.
 const LARGE_PREVIEW_PX = 640
+// Duotone previews at every weight but regular (the master); in step with ICON_WEIGHTS.
+const PREVIEW_WEIGHTS = { thin: 0.7575, light: 1.13625, bold: 1.89375, extrabold: 2.2725 }
 const dataFile = (style) => (style === 'line' ? join(ROOT, 'public/icons-data/line.json') : join(ROOT, `.icons-data/${style}.json`))
 
 // Paid markup never stays public: drop the files earlier builds wrote there.
@@ -47,7 +50,9 @@ const metaOf = (name) => {
   return Function(`return (${m[1]})`)()
 }
 
-const fresh = new Set(JSON.parse(readFileSync(join(SRC, 'batch-4.json'), 'utf8')).icons.map((i) => i.name))
+// New marks: new-icons.json, or batch-4.json in older icon sets
+const newList = ['new-icons.json', 'batch-4.json'].map((f) => join(SRC, f)).find((f) => existsSync(f))
+const fresh = new Set(newList ? JSON.parse(readFileSync(newList, 'utf8')).icons.map((i) => i.name) : [])
 const names = readdirSync(join(SRC, 'svg')).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)).sort()
 
 const index = names.map((name) => {
@@ -63,15 +68,23 @@ const { default: sharp } = await import('sharp')
 for (const [style, dir] of Object.entries(STYLES)) {
   const out = {}
   if (style !== 'line') mkdirSync(join(ROOT, `public/icons-preview/${style}`), { recursive: true })
+  if (style === 'duotone') for (const w of Object.keys(PREVIEW_WEIGHTS)) mkdirSync(join(ROOT, `public/icons-preview/duotone/${w}`), { recursive: true })
   await Promise.all(names.map(async (name) => {
     const svg = readFileSync(join(SRC, dir, `${name}.svg`), 'utf8')
     out[name] = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/\s*\n\s*/g, '').trim()
     if (style === 'line') return
     // White on transparent: the page tints it through a CSS mask, so the colour picker still works.
     const white = svg.replaceAll('currentColor', '#fff')
-    const at = (px) => Buffer.from(white.replace(/width="24" height="24"/, `width="${px}" height="${px}"`))
-    await sharp(at(PREVIEW_PX)).png({ compressionLevel: 9 }).toFile(join(ROOT, `public/icons-preview/${style}/${name}.png`))
-    await sharp(at(LARGE_PREVIEW_PX)).webp({ lossless: true }).toFile(join(ROOT, `public/icons-preview/${style}/${name}.large.webp`))
+    const render = async (svgText, dir) => {
+      const at = (px) => Buffer.from(svgText.replace(/width="24" height="24"/, `width="${px}" height="${px}"`))
+      await sharp(at(PREVIEW_PX)).png({ compressionLevel: 9 }).toFile(join(dir, `${name}.png`))
+      await sharp(at(LARGE_PREVIEW_PX)).webp({ lossless: true }).toFile(join(dir, `${name}.large.webp`))
+    }
+    await render(white, join(ROOT, `public/icons-preview/${style}`))
+    if (style !== 'duotone') return
+    for (const [weight, width] of Object.entries(PREVIEW_WEIGHTS)) {
+      await render(white.replace(/stroke-width="[\d.]+"/, `stroke-width="${width}"`), join(ROOT, `public/icons-preview/duotone/${weight}`))
+    }
   }))
   writeFileSync(dataFile(style), JSON.stringify(Object.fromEntries(names.map((name) => [name, out[name]]))))
 }

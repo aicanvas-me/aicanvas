@@ -1,5 +1,29 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import { weightStroke, type IconWeight } from '../_lib/icon-utils'
 import { isPreview, previewSrc } from '../_lib/preview'
+
+// Keeps the last icon drawn until a new preview image is decoded, so a swap never blanks.
+function useShown(markup: string, weight: IconWeight, large: boolean) {
+  const next = { markup, weight }
+  const [shown, setShown] = useState(next)
+  const src = isPreview(markup) ? previewSrc(markup, large, weight) : null
+  const same = shown.markup === markup && shown.weight === weight
+  // a vector draws at once: take it during render, so a later preview swaps from it
+  if (!same && !src) setShown(next)
+  useEffect(() => {
+    if (same || !src) return
+    let alive = true
+    const img = new Image()
+    img.src = src
+    img.decode().catch(() => undefined).then(() => alive && setShown({ markup, weight }))
+    return () => {
+      alive = false
+    }
+  }, [same, src, markup, weight])
+  return same || !src ? next : shown
+}
 
 export function IconSvg({
   markup,
@@ -20,8 +44,11 @@ export function IconSvg({
   // a paid preview drawn big takes the sharp large raster
   large?: boolean
 }) {
+  const shown = useShown(markup, weight, large)
+  markup = shown.markup
+  weight = shown.weight
   if (isPreview(markup)) {
-    const mask = `url(${previewSrc(markup, large)}) center / contain no-repeat`
+    const mask = `url(${previewSrc(markup, large, weight)}) center / contain no-repeat`
     return (
       <span
         className={`inline-block shrink-0 ${className}`}

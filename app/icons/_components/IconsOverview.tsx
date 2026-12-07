@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from '@/app/_icons/icons/rotate-ccw'
 import { Check } from '@/app/_icons/icons/check'
 import { Copy } from '@/app/_icons/icons/copy'
@@ -34,7 +34,7 @@ import { RailFooter } from '@/app/components/RailFooter'
 import { ICON_GRID_CLASS } from '../_lib/tile-grid'
 import type { IconGridMeta, IconMarkupMap, IconMeta, IconStyle } from '../_lib/types'
 import { ColourControl } from './ColourControl'
-import { IconTile } from './IconTile'
+import { IconTile, TileLookContext } from './IconTile'
 import { StylePicker } from './StylePicker'
 import { TuneSlider } from './TuneSlider'
 import { useIconVariant } from './useIconVariant'
@@ -300,6 +300,57 @@ export function IconsOverview({
     setTimeout(() => setInstallCopied(false), 2000)
   }
 
+  // The sliders move at once; the tiles follow deferred, so dragging stays smooth.
+  const gridSize = useDeferredValue(size)
+  const gridWeight = useDeferredValue(weight)
+  const gridColour = useDeferredValue(colour)
+  // A style switch redraws every tile, so art and style defer together as one pair.
+  const variant = useMemo(() => ({ data, style }), [data, style])
+  const gridVariant = useDeferredValue(variant)
+  const gridLook = useMemo(
+    () => ({
+      size: gridSize,
+      weight: gridWeight,
+      colour: gridColour,
+      exportColour: colourOverride,
+      exportSize: gridSize,
+      style: gridVariant.style,
+    }),
+    [gridSize, gridWeight, gridColour, colourOverride, gridVariant.style],
+  )
+  const grid = useMemo(
+    () => (
+      visible.length > 0 ? (
+          <div className="mt-8 space-y-8">
+            {grouped.map((group) => (
+              <section key={group.slug} aria-labelledby={`icons-${group.slug}`}>
+                <h2 id={`icons-${group.slug}`} className="mb-3 text-sm font-bold text-sand-900 dark:text-sand-50">
+                  {group.label}
+                  <span className="ml-2 font-normal text-sand-600 dark:text-sand-400">{group.icons.length}</span>
+                </h2>
+                <div className={ICON_GRID_CLASS}>
+                  {group.icons.map((icon) => (
+                    <IconTile
+                      key={icon.name}
+                      icon={icon}
+                      markup={gridVariant.data[icon.name] ?? lineIcons[icon.name] ?? ''}
+                      liveQuery
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-20 text-center">
+            <p className="text-lg font-bold text-sand-900 dark:text-sand-50">No icons found</p>
+            <p className="mt-1 text-sm text-sand-600 dark:text-sand-400">Try another name or tag.</p>
+          </div>
+        )
+    ),
+    [visible.length, grouped, gridVariant.data, lineIcons],
+  )
+
   return (
     <>
     {/* shrink-0: in the flex scroll column a shrinking main clipped its own
@@ -454,38 +505,7 @@ export function IconsOverview({
           <p className="px-4 pb-3 text-xs font-normal text-sand-600 dark:text-sand-400">Size, weight and colour apply to SVG downloads. In code, set them on each icon.</p>
         </section>
 
-        {visible.length > 0 ? (
-          <div className="mt-8 space-y-8">
-            {grouped.map((group) => (
-              <section key={group.slug} aria-labelledby={`icons-${group.slug}`}>
-                <h2 id={`icons-${group.slug}`} className="mb-3 text-sm font-bold text-sand-900 dark:text-sand-50">
-                  {group.label}
-                  <span className="ml-2 font-normal text-sand-600 dark:text-sand-400">{group.icons.length}</span>
-                </h2>
-                <div className={ICON_GRID_CLASS}>
-                  {group.icons.map((icon) => (
-                    <IconTile
-                      key={icon.name}
-                      icon={icon}
-                      markup={data[icon.name] ?? lineIcons[icon.name] ?? ''}
-                      size={size}
-                      weight={weight}
-                      colour={colour}
-                      exportColour={colourOverride}
-                      style={style}
-                      href={`/icons/${icon.name}${settingsQuery}`}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-20 text-center">
-            <p className="text-lg font-bold text-sand-900 dark:text-sand-50">No icons found</p>
-            <p className="mt-1 text-sm text-sand-600 dark:text-sand-400">Try another name or tag.</p>
-          </div>
-        )}
+        <TileLookContext.Provider value={gridLook}>{grid}</TileLookContext.Provider>
       </PageFrame>
     </main>
     <RailFooter />
