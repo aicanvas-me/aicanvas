@@ -26,7 +26,7 @@ export type TileLook = {
   style: IconStyle
 }
 
-// A grid hands the look down here, so a slider redraws only the drawn icons, not every tile.
+// A grid hands the look down here, so a slider redraws only the drawn icons.
 export const TileLookContext = createContext<TileLook | null>(null)
 
 function useLook(own: TileLook | null): TileLook {

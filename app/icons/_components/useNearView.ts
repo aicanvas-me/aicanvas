@@ -2,29 +2,34 @@
 
 import { useEffect, useState, type RefObject } from 'react'
 
-// One observer for every tile: a tile draws its icon only while it is within a
-// screen of the viewport, so a slider change redraws dozens of icons, not a thousand.
+// A tile draws only within a screen of its scroller, so a slider redraws dozens of icons.
 const callbacks = new WeakMap<Element, (near: boolean) => void>()
-let observer: IntersectionObserver | null = null
+const observers = new Map<Element | null, IntersectionObserver>()
 
-function shared() {
-  observer ??= new IntersectionObserver(
-    (entries) => entries.forEach((entry) => callbacks.get(entry.target)?.(entry.isIntersecting)),
-    { rootMargin: '100% 0px' },
-  )
+function observerFor(root: Element | null) {
+  let observer = observers.get(root)
+  if (!observer) {
+    observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => callbacks.get(entry.target)?.(entry.isIntersecting)),
+      // rootMargin grows the root only, so the root is the page's own scroller
+      { root, rootMargin: '100% 0px' },
+    )
+    observers.set(root, observer)
+  }
   return observer
 }
 
 export function useNearView(ref: RefObject<Element | null>) {
-  // no observer (server, old browser): draw everything, as before
-  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
+  // Near on server and first client render alike; the first callback turns far tiles off.
+  const [near, setNear] = useState(true)
   useEffect(() => {
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = observerFor(el.closest('.app-scroll-column'))
     callbacks.set(el, setNear)
-    shared().observe(el)
+    observer.observe(el)
     return () => {
-      shared().unobserve(el)
+      observer.unobserve(el)
       callbacks.delete(el)
     }
   }, [ref])

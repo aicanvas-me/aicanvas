@@ -6,8 +6,7 @@ import type { IconMarkupMap, IconStyle } from './types'
 const PREFIX = 'aic-preview:'
 
 export const isPreview = (markup: string) => markup.startsWith(PREFIX)
-// large: the 640px WebP beside each 192px PNG, for the big preview stage only.
-// Duotone has a preview per weight in duotone/<weight>/; regular is the master.
+// large: the 640px stage WebP; Duotone has one per weight in duotone/<weight>/.
 export const previewSrc = (markup: string, large = false, weight = 'regular') => {
   let src = markup.slice(PREFIX.length)
   if (weight !== 'regular') src = src.replace('/icons-preview/duotone/', `/icons-preview/duotone/${weight}/`)

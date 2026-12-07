@@ -300,11 +300,11 @@ export function IconsOverview({
     setTimeout(() => setInstallCopied(false), 2000)
   }
 
-  // The sliders move at once; the tiles follow a beat later (deferred), so dragging stays smooth.
+  // The sliders move at once; the tiles follow deferred, so dragging stays smooth.
   const gridSize = useDeferredValue(size)
   const gridWeight = useDeferredValue(weight)
   const gridColour = useDeferredValue(colour)
-  // A style switch redraws every tile, so it renders in the background too, art and style as one pair.
+  // A style switch redraws every tile, so art and style defer together as one pair.
   const variant = useMemo(() => ({ data, style }), [data, style])
   const gridVariant = useDeferredValue(variant)
   const gridLook = useMemo(

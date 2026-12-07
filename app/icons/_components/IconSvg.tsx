@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react'
 import { weightStroke, type IconWeight } from '../_lib/icon-utils'
 import { isPreview, previewSrc } from '../_lib/preview'
 
-// A preview is an image: swapping it (new weight or style) would blank the icon until it loads.
-// Keep drawing the last icon until the new image is decoded, then swap in one frame.
+// Keeps the last icon drawn until a new preview image is decoded, so a swap never blanks.
 function useShown(markup: string, weight: IconWeight, large: boolean) {
   const next = { markup, weight }
   const [shown, setShown] = useState(next)
@@ -25,7 +24,6 @@ function useShown(markup: string, weight: IconWeight, large: boolean) {
   }, [same, src, markup, weight])
   return same || !src ? next : shown
 }
-
 
 export function IconSvg({
   markup,

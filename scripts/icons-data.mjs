@@ -12,7 +12,7 @@
 //                                           by app/icons/style-data/[style]/route.ts
 //   public/icons-preview/<style>/<name>.png raster previews of the paid styles, no vectors
 //   public/icons-preview/<style>/<name>.large.webp  the same at 640px, for the big preview stage
-//   public/icons-preview/duotone/<weight>/...      Duotone again at the other four weights, for the slider
+//   public/icons-preview/duotone/<weight>/...      Duotone at the other four weights
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,8 +23,7 @@ const STYLES = { line: 'svg', duotone: 'svg-duotone', solid: 'svg-solid', 'solid
 const PREVIEW_PX = 192
 // The stage draws a preview up to about 300px; 640 keeps it sharp on a 2x screen.
 const LARGE_PREVIEW_PX = 640
-// Duotone takes the weight slider: its previews come at every weight but regular (the master).
-// Keep in step with ICON_WEIGHTS in app/icons/_lib/icon-utils.ts.
+// Duotone previews at every weight but regular (the master); in step with ICON_WEIGHTS.
 const PREVIEW_WEIGHTS = { thin: 0.7575, light: 1.13625, bold: 1.89375, extrabold: 2.2725 }
 const dataFile = (style) => (style === 'line' ? join(ROOT, 'public/icons-data/line.json') : join(ROOT, `.icons-data/${style}.json`))
 

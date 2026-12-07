@@ -30,7 +30,7 @@ function shippedContent(source, notice) {
       && !line.startsWith('// Alias for names that clash'))
   if (notice) {
     const lastImport = lines.findLastIndex((line) => /^(?:import\b|\}).*\bfrom (['"])[^'"]+\1;?\r?\n?$/.test(line))
-    lines.splice(lastImport + 1, 0, `// ${notice}${source.includes('\r\n') ? '\r\n' : '\n'}`)
+    lines.splice(Math.max(lastImport, 0) + 1, 0, `// ${notice}${source.includes('\r\n') ? '\r\n' : '\n'}`)
   }
   return lines.join('').replace(/\bfrom (['"])\.\.\/IconBase\1/g, 'from $1./IconBase$1')
 }
