@@ -74,7 +74,7 @@ export default function GlassTabBar() {
                 />
               )}
 
-              {/* Edge pills are 8px lopsided (-left-5 -right-3), so content shifts 4px: change both. */}
+              {/* Edge pills are 8px lopsided (-left-5 -right-3), content shifts 4px; change both. */}
               <div
                 className="relative z-10 flex flex-col items-center gap-px"
                 style={{
