@@ -2,7 +2,8 @@
 // Comment lint over exactly what a buyer installs: every code file inside the
 // registry items in registry-data/ (free, premium, design systems, templates).
 // Shipped code carries almost no comments (skills/code-comments.md); this fails
-// the build on the kinds that must never reach a buyer.
+// the build on the kinds that must never reach a buyer. A Vercel production build only
+// reports: a rollback to an older premium pin must always build.
 //
 //   node scripts/lint-shipped-comments.mjs                 registry-data/ (the build)
 //   node scripts/lint-shipped-comments.mjs --files a.tsx…  source files (while editing)
@@ -24,7 +25,7 @@ const RULES = [
   ['internal note', /\b(TODO|FIXME|HACK|XXX)\b/],
   ['who decided', /\bhis (call|words?|ruling|correction|report|ask)\b|\bhe (ruled|wanted|asked|said)\b|\bmaintainer\b|\bper him\b|\bowner'?s (call|ruling|decision|words?)\b/i],
   ['who decided', /\bRULED\b/],
-  ['history', /\b20\d\d-[01]\d-[0-3]\d\b|\bwas changed\b|\bwe (changed|moved|switched|removed)\b/i],
+  ['history', /(?<!e\.g\.,? |['"`])\b20\d\d-[01]\d-[0-3]\d\b|\bwas changed\b|\bwe (changed|moved|switched|removed)\b/i],
   ['banner', /^\s*(\/\/|\/?\*+)\s*[=\-─━#*]{6,}/m],
 ]
 // Legal notices keep their wording and shape; only the content rules read them.
@@ -46,7 +47,7 @@ function commentsOf(src, name) {
     if (LITERAL.has(node.kind)) literal.push([node.kind === ts.SyntaxKind.JsxText ? node.pos : node.getStart(sf), node.end])
     for (const r of ts.getLeadingCommentRanges(src, node.pos) ?? []) {
       found.set(r.pos, r)
-      if (ts.isPropertySignature(node) || ts.isPropertyDeclaration(node) || ts.isPropertyAssignment(node)) propDocs.add(r.pos)
+      if (ts.isPropertySignature(node) || ts.isPropertyDeclaration(node)) propDocs.add(r.pos)
     }
     for (const r of ts.getTrailingCommentRanges(src, node.end) ?? []) found.set(r.pos, r)
     for (const child of node.getChildren(sf)) visit(child)
@@ -57,17 +58,17 @@ function commentsOf(src, name) {
   return [...found.values()]
     .filter((r) => !inLiteral(r.pos))
     .sort((a, b) => a.pos - b.pos)
-    .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos), jsx: /\{\s*$/.test(src.slice(r.pos - 20, r.pos)) && /^\s*\}/.test(src.slice(r.end, r.end + 20)) }))
+    .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos), own: /(^|\n)[ \t]*$/.test(src.slice(Math.max(0, r.pos - 200), r.pos)), jsx: /\{\s*$/.test(src.slice(r.pos - 20, r.pos)) && /^\s*\}/.test(src.slice(r.end, r.end + 20)) }))
 }
 
-// Consecutive // lines read as one comment, so a run is judged as a whole. An
-// andromeda-allow line always opens its own run.
+// Consecutive // lines on their own lines read as one comment, judged as a whole.
+// Trailing comments after code stay single, and an andromeda-allow line opens its own run.
 function paragraphs(comments) {
   const out = []
   for (const c of comments) {
     const prev = out.at(-1)
     const opensAllow = /^\/\/\s*andromeda-allow\b/.test(c.text)
-    if (c.line && prev?.line && prev.end === c.start - 1 && !opensAllow) { prev.text += '\n' + c.text; prev.end = c.end }
+    if (c.line && c.own && prev?.line && prev.own && prev.end === c.start - 1 && !opensAllow) { prev.text += '\n' + c.text; prev.end = c.end }
     else out.push({ ...c })
   }
   return out
@@ -83,7 +84,7 @@ function lint(src, name) {
     const text = kept.join('\n')
     const flat = text.replace(/\s+/g, ' ').slice(0, 100)
     const prose = text.replace(/https?:\/\/\S+/g, '')
-    for (const [rule, re] of RULES) if (!(notice && rule === 'banner') && re.test(prose)) found.push({ line: p.start, rule, flat })
+    for (const [rule, re] of RULES) if (!(notice && (rule === 'banner' || rule === 'internal file')) && re.test(prose)) found.push({ line: p.start, rule, flat })
     if (notice) continue
     // Typedef and prop docs feed the props table, so their shape is the API's, not ours.
     if (text.startsWith('/**') && (KEEP_DOC.test(text) || p.propDoc)) continue
@@ -134,4 +135,8 @@ for (const s of sources) {
   }
 }
 console.log(count ? `\n✗ ${count} shipped comment(s) to fix in ${sources.length} files (rules: skills/code-comments.md)` : `✓ Shipped comments clean (${sources.length} files)`)
+if (count && process.env.VERCEL_ENV === 'production') {
+  console.log('Production build: reported, not blocking. Preflight and preview builds fail on these.')
+  process.exit(0)
+}
 process.exit(count ? 1 : 0)
