@@ -5,6 +5,12 @@ AI tool. Shipped code stays clean: almost no comments. The libraries buyers
 compare us with (shadcn, React Bits, ReUI, MUI, BoardUI) ship near-bare code, and
 heavy comments now read as "an AI wrote this".
 
+This covers everything a buyer installs: standalones, blocks, design-system
+components and templates. `npm run build` enforces the mechanical part over every
+installable file (`scripts/lint-shipped-comments.mjs`, also `npm run lint:comments`
+after a generate): pointers to files the buyer does not have, internal notes,
+who-decided-it, dates and history, banners, and any comment longer than two lines.
+
 ## The test
 
 A comment stays only if an edit made without it would break something
