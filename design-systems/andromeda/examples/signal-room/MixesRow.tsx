@@ -1,19 +1,3 @@
-// ============================================================
-// SIGNAL ROOM: Routines
-// Replaces the Spotify "Made for you" row of glossy artwork tiles.
-// Each card is the shared <MediaCard> design-system component — a
-// full-bleed photo with a code Tag top-left and the mix name + play
-// count with the play action bottom-right. This example consumes the
-// shared component; it no longer defines the card inline.
-//
-// Responsive (desktop-first — see rules.md → Responsive): below
-// `mq.md` five flex-1 cards would crush into illegible slivers, so
-// the faithful-stack strategy applies — the row scrolls horizontally
-// inside its panel (overflow-x:auto) and each card holds a legible
-// token-sized minimum (flex:0 0 auto + min-width). On desktop the
-// cards keep their equal `flex-1` stretch.
-// ============================================================
-
 import { tokens } from '../../tokens';
 import { themeColor } from '../../components/lib/utils';
 import { mq } from '../../components/lib/responsive';

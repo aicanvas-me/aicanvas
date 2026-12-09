@@ -110,7 +110,7 @@ export const Waveform = forwardRef<HTMLDivElement, WaveformProps>(function Wavef
   const timeRef = useRef(0);
   const sampleCount = Math.max(2, Math.floor(samples));
 
-  // Built during render so paused, reduced-motion and server-rendered views never start empty.
+  // Built in render so paused, reduced-motion and server-rendered views never start empty.
   const initialFrame = useMemo(() => {
     const values = computeValues(0, sampleCount);
     return {

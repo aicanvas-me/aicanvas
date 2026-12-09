@@ -1,7 +1,3 @@
-// ============================================================
-// MISSION CONTROL: Row 3 right — Comms Log
-// ============================================================
-
 import { ArrowDown } from '@/app/_icons/icons/arrow-down';
 import { ArrowUp } from '@/app/_icons/icons/arrow-up';
 import { TriangleAlert } from '@/app/_icons/icons/triangle-alert';
@@ -13,9 +9,6 @@ import { Button } from '../../components/Button';
 import { rowContainer, rowItem } from '../../components/lib/motion';
 import { commsLog } from './data';
 
-// Inset divider line — 12px transparent stops at each end so the divider
-// reads as a deliberate inset, never edge-to-edge. See `rules.md` →
-// Section dividers.
 const ROW_INSET_LINE = `linear-gradient(to right, transparent ${tokens.spacing[3]}, ${themeColor.border.subtle} ${tokens.spacing[3]}, ${themeColor.border.subtle} calc(100% - ${tokens.spacing[3]}), transparent calc(100% - ${tokens.spacing[3]}))`;
 const rowSeparatorStyle = {
   backgroundImage: ROW_INSET_LINE,
@@ -63,7 +56,6 @@ function CommsItem({ entry, isLast }: { entry: (typeof commsLog)[number]; isLast
         ...(isLast ? null : rowSeparatorStyle),
       }}
     >
-      {/* Direction box */}
       <div style={{
         width: '32px',
         height: '32px',
@@ -79,7 +71,6 @@ function CommsItem({ entry, isLast }: { entry: (typeof commsLog)[number]; isLast
         <Icon size={20} weight="light" />
       </div>
 
-      {/* Content */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
           display: 'flex',
@@ -148,11 +139,7 @@ export function CommsLog() {
         <Button variant="ghost" size="sm">All</Button>
       </CardHeader>
 
-      {/* Items render directly inside Card — they own their own padding.
-          Sliced to 5 entries so the card matches the VehiclesTable height
-          on the Overview row. The "All" button in the header is the
-          escape hatch when a viewer wants the full log. The motion.div
-          orchestrates the row stagger when the log scrolls into view. */}
+      {/* 5 rows keep this card level with VehiclesTable on the same row. */}
       <motion.div
         variants={rowContainer}
         initial="hidden"

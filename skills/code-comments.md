@@ -5,6 +5,14 @@ AI tool. Shipped code stays clean: almost no comments. The libraries buyers
 compare us with (shadcn, React Bits, ReUI, MUI, BoardUI) ship near-bare code, and
 heavy comments now read as "an AI wrote this".
 
+This covers everything a buyer installs: standalones, blocks, design-system
+components and templates. `npm run build` enforces the mechanical part over every
+installable file (`scripts/lint-shipped-comments.mjs`, also `npm run lint:comments`
+after a generate): pointers to files the buyer does not have, internal notes,
+who-decided-it, dates and history, banners, any comment longer than two lines, and any
+comment line over 90 characters. A Vercel production build only reports, so a rollback
+always builds; preflight and preview builds fail.
+
 ## The test
 
 A comment stays only if an edit made without it would break something
@@ -15,7 +23,7 @@ visible straight away, no comment.
 
 ## The format
 
-One line, ideally under 90 characters. Plain English. Say what must stay true or
+One line, at most 90 characters (a JSX comment counts its braces). Plain English. Say what must stay true or
 what breaks.
 
 ```tsx

@@ -1,15 +1,3 @@
-// ============================================================
-// MISSION CONTROL: Sidebar
-//
-// Responsive (desktop-first — see rules.md → Responsive): the
-// desktop <aside> is the canonical form; the shell hides it
-// (`display:none`) below `mq.md` and serves the SAME nav content
-// through the shared Drawer instead. To keep both paths in sync the
-// console nav (section label + NavItem list) is factored into the
-// exported `SidebarNav`, which the desktop aside and the mobile
-// Drawer both render — one source of truth for the nav rows.
-// ============================================================
-
 import { motion, LayoutGroup } from 'framer-motion';
 import { CircleUser } from '@/app/_icons/icons/circle-user';
 import { Gear } from '@/app/_icons/icons/gear';
@@ -56,15 +44,10 @@ const userMenuItems: UserMenuItem[] = [
   { id: 'signout',     label: 'Sign Out',            icon: LogOut },
 ];
 
-// Console nav — section label + NavItem list. Shared verbatim by the desktop
-// sidebar and the mobile Drawer so the two never drift. LayoutGroup scopes
-// NavItem's `layoutId` so the active dot slides between siblings; the desktop
-// aside and the drawer get distinct group ids so a mounted-but-hidden copy
-// can't fight the visible one for the shared layout animation.
+// Aside and drawer need distinct layoutGroupIds, or the hidden copy takes the animation.
 export function SidebarNav({ activeNav, onNavChange, layoutGroupId = 'mission-control-sidebar' }: SidebarNavProps) {
   return (
     <>
-      {/* Section label */}
       <div style={{
         padding: `${tokens.spacing[3]} ${tokens.spacing[3]} ${tokens.spacing[2]}`,
         fontFamily: tokens.typography.fontMono,
@@ -118,7 +101,6 @@ export function Sidebar({ activeNav, onNavChange, motionProps, className }: Omit
     >
       <CornerMarkers />
 
-      {/* Logo block */}
       <div style={{
         position: 'relative',
         padding: `${tokens.spacing[6]} ${tokens.spacing[3]} ${tokens.spacing[3]}`,
@@ -151,12 +133,8 @@ export function Sidebar({ activeNav, onNavChange, motionProps, className }: Omit
         </div>
       </div>
 
-      {/* Console nav — shared with the mobile Drawer via SidebarNav. */}
       <SidebarNav activeNav={activeNav} onNavChange={onNavChange} />
 
-      {/* User card — opens upward and stretches to the sidebar width so
-          the panel sits flush. The inset divider above the card lives
-          inside this wrapper so it scopes to the row. */}
       <div style={{ position: 'relative' }}>
         <InsetDivider side="top" />
         <UserCard

@@ -1,21 +1,3 @@
-// ============================================================
-// SIGNAL ROOM: Transmit stats
-// Row of telemetry-style readouts that report on the active
-// transmission (signal / bitrate / latency / channel). Lives as
-// a sibling of NowTransmitting — NOT nested inside it — so the
-// StatTile corner markers don't sit inside the hero panel's
-// corner markers. See rules.md → "Frames don't nest".
-//
-// Responsive (desktop-first — see rules.md → Responsive): below
-// `mq.md` the seam-joined tile strip would crush 4 tiles into
-// illegible slivers, so the faithful-stack strategy applies — the
-// strip scrolls horizontally inside its row (overflow-x:auto) and
-// each tile holds a legible token-sized minimum (flex:0 0 auto +
-// min-width). On desktop the tiles keep their equal `flex-1`
-// stretch and the -1px seam overlap. Matches mission-control's
-// TelemetryRow.
-// ============================================================
-
 'use client';
 
 import { tokens } from '../../tokens';

@@ -433,7 +433,7 @@ export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(function T
       ) : null}
 
       <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
-        {/* No z-index: the reveal wrapper below is a stacking context, so a raised label covers the tooltip. */}
+        {/* No z-index: a raised label would cover the tooltip in the reveal wrapper below. */}
         {yLabel ? (
           <span
             style={{

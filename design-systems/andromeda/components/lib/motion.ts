@@ -61,7 +61,7 @@ export const rowContainer: Variants = {
   },
 };
 
-// Opacity only: a transform on <motion.tr> can flash a scrollbar in overflow-x containers.
+// Opacity only: a transform on <motion.tr> can flash a scrollbar in an overflow-x box.
 export const rowItem: Variants = {
   hidden: { opacity: 0 },
   visible: {

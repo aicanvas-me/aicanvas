@@ -218,7 +218,7 @@ export default function HaloType() {
           }}
         />
 
-        {/* Keep visibility hidden (not display:none) and text styles equal to glyphStyle below. */}
+        {/* Keep visibility hidden (not display:none) and text styles equal to glyphStyle. */}
         <span
           ref={measureRef}
           aria-hidden

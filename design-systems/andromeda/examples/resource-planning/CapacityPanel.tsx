@@ -1,10 +1,3 @@
-// ============================================================
-// RESOURCE PLANNING · CapacityPanel
-// Top-left card. Three KPI cells separated by 1px borders, each with
-// a different micro-visual: skewed bar grid, gradient threshold bar,
-// and a sparkline.
-// ============================================================
-
 'use client';
 
 import type { ReactNode } from 'react';
@@ -21,11 +14,6 @@ import { ShareIcon } from '@/app/_icons/icons/share';
 import { EyeOff } from '@/app/_icons/icons/eye-off';
 import { clusterUtilisation, missionSuccessRate, activeAllocations } from './data';
 
-// ── Reusable cell wrapper ─────────────────────────────────────────
-// `rp-cap-cell` carries the responsive separator swap: the desktop
-// vertical border (borderRight, set inline below) is dropped below
-// `mq.md` and replaced with a horizontal one (borderBottom) when the
-// three cells stack — see <style> in CapacityPanel.
 type CellProps = {
   label: string;
   children: ReactNode;
@@ -63,10 +51,6 @@ function Cell({ label, children, last = false }: CellProps) {
   );
 }
 
-// ── Headline number ───────────────────────────────────────────────
-// The delta speaks StatTile's language: the ▲/▼ glyph is the direction of the
-// move, the colour is the judgment of it, and `polarity` is what separates the
-// two (see color-philosophy → "delta colour is a judgment").
 type BigValueProps = {
   value: string;
   suffix?: string;
@@ -76,10 +60,7 @@ type BigValueProps = {
 
 function BigValue({ value, suffix, delta, polarity = 'higher-is-better' }: BigValueProps) {
   const hasDelta = typeof delta === 'number' && Number.isFinite(delta);
-  // Decide neutral on the number the reader actually sees, not the raw one:
-  // this panel rounds to 1dp, so a delta of 0.04 would otherwise print
-  // "▲ 0.0%" in accent — a judgment colour and a direction glyph on a figure
-  // that reads as no change at all.
+  // Judge flat on the rounded figure, or a 0.04 delta prints a coloured "▲ 0.0%".
   const shown = hasDelta ? Math.abs(delta).toFixed(1) : null;
   const flat = hasDelta && Number(shown) === 0;
   const up = hasDelta && delta > 0;
@@ -137,13 +118,8 @@ function BigValue({ value, suffix, delta, polarity = 'higher-is-better' }: BigVa
   );
 }
 
-// ── Shared visualisation slot ─────────────────────────────────────
-// Every viz in the CapacityPanel renders into a 40px-tall slot, anchored
-// to the bottom of its cell, so the three cells line up perfectly across
-// the row regardless of which visual they contain.
 const VIZ_HEIGHT = 40;
 
-// ── Skewed-bar grid (cluster utilisation) ────────────────────────
 function BarGrid({ values }: { values: number[] }) {
   return (
     <div style={{ display: 'flex', gap: '3px', alignItems: 'flex-end', height: `${VIZ_HEIGHT}px`, width: '100%' }}>
@@ -163,10 +139,6 @@ function BarGrid({ values }: { values: number[] }) {
   );
 }
 
-// ── Gradient threshold bar (mission success) ─────────────────────
-// Renders into the same 40px slot as the other viz. The bar pins to the
-// top of the slot (so the marker sits comfortably above it) and the
-// 0% / 100% labels pin to the bottom.
 function ThresholdBar({ value }: { value: number }) {
   return (
     <div
@@ -188,7 +160,6 @@ function ThresholdBar({ value }: { value: number }) {
           borderRadius: tokens.radius.frame,
         }}
       >
-        {/* Marker — anchored above the bar with a downward arrow */}
         <span
           aria-hidden
           style={{
@@ -215,14 +186,7 @@ function ThresholdBar({ value }: { value: number }) {
   );
 }
 
-// ── Sparkline (active allocations) ───────────────────────────────
-// The live measurement of the cell, so it takes the live-series ink and the
-// same stroke, fill and marker conventions as TrendChart: accent-300 line at
-// the chart line width, the accent fill topping out at the chart fill opacity,
-// and one marker on the last point, the reading the big value shows.
 function Sparkline({ data }: { data: Array<{ t: number; v: number }> }) {
-  // Fit the range to the data with a little headroom either side, so the rise
-  // reads without the line kissing the top and bottom of the slot.
   const values = data.map((d) => d.v);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -230,9 +194,7 @@ function Sparkline({ data }: { data: Array<{ t: number; v: number }> }) {
   const lastIndex = data.length - 1;
   return (
     <div style={{ height: `${VIZ_HEIGHT}px`, width: '100%' }}>
-      {/* Fixed height (not "100%"): the wrapper is exactly VIZ_HEIGHT anyway,
-          and a known height stops recharts warning "width(-1) and height(-1)"
-          on its first pre-measure render — same pattern as RadarChart. */}
+      {/* A numeric height stops recharts warning width(-1) on its first render. */}
       <ResponsiveContainer width="100%" height={VIZ_HEIGHT}>
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 2 }}>
           <defs>
@@ -271,7 +233,6 @@ function Sparkline({ data }: { data: Array<{ t: number; v: number }> }) {
   );
 }
 
-// ── Composition ──────────────────────────────────────────────────
 export function CapacityPanel() {
   return (
     <div
@@ -280,8 +241,6 @@ export function CapacityPanel() {
         background: themeColor.surface.raised,
         display: 'flex',
         flexDirection: 'column',
-        // Fill the grid cell so the top-row panels (Capacity + Requests) always
-        // share one height — the seams line up across the left/right divide.
         height: '100%',
       }}
     >
@@ -303,10 +262,6 @@ export function CapacityPanel() {
         }
       />
 
-      {/* Three KPI cells — flex:1 so the row fills the panel height in
-          a bento grid where both top panels share a single row height.
-          Below `mq.md` the row stacks (flex-direction:column) and the
-          inter-cell separators flip from vertical to horizontal. */}
       <div className="rp-cap-cells" style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <Cell label="Cluster utilisation">
           <BigValue value={`${clusterUtilisation.value.toFixed(1)}`} suffix="%" />

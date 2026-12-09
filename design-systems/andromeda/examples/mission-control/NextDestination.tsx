@@ -1,11 +1,3 @@
-// ============================================================
-// MISSION CONTROL · Next Destination widget
-// Full-width row that sits under the VehiclesTable + CommsLog row.
-// Left half: rotating Planet (Three.js particle sphere, accent palette).
-// Right half: a vertical "run" of mission readouts — target, status,
-// distance, ETA, bearing, classification — closed by a CTA pair.
-// ============================================================
-
 import { ArrowRight } from '@/app/_icons/icons/arrow-right';
 import { MapIcon } from '@/app/_icons/icons/map';
 import { tokens } from '../../tokens';
@@ -61,7 +53,6 @@ export function NextDestination() {
           alignItems: 'stretch',
         }}
       >
-        {/* Planet — left half */}
         <div
           className="mc-dest-planet"
           style={{
@@ -72,7 +63,6 @@ export function NextDestination() {
           }}
         >
           <Planet particleCount={6500} />
-          {/* Tiny corner caption */}
           <span style={{
             position: 'absolute',
             left: 0, bottom: 0,
@@ -86,9 +76,7 @@ export function NextDestination() {
           </span>
         </div>
 
-        {/* Readouts — right half, single vertical column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing[3] }}>
-          {/* Hero row — target name in display size */}
           <div>
             <div style={{
               fontFamily: tokens.typography.fontMono,
@@ -112,7 +100,6 @@ export function NextDestination() {
             </div>
           </div>
 
-          {/* Telemetry rows — one line each, two columns */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
             {readouts.map(({ label, value }, i) => (
               <div
@@ -148,7 +135,6 @@ export function NextDestination() {
             ))}
           </div>
 
-          {/* CTA row */}
           <div className="mc-dest-cta" style={{ display: 'flex', flexWrap: 'wrap', gap: tokens.spacing[2], marginTop: tokens.spacing[2] }}>
             <Button variant="default" size="md">
               ENGAGE TRAJECTORY
@@ -161,12 +147,6 @@ export function NextDestination() {
         </div>
       </div>
 
-      {/* Responsive (desktop-first — see rules.md → Responsive): the Planet |
-          readouts grid is two columns on desktop; below `mq.md` it collapses
-          to a single column (Planet first, readouts below — source order) and
-          the Planet's right divider + right padding become a bottom divider +
-          bottom padding so the seam still reads. Tighter inner padding on the
-          stack. */}
       <style>{`
         ${mq.md} {
           .mc-dest-grid {

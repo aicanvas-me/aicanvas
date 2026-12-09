@@ -1,25 +1,3 @@
-// ============================================================
-// SHARED TEMPLATE MOBILE CHROME
-//
-// One mobile navigation aesthetic for ALL Andromeda templates, so the
-// four stop drifting apart:
-//
-//   MobileTopBar — exactly two elements: the brand lockup (Andromeda
-//     icon + "Andromeda" over the template name) on the LEFT, and a
-//     hamburger on the RIGHT. Nothing else.
-//
-//   MobileDrawer — mirrors the desktop sidebar: a logo header (same
-//     icon + "Andromeda" + template name), the template's nav rows
-//     (passed as children), and a bottom user block (UserCard). Opens
-//     from the left at 70% of the viewport width.
-//
-// Both render below `mq.md` ONLY. Each template keeps its full desktop
-// chrome (sidebar / header / top bar) and renders these as siblings
-// hidden at md+ — render-both-and-CSS-hide, the brain's flash-free
-// pattern (rules.md → Responsive). The drawer is portaled, so it is
-// never clipped by a template's overflow.
-// ============================================================
-
 'use client';
 
 import type { ReactNode } from 'react';
@@ -40,8 +18,6 @@ import type { UserCardProps } from '../../components/UserCard';
 import type { UserMenuItem } from '../../components/UserMenu';
 import { AndromedaIcon } from '../../AndromedaIcon';
 
-// Generic account menu — same set the desktop sidebars use. Templates can
-// override via `user.items`, but they all share this by default.
 const DEFAULT_USER_MENU_ITEMS: UserMenuItem[] = [
   { id: 'profile', label: 'Profile', icon: CircleUser },
   { id: 'preferences', label: 'Preferences', icon: Gear },
@@ -50,9 +26,6 @@ const DEFAULT_USER_MENU_ITEMS: UserMenuItem[] = [
   { id: 'signout', label: 'Sign Out', icon: LogOut },
 ];
 
-// Brand lockup — icon + "Andromeda" over the template name, mono uppercase.
-// Mirrors the desktop sidebar's logo block (examples/*/Sidebar.tsx) so the
-// top bar and drawer header read identically to the web sidebar.
 function Brand({ templateName, iconSize }: { templateName: string; iconSize: number }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing[3], minWidth: 0 }}>
@@ -85,18 +58,7 @@ function Brand({ templateName, iconSize }: { templateName: string; iconSize: num
   );
 }
 
-// Mobile top bar: brand left, hamburger right. `display:none` on desktop,
-// shown (`flex`) below `mq.md` via the scoped <style> below.
-//
-// The bar joins the entrance cascade at index 0 — every template's desktop
-// chrome is cascade-gated, so the pre-hydration first paint is uniformly
-// dark and the page then composes itself. A bar exempt from the cascade
-// pops in ALONE on that dark first paint (blurry while the preview iframe
-// is still scale-animating) and hangs over an empty screen until hydration
-// starts the cascade — the awkward top-of-frame glitch on the Mobile
-// toggle. Index 0 is always right: the bar is the topmost mobile element,
-// and the desktop index-0 siblings (sidebars) are display:none below md,
-// so the two never share a visible cascade slot.
+// Cascade index 0: outside the cascade the bar pops in alone before hydration.
 export function MobileTopBar({ templateName, onMenuOpen, menuOpen = false }: {
   templateName: string;
   onMenuOpen?: () => void;
@@ -147,8 +109,6 @@ type MobileDrawerUser = Pick<UserCardProps, 'name' | 'role' | 'src' | 'status'> 
   items?: UserCardProps['items'];
 };
 
-// Mobile drawer: mirrors the desktop sidebar — logo header, the template's
-// nav (children), and a bottom user block. Left side, 70vw.
 export function MobileDrawer({ open, onOpenChange, templateName, user, children }: {
   open: boolean;
   onOpenChange?: (next: boolean) => void;
@@ -158,7 +118,6 @@ export function MobileDrawer({ open, onOpenChange, templateName, user, children 
 }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} side="left" size="70vw">
-      {/* Logo header — mirrors the sidebar logo block. */}
       <div style={{
         position: 'relative',
         flexShrink: 0,
@@ -171,12 +130,10 @@ export function MobileDrawer({ open, onOpenChange, templateName, user, children 
         <Brand templateName={templateName} iconSize={28} />
       </div>
 
-      {/* Nav — the template's own rows, edge to edge like the sidebar. */}
       <DrawerBody style={{ padding: 0 }}>
         {children}
       </DrawerBody>
 
-      {/* User block — mirrors the sidebar's bottom UserCard. */}
       {user ? (
         <div style={{
           position: 'relative',

@@ -1,25 +1,3 @@
-// ============================================================
-// MISSION CONTROL · Overview section
-// Original dashboard composition: TelemetryRow + NextDestination
-// + RadarChart/SystemStatus + VehiclesTable/CommsLog. Lifted out
-// of index.tsx so the section switcher can route to it like any
-// other section.
-//
-// Entrance: each visual row is a `motion.div` that picks up the
-// next slot in the parent's cascade via `useCascadeProps`. Pass
-// `startIndex` to align this section's first row with the parent
-// sequence (Sidebar=0, Header=1, then our rows pick up from 2).
-// Rendered standalone, the default startIndex=0 cascades from
-// scratch.
-//
-// Responsive (desktop-first — see rules.md → Responsive): the two
-// dual-pane rows are flex on desktop. Below `mq.md` they collapse to
-// a single column (flex-direction:column) and the panels' fixed
-// flex-bases (60% / 65%) reset to full width — source order keeps
-// the primary panel first (RadarChart before SystemStatus,
-// VehiclesTable before CommsLog).
-// ============================================================
-
 'use client';
 
 import { motion } from 'framer-motion';
@@ -34,8 +12,6 @@ import { CommsLog } from '../CommsLog';
 import { NextDestination } from '../NextDestination';
 
 export function OverviewSection({ startIndex = 0 }) {
-  // Four visual rows, each gets the next slot in the parent's cascade.
-  // Standalone: rows cascade 0..3. Inside Mission Control: 2..5.
   const row0 = useCascadeProps(startIndex);
   const row1 = useCascadeProps(startIndex + 1);
   const row2 = useCascadeProps(startIndex + 2);

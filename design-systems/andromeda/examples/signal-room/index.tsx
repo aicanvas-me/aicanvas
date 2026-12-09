@@ -1,30 +1,3 @@
-// ============================================================
-// SIGNAL ROOM
-// A music-app composition re-interpreted as an audio
-// transmission control room. The reference (Spotify) was used as
-// a layout starting point — sidebar / header / hero / mixes row /
-// recent list / transport bar — and every visual decision was
-// translated into Andromeda's idiom: token-driven surfaces,
-// hairline corner markers, JetBrains Mono labels, accent reserved
-// for live measurement and the one primary action per region
-// (Engage stream in the hero, Play in the transport).
-//
-// Entrance cascade: Sidebar → Header → NowTransmitting →
-// MixesRow → RecentTransmissions/LevelsPanel → Transport.
-// After each cell settles, its internal motion (waveform redraw,
-// stat-tile live drift, progress fills, row-stagger) takes over.
-//
-// Responsive (desktop-first — see rules.md → Responsive): the shell
-// is a flex row on desktop. Below `mq.md` it becomes a flex COLUMN,
-// the desktop Sidebar is hidden (`display:none`), and the Header
-// gains a hamburger that opens the SAME console-nav content in a
-// left-side Drawer. The hero's dual-pane and the Recent/Levels split
-// collapse to one column at the same threshold; the stacked source
-// order reads sensibly (primary panel first, peripheral panels last).
-// Drawer open/close is local client state, starts closed — SSR-safe,
-// no hydration flash.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';
@@ -45,9 +18,6 @@ import type { Mix, PlayerTrack, Transmission } from './data';
 import { motion } from 'framer-motion';
 import { MobileTopBar, MobileDrawer } from '../_shared/TemplateMobileChrome';
 
-// Normalize a source item (mix card / transmission row) to the shape the
-// bottom player consumes: title, subtitle, code, cover (image url or null →
-// glyph), duration in seconds.
 const parseDur = (d: string) => {
   const [m, s] = String(d).split(':').map(Number);
   return (m || 0) * 60 + (s || 0);
@@ -61,13 +31,8 @@ const recToNowPlaying = (r: Transmission): PlayerTrack => ({
 
 export default function SignalRoom() {
   const [activeNav, setActiveNav] = useState('library');
-  // Mobile nav drawer — starts closed so SSR + first client render match the
-  // desktop-first base (the drawer is portaled + display:none-gated anyway).
   const [navOpen, setNavOpen] = useState(false);
 
-  // The one source of truth for the player. Pressing play on a routine card or
-  // a transmission row sets `current` and starts playback; the Transport bar
-  // (cover + title + transport state) reflects it.
   const [current, setCurrent] = useState<PlayerTrack>(() => ({
     title: nowPlaying.track,
     subtitle: nowPlaying.artist,
@@ -78,8 +43,6 @@ export default function SignalRoom() {
   }));
   const [isPlaying, setIsPlaying] = useState(true);
   const togglePlay = () => setIsPlaying((p) => !p);
-  // Clicking the already-current item toggles play/pause; a different item
-  // switches to it and starts playing.
   const playMix = (mix: Mix) => {
     if (current.code === mix.code) togglePlay();
     else { setCurrent(mixToNowPlaying(mix)); setIsPlaying(true); }
@@ -89,10 +52,6 @@ export default function SignalRoom() {
     else { setCurrent(recToNowPlaying(r)); setIsPlaying(true); }
   };
 
-  // Cascade slots: Sidebar 0 → Header 1 → NowTransmitting 2 → TransmitStats 3
-  // → MixesRow 4 → Recent/Levels row 5 → Transport 6. The stats row sits as
-  // a sibling of the hero so its StatTile corners don't nest inside the
-  // hero's frame (see rules.md → "Frames don't nest").
   const sidebarMotion   = useCascadeProps(0);
   const headerMotion    = useCascadeProps(1);
   const nowMotion       = useCascadeProps(2);
@@ -101,7 +60,6 @@ export default function SignalRoom() {
   const splitMotion     = useCascadeProps(5);
   const transportMotion = useCascadeProps(6);
 
-  // Selecting a nav item from the mobile drawer also closes the drawer.
   const handleNavChange = (id: string) => { setActiveNav(id); setNavOpen(false); };
 
   return (
@@ -111,10 +69,7 @@ export default function SignalRoom() {
         display: 'flex',
         height: '100%',
         width: '100%',
-        // Paint our own surface: a CLI install lands in an arbitrary host page
-        // (often white), and a transparent shell bleeds the host through every
-        // gutter. The AI Canvas preview paints this same surface behind us, so
-        // on-site rendering is unchanged.
+        // A transparent shell lets a white host page bleed through every gutter.
         background: themeColor.surface.base,
         fontFamily: tokens.typography.fontSans,
         color: themeColor.text.primary,
@@ -196,9 +151,6 @@ export default function SignalRoom() {
         />
       </div>
 
-      {/* Mobile nav — shared chrome below md: logo header + the console nav
-          (same SidebarNav the desktop aside uses) + the bottom user block,
-          mirroring the desktop sidebar at 70vw. */}
       <MobileDrawer
         open={navOpen}
         onOpenChange={setNavOpen}

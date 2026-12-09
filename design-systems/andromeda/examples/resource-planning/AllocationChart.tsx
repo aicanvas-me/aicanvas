@@ -1,13 +1,3 @@
-// ============================================================
-// RESOURCE PLANNING · AllocationChart
-// Thin composition over the global TrendChart: the panel frame
-// (surface + corner markers) wraps a TrendChart configured for the
-// allocation-vs-usage series. Colour follows the multi-series
-// hierarchy via `role` — allocated = baseline (white), used = live
-// (accent), reserved = context (faint). The "Vs. previous period"
-// switch rides in the chart's footer slot.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';

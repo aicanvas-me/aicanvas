@@ -1,14 +1,3 @@
-// ============================================================
-// SERVICE ORDER · ItemsPanel
-// Bottom section of the page. Three stacked strips:
-//   1. Tabs        — Products | Billings | Inventory | History
-//   2. Filter row  — funnel + label + dismissible Tag chips + kebab
-//   3. Table       — checkbox + 9 product columns + per-row PanelMenu
-//
-// Selected row uses surface.active background plus an accent-300 left
-// edge bar; row hover uses surface.hover.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';
@@ -56,8 +45,6 @@ function InsetDivider({ side = 'bottom' }) {
   );
 }
 
-// Inset row separator for tables — drawn via background-image because TR
-// borders don't render under border-collapse:collapse.
 const ROW_INSET_LINE = `linear-gradient(to right, transparent ${tokens.spacing[3]}, ${themeColor.border.subtle} ${tokens.spacing[3]}, ${themeColor.border.subtle} calc(100% - ${tokens.spacing[3]}), transparent calc(100% - ${tokens.spacing[3]}))`;
 const rowSeparatorStyle = {
   backgroundImage: ROW_INSET_LINE,
@@ -66,7 +53,6 @@ const rowSeparatorStyle = {
   backgroundRepeat: 'no-repeat',
 };
 
-// ── Hover stylesheet — class rules so they win over inline styles ─
 function HoverStyles() {
   return (
     <style>{`
@@ -88,11 +74,6 @@ function HoverStyles() {
   );
 }
 
-// ── Tab strip ──────────────────────────────────────────────────────
-// Wide tab row: scrolls horizontally inside the panel when it can't fit a
-// narrow viewport (faithful stack — same treatment as the table below it,
-// never a wrap or a re-skin). The inset divider stays edge-aligned because
-// it's a sibling outside the scroll container.
 function TabStrip({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   return (
     <div
@@ -164,7 +145,6 @@ function TabStrip({ value, onChange }: { value: string; onChange: (id: string) =
   );
 }
 
-// ── Filter row (funnel + label + chips + kebab) ────────────────────
 function FilterRow({ chips, onRemoveChip }: { chips: string[]; onRemoveChip: (label: string) => void }) {
   return (
     <div
@@ -187,8 +167,6 @@ function FilterRow({ chips, onRemoveChip }: { chips: string[]; onRemoveChip: (la
           color: themeColor.text.muted,
           textTransform: 'uppercase',
           letterSpacing: tokens.typography.tracking.widest,
-          // Shrink + truncate so the funnel, chips scroller and action
-          // buttons all fit a narrow row without forcing page scroll.
           minWidth: 0,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -249,13 +227,11 @@ function FilterRow({ chips, onRemoveChip }: { chips: string[]; onRemoveChip: (la
   );
 }
 
-// ── Sortable column header ────────────────────────────────────────
 function ColHeader({ children, align = 'left', sort }: {
   children?: ReactNode;
   align?: CSSProperties['textAlign'];
   sort?: 'asc' | 'desc' | 'sortable';
 }) {
-  // sort: 'asc' | 'desc' | 'sortable' | undefined
   const sortIcon =
     sort === 'asc'  ? <ChevronUp weight="bold" size={10} /> :
     sort === 'desc' ? <ChevronDown weight="bold" size={10} /> :
@@ -307,7 +283,6 @@ function loadVariant(v: number): ProgressBarProps['variant'] {
   return 'default';
 }
 
-// ── Table cell helper ──────────────────────────────────────────────
 function Cell({ children, align = 'left', muted = false, mono = true, nowrap = true }: {
   children?: ReactNode;
   align?: CSSProperties['textAlign'];
@@ -334,7 +309,6 @@ function Cell({ children, align = 'left', muted = false, mono = true, nowrap = t
   );
 }
 
-// ── Composition ────────────────────────────────────────────────────
 export function ItemsPanel() {
   const [tab, setTab] = useState('products');
   const [chips, setChips] = useState(filterChips);
@@ -371,8 +345,6 @@ export function ItemsPanel() {
         flexDirection: 'column',
         flex: 1,
         minHeight: 0,
-        // minWidth:0 so the wide table (inside its own overflow:auto wrapper)
-        // can't push the panel past its column and force page scroll.
         minWidth: 0,
       }}
     >
@@ -382,9 +354,6 @@ export function ItemsPanel() {
       <TabStrip value={tab} onChange={setTab} />
       <FilterRow chips={chips} onRemoveChip={removeChip} />
 
-      {/* Table — scrolls on narrow/short viewports so the layout stays intact.
-          A bottom gutter (paddingBottom) gives the last row room to scroll fully
-          clear of any fixed bottom chrome, instead of stopping half-hidden. */}
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto', paddingBottom: tokens.spacing[12] }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'auto' }}>
           <thead>

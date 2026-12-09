@@ -6,7 +6,8 @@ import { motion, useMotionValue, animate, type AnimationPlaybackControls, type M
 
 type FaceShape = 'wide' | 'side'
 
-// Photos by Jeremy Bishop, giacomo ambrosini, Luke Paris, Jonny Gios, and Cloris Chou via Unsplash.
+// Photos by Jeremy Bishop, giacomo ambrosini, Luke Paris, Jonny Gios, and Cloris Chou
+// via Unsplash.
 const wide = (id: string) => `https://images.unsplash.com/photo-${id}?w=960&h=540&fit=crop&auto=format&q=80`
 const square = (id: string) => `https://images.unsplash.com/photo-${id}?w=720&h=720&fit=crop&auto=format&q=80`
 

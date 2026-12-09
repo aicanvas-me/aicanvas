@@ -1,7 +1,3 @@
-// ============================================================
-// MISSION CONTROL: Row 3 left — Vehicles Table
-// ============================================================
-
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { tokens } from '../../tokens';
@@ -15,7 +11,6 @@ import { vehicles, vehicleStatusLabel } from './data';
 
 type Vehicle = (typeof vehicles)[number];
 
-// Local map: data status → Badge variant
 const vehicleBadgeVariant: Record<keyof typeof vehicleStatusLabel, BadgeProps['variant']> = {
   active:  'accent',
   standby: 'default',
@@ -23,10 +18,6 @@ const vehicleBadgeVariant: Record<keyof typeof vehicleStatusLabel, BadgeProps['v
   fault:   'fault',
 };
 
-// Inset divider lines — 12px transparent stops at each end so the divider
-// reads as a deliberate inset, never edge-to-edge. TR borders don't render
-// under `border-collapse: collapse`, so the line is delivered as a
-// background-image gradient instead. See `rules.md` → Section dividers.
 const ROW_INSET_LINE = `linear-gradient(to right, transparent ${tokens.spacing[3]}, ${themeColor.border.subtle} ${tokens.spacing[3]}, ${themeColor.border.subtle} calc(100% - ${tokens.spacing[3]}), transparent calc(100% - ${tokens.spacing[3]}))`;
 const HEADER_INSET_LINE = `linear-gradient(to right, transparent ${tokens.spacing[3]}, ${themeColor.border.base} ${tokens.spacing[3]}, ${themeColor.border.base} calc(100% - ${tokens.spacing[3]}), transparent calc(100% - ${tokens.spacing[3]}))`;
 const rowSeparatorStyle = {
@@ -57,7 +48,6 @@ function VehicleRow({ vehicle, isLast }: { vehicle: Vehicle; isLast: boolean }) 
         ...(isLast ? null : rowSeparatorStyle),
       }}
     >
-      {/* Callsign */}
       <td style={{ padding: `${tokens.spacing[3]} ${tokens.spacing[3]}`, whiteSpace: 'nowrap' }}>
         <span style={{
           fontFamily: tokens.typography.fontMono,
@@ -70,7 +60,6 @@ function VehicleRow({ vehicle, isLast }: { vehicle: Vehicle; isLast: boolean }) 
           {vehicle.callsign}
         </span>
       </td>
-      {/* Type */}
       <td style={{ padding: `${tokens.spacing[3]} ${tokens.spacing[3]}`, whiteSpace: 'nowrap' }}>
         <span style={{
           fontFamily: tokens.typography.fontMono,
@@ -82,13 +71,11 @@ function VehicleRow({ vehicle, isLast }: { vehicle: Vehicle; isLast: boolean }) 
           {vehicle.type}
         </span>
       </td>
-      {/* Status */}
       <td style={{ padding: `${tokens.spacing[3]} ${tokens.spacing[3]}`, whiteSpace: 'nowrap' }}>
         <Badge variant={vehicleBadgeVariant[vehicle.status]}>
           {vehicleStatusLabel[vehicle.status]}
         </Badge>
       </td>
-      {/* Distance */}
       <td style={{ padding: `${tokens.spacing[3]} ${tokens.spacing[3]}`, textAlign: 'right', whiteSpace: 'nowrap' }}>
         <span style={{
           fontFamily: tokens.typography.fontMono,
@@ -99,7 +86,6 @@ function VehicleRow({ vehicle, isLast }: { vehicle: Vehicle; isLast: boolean }) 
           {vehicle.distance}
         </span>
       </td>
-      {/* Last contact */}
       <td style={{ padding: `${tokens.spacing[3]} ${tokens.spacing[3]}`, textAlign: 'right', whiteSpace: 'nowrap' }}>
         <span style={{
           fontFamily: tokens.typography.fontMono,
@@ -143,14 +129,6 @@ export function VehiclesTable({ className }: { className?: string }) {
         <Button variant="ghost" size="sm">View all</Button>
       </CardHeader>
 
-      {/* Horizontal scroller — the faithful-stack strategy: when the panel is
-          narrower than the table's natural width (stacked phone layout), the
-          columns scroll INSIDE the panel rather than reflowing into cards or
-          forcing page scroll. `width:max-content` lets the table size to its
-          content (cells never wrap — see whiteSpace below) while `minWidth:100%`
-          keeps it filling the panel on desktop. No hardcoded px — the columns'
-          natural widths set the scroll threshold. See rules.md → Responsive
-          (faithful-stack). */}
       <div style={{ overflowX: 'auto', width: '100%' }}>
         <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse' }}>
         <thead>
