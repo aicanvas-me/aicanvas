@@ -45,7 +45,6 @@ function InsetDivider({ side = 'bottom' }) {
   );
 }
 
-// A background line, not a border: tr borders vanish under border-collapse.
 const ROW_INSET_LINE = `linear-gradient(to right, transparent ${tokens.spacing[3]}, ${themeColor.border.subtle} ${tokens.spacing[3]}, ${themeColor.border.subtle} calc(100% - ${tokens.spacing[3]}), transparent calc(100% - ${tokens.spacing[3]}))`;
 const rowSeparatorStyle = {
   backgroundImage: ROW_INSET_LINE,
