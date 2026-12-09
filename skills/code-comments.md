@@ -23,7 +23,7 @@ visible straight away, no comment.
 
 ## The format
 
-One line, ideally under 90 characters. Plain English. Say what must stay true or
+One line, at most 90 characters (a JSX comment counts its braces). Plain English. Say what must stay true or
 what breaks.
 
 ```tsx

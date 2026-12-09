@@ -43,7 +43,16 @@ function commentsOf(src, name) {
   // Text that only looks like a comment: JSX text and string or template literals.
   const literal = []
   const LITERAL = new Set([ts.SyntaxKind.JsxText, ts.SyntaxKind.StringLiteral, ts.SyntaxKind.NoSubstitutionTemplateLiteral, ts.SyntaxKind.TemplateHead, ts.SyntaxKind.TemplateMiddle, ts.SyntaxKind.TemplateTail])
+  // An empty {/* … */} in JSX: the braces are on the comment's line, so they count.
+  const jsxSlots = new Set()
   const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.JsxExpression && !node.expression) {
+      const at = node.getStart(sf) + 1
+      for (const r of [...(ts.getTrailingCommentRanges(src, at) ?? []), ...(ts.getLeadingCommentRanges(src, at) ?? [])]) {
+        const line = (pos) => sf.getLineAndCharacterOfPosition(pos).line
+        if (line(node.getStart(sf)) === line(r.pos) && line(node.end) === line(r.end)) jsxSlots.add(r.pos)
+      }
+    }
     if (LITERAL.has(node.kind)) literal.push([node.kind === ts.SyntaxKind.JsxText ? node.pos : node.getStart(sf), node.end])
     for (const r of ts.getLeadingCommentRanges(src, node.pos) ?? []) {
       found.set(r.pos, r)
@@ -58,7 +67,7 @@ function commentsOf(src, name) {
   return [...found.values()]
     .filter((r) => !inLiteral(r.pos))
     .sort((a, b) => a.pos - b.pos)
-    .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos), own: /(^|\n)[ \t]*$/.test(src.slice(Math.max(0, r.pos - 200), r.pos)), jsx: /\{\s*$/.test(src.slice(r.pos - 20, r.pos)) && /^\s*\}/.test(src.slice(r.end, r.end + 20)) }))
+    .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos), own: /(^|\n)[ \t]*$/.test(src.slice(Math.max(0, r.pos - 200), r.pos)), jsx: jsxSlots.has(r.pos) }))
 }
 
 // Consecutive // lines on their own lines read as one comment, judged as a whole.
@@ -83,15 +92,14 @@ function lint(src, name) {
     if (!kept.length) continue
     const text = kept.join('\n')
     const flat = text.replace(/\s+/g, ' ').slice(0, 100)
-    const prose = text.replace(/https?:\/\/\S+/g, '')
-    for (const [rule, re] of RULES) if (!(notice && (rule === 'banner' || rule === 'internal file')) && re.test(prose)) found.push({ line: p.start, rule, flat })
+    const prose = text.replace(/https?:\/\/\S+/g, '').replace(notice ? /\b(LICENSE|NOTICE|COPYING)(\.md)?\b/g : /$^/, '')
+    for (const [rule, re] of RULES) if (!(notice && rule === 'banner') && re.test(prose)) found.push({ line: p.start, rule, flat })
     if (notice) continue
     // Typedef and prop docs feed the props table, so their shape is the API's, not ours.
     if (text.startsWith('/**') && (KEEP_DOC.test(text) || p.propDoc)) continue
     const lines = p.line ? kept.length : p.end - p.start + 1
     if (lines > MAX_LINES) found.push({ line: p.start, rule: `${lines} lines (max ${MAX_LINES})`, flat })
-    // A one-line JSX comment is read with its braces: {/* … */}.
-    const braces = p.jsx && p.start === p.end ? 2 : 0
+    const braces = p.jsx ? 2 : 0
     const wide = kept.map((l) => l.trim()).find((l) => l.length + braces > MAX_WIDTH && !/https?:\/\//.test(l))
     if (wide) found.push({ line: p.start, rule: `${wide.length + braces} chars (max ${MAX_WIDTH})`, flat })
   }
