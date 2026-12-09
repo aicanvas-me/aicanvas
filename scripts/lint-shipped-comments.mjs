@@ -143,7 +143,11 @@ for (const s of sources) {
   }
 }
 console.log(count ? `\n✗ ${count} shipped comment(s) to fix in ${sources.length} files (rules: skills/code-comments.md)` : `✓ Shipped comments clean (${sources.length} files)`)
-if (count && process.env.VERCEL_ENV === 'production') {
+const { VERCEL_ENV, CI, VERCEL, VERCEL_GIT_COMMIT_SHA } = process.env
+// Any Vercel build that is not a preview only reports, so a rollback always builds.
+const reportOnly = VERCEL_ENV === 'production' ||
+  (!['preview', 'development'].includes(VERCEL_ENV) && Boolean(CI || VERCEL || VERCEL_GIT_COMMIT_SHA))
+if (count && reportOnly) {
   console.log('Production build: reported, not blocking. Preflight and preview builds fail on these.')
   process.exit(0)
 }
