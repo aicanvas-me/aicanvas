@@ -50,7 +50,7 @@ function commentsOf(src, name) {
       const at = node.getStart(sf) + 1
       for (const r of [...(ts.getTrailingCommentRanges(src, at) ?? []), ...(ts.getLeadingCommentRanges(src, at) ?? [])]) {
         const line = (pos) => sf.getLineAndCharacterOfPosition(pos).line
-        if (line(node.getStart(sf)) === line(r.pos) && line(node.end) === line(r.end)) jsxSlots.add(r.pos)
+        if (line(node.getStart(sf)) === line(r.pos) && line(r.pos) === line(r.end) && line(node.end) === line(r.end)) jsxSlots.add(r.pos)
       }
     }
     if (LITERAL.has(node.kind)) literal.push([node.kind === ts.SyntaxKind.JsxText ? node.pos : node.getStart(sf), node.end])
@@ -92,7 +92,7 @@ function lint(src, name) {
     if (!kept.length) continue
     const text = kept.join('\n')
     const flat = text.replace(/\s+/g, ' ').slice(0, 100)
-    const prose = text.replace(/https?:\/\/\S+/g, '').replace(notice ? /\b(LICENSE|NOTICE|COPYING)(\.md)?\b/g : /$^/, '')
+    const prose = text.replace(/https?:\/\/\S+/g, '').replace(notice ? /\b(LICENSE|NOTICES?|COPYING|THIRD[_-]PARTY)[\w-]*(\.(md|txt))?\b/gi : /$^/, '')
     for (const [rule, re] of RULES) if (!(notice && rule === 'banner') && re.test(prose)) found.push({ line: p.start, rule, flat })
     if (notice) continue
     // Typedef and prop docs feed the props table, so their shape is the API's, not ours.
