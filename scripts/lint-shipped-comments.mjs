@@ -57,7 +57,7 @@ function commentsOf(src, name) {
   return [...found.values()]
     .filter((r) => !inLiteral(r.pos))
     .sort((a, b) => a.pos - b.pos)
-    .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos) }))
+    .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos), jsx: /\{\s*$/.test(src.slice(r.pos - 20, r.pos)) && /^\s*\}/.test(src.slice(r.end, r.end + 20)) }))
 }
 
 // Consecutive // lines read as one comment, so a run is judged as a whole. An
@@ -89,8 +89,10 @@ function lint(src, name) {
     if (text.startsWith('/**') && (KEEP_DOC.test(text) || p.propDoc)) continue
     const lines = p.line ? kept.length : p.end - p.start + 1
     if (lines > MAX_LINES) found.push({ line: p.start, rule: `${lines} lines (max ${MAX_LINES})`, flat })
-    const wide = kept.map((l) => l.trim()).find((l) => l.length > MAX_WIDTH && !/https?:\/\//.test(l))
-    if (wide) found.push({ line: p.start, rule: `${wide.length} chars (max ${MAX_WIDTH})`, flat })
+    // A one-line JSX comment is read with its braces: {/* … */}.
+    const braces = p.jsx && p.start === p.end ? 2 : 0
+    const wide = kept.map((l) => l.trim()).find((l) => l.length + braces > MAX_WIDTH && !/https?:\/\//.test(l))
+    if (wide) found.push({ line: p.start, rule: `${wide.length + braces} chars (max ${MAX_WIDTH})`, flat })
   }
   return found
 }
