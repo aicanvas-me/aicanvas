@@ -1,13 +1,3 @@
-// ============================================================
-// SIGNAL ROOM: Output levels
-// Right column under the hero — a vertical stack of channel
-// faders mapped onto Andromeda's ProgressBar primitive. The
-// "OUT" badge in the header lives next to the title; everything
-// else reuses the SystemStatus body pattern from mission control.
-// Uses PanelHeader to match its row-mate (RecentTransmissions)
-// per the "don't mix header weights at the same hierarchy" rule.
-// ============================================================
-
 import { tokens } from '../../tokens';
 import { themeColor } from '../../components/lib/utils';
 import { Card } from '../../components/Card';

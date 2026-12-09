@@ -1,19 +1,3 @@
-// ============================================================
-// SIGNAL ROOM: Sidebar
-// Console nav + pinned channels list + user card. Mirrors the
-// mission-control sidebar so the system reads as one family;
-// the lower "pinned channels" rail replaces the playlists rail
-// in the Spotify reference.
-//
-// Responsive (desktop-first — see rules.md → Responsive): the
-// desktop <aside> is the canonical form; the shell hides it
-// (`display:none`) below `mq.md` and serves the SAME nav content
-// through the shared Drawer instead. To keep both paths in sync the
-// console nav (section label + NavItem list + channels rail) is
-// factored into the exported `SidebarNav`, which the desktop aside
-// and the mobile Drawer both render — one source of truth.
-// ============================================================
-
 import { motion, LayoutGroup } from 'framer-motion';
 import type { MotionProps } from 'framer-motion';
 import { CircleUser } from '@/app/_icons/icons/circle-user';
@@ -55,9 +39,6 @@ const userMenuItems: UserMenuItem[] = [
   { id: 'signout',     label: 'Sign Out',            icon: LogOut },
 ];
 
-// Channel status → dot colour. The square dot is a live measurement of the
-// channel's signal (accent = live, orange = hot, red = offline), the one place
-// colour is allowed on the rail. Unknown status falls back to a neutral pale dot.
 const STATUS_DOT = {
   nominal: themeColor.accent[300],
   caution: themeColor.orange[300],
@@ -76,8 +57,6 @@ function ChannelRow({ ch }: { ch: Channel }) {
         cursor: 'pointer',
       }}
     >
-      {/* Mono icon square — square corners, hairline border, holds the
-          channel's status dot (its only colour). */}
       <div
         style={{
           width: '24px',
@@ -131,12 +110,7 @@ function ChannelRow({ ch }: { ch: Channel }) {
   );
 }
 
-// Console nav + channels rail — section labels, the NavItem list, and the
-// pinned-channels list. Shared verbatim by the desktop sidebar and the mobile
-// Drawer so the two never drift. LayoutGroup scopes NavItem's `layoutId` so the
-// active dot slides between siblings; the desktop aside and the drawer get
-// distinct group ids so a mounted-but-hidden copy can't fight the visible one
-// for the shared layout animation.
+// Each mounted copy needs its own layoutGroupId, or the two fight over the active dot.
 type SidebarNavProps = {
   activeNav: string;
   onNavChange: (id: string) => void;
@@ -146,7 +120,6 @@ type SidebarNavProps = {
 export function SidebarNav({ activeNav, onNavChange, layoutGroupId = 'signal-room-sidebar' }: SidebarNavProps) {
   return (
     <>
-      {/* Section label */}
       <div
         style={{
           padding: `${tokens.spacing[3]} ${tokens.spacing[3]} ${tokens.spacing[2]}`,
@@ -160,7 +133,6 @@ export function SidebarNav({ activeNav, onNavChange, layoutGroupId = 'signal-roo
         {'/// Console'}
       </div>
 
-      {/* Primary nav */}
       <nav style={{ display: 'flex', flexDirection: 'column' }}>
         <LayoutGroup id={layoutGroupId}>
           {navItems.map(item => (
@@ -175,7 +147,6 @@ export function SidebarNav({ activeNav, onNavChange, layoutGroupId = 'signal-roo
         </LayoutGroup>
       </nav>
 
-      {/* Channels rail */}
       <div
         style={{
           position: 'relative',
@@ -235,7 +206,6 @@ export function Sidebar({ activeNav, onNavChange, motionProps, className }: Side
     >
       <CornerMarkers />
 
-      {/* Logo block */}
       <div
         style={{
           position: 'relative',
@@ -274,10 +244,8 @@ export function Sidebar({ activeNav, onNavChange, motionProps, className }: Side
         </div>
       </div>
 
-      {/* Console nav + channels rail — shared with the mobile Drawer via SidebarNav. */}
       <SidebarNav activeNav={activeNav} onNavChange={onNavChange} />
 
-      {/* User card */}
       <div style={{ position: 'relative' }}>
         <InsetDivider side="top" />
         <UserCard

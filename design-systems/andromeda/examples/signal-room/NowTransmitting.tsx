@@ -1,17 +1,3 @@
-// ============================================================
-// SIGNAL ROOM: Now Transmitting
-// Hero panel. Replaces the Spotify "Sound without limits"
-// marketing hero with a telemetry-style readout of the active
-// stream: title + description on the left, live waveform
-// visualisation on the right. The 4 StatTiles (signal/bitrate/
-// latency/channel) live OUTSIDE this panel as a sibling row —
-// nesting corner-marked surfaces inside another corner-marked
-// surface produces bracket-inside-bracket clutter. See rules.md
-// → "Frames don't nest". The waveform is the only live element
-// in the hero — it redraws every 1.4s to signal continuous
-// transmission (movement signals data movement).
-// ============================================================
-
 'use client';
 
 import { Play } from '@/app/_icons/icons/play';
@@ -39,7 +25,6 @@ export function NowTransmitting() {
 
       <div style={{ padding: tokens.spacing[5] }}>
         <div className="sr-hero-panes" style={{ display: 'flex', gap: tokens.spacing[5], alignItems: 'stretch' }}>
-          {/* Left: stream metadata */}
           <div
             className="sr-hero-meta"
             style={{
@@ -101,7 +86,6 @@ export function NowTransmitting() {
             </div>
           </div>
 
-          {/* Right: live waveform */}
           <div
             style={{
               flex: 1,

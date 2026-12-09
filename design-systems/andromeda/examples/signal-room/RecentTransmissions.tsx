@@ -1,16 +1,3 @@
-// ============================================================
-// SIGNAL ROOM: Recent transmissions
-// Replaces the Spotify "Jump back in" row. Renders the shared
-// <DataTable> design-system component (config-driven columns + rows,
-// row hover, selected-row accent edge, click-to-play, and the mobile
-// column-priority + info-tooltip fold). This example consumes the
-// shared component; it no longer hand-rolls the table.
-//
-// The play cell, the track title/artist stack, and the peak meter are
-// passed as per-column `render` functions — the bits that are specific
-// to this data, layered on top of the generic grid.
-// ============================================================
-
 'use client';
 
 import { Play } from '@/app/_icons/icons/play';
