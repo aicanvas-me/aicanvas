@@ -16,16 +16,22 @@ const CODE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/
 // Brain items are the system's rule books, shipped on purpose as prose and tools.
 const SKIP_ITEM = /-brain$/
 const MAX_LINES = 2
+const MAX_WIDTH = 90
 
 const RULES = [
   ['internal file', /(?<![\w.])[\w-]{3,}\.md\b(?![.\w(\[])|\bfoundations\/|\bdesign-systems\/|\b_tools\/|\b_skills\/|\bsupervisor\/|aicanvas-premium|aicanvas-devtools|\bCLAUDE\b/],
-  ['internal note', /\bthe brain\b|\bbrain's\b|\bponytail\b|\bTODO\b|\bFIXME\b|\bHACK\b|\bXXX\b/i],
-  ['who decided', /\bhis (call|words?|ruling|correction|report|ask)\b|\bhe (ruled|wanted|asked|said)\b|\bmaintainer\b|\bper him\b|\bRULED\b|\bruling\b|\bowner'?s\b/i],
+  ['internal note', /\bthe brain\b|\bbrain's\b|\bponytail\b/i],
+  ['internal note', /\b(TODO|FIXME|HACK|XXX)\b/],
+  ['who decided', /\bhis (call|words?|ruling|correction|report|ask)\b|\bhe (ruled|wanted|asked|said)\b|\bmaintainer\b|\bper him\b|\bowner'?s (call|ruling|decision|words?)\b/i],
+  ['who decided', /\bRULED\b/],
   ['history', /\b20\d\d-[01]\d-[0-3]\d\b|\bwas changed\b|\bwe (changed|moved|switched|removed)\b/i],
   ['banner', /^\s*(\/\/|\/?\*+)\s*[=\-─━#*]{6,}/m],
 ]
-// Kept whole: legal notices, the design checker's allow lines, setup lines.
-const EXEMPT = /\blicen[cs]e\b|\bcopyright\b|\bMIT\b|\bproprietary\b|third[- ]party|\bSPDX\b|^\s*\/[/*]\s*andromeda-allow\b|^\s*\/\/\s*(npm install|font:|font-pkg:)|eslint-|@ts-|prettier-ignore|webpackChunkName/i
+// Legal notices keep their wording and shape; only the content rules read them.
+const NOTICE = /\blicen[cs]e\b|\bcopyright\b|\bMIT\b|\bproprietary\b|third[- ]party|\bSPDX\b/i
+// Read by tools: the design checker's allow comments, setup lines and directives.
+const ALLOW = /^\s*\/[/*]\s*andromeda-allow\b/
+const TOOLING = /^\s*\/\/\s*(npm install|font:|font-pkg:)|eslint-|@ts-|prettier-ignore|webpackChunkName/
 const KEEP_DOC = /@typedef|@property|@param|@returns?|@deprecated|@example/
 
 function commentsOf(src, name) {
@@ -33,7 +39,11 @@ function commentsOf(src, name) {
   const sf = ts.createSourceFile(name, src, ts.ScriptTarget.Latest, false, kind)
   const found = new Map()
   const propDocs = new Set()
+  // Text that only looks like a comment: JSX text and string or template literals.
+  const literal = []
+  const LITERAL = new Set([ts.SyntaxKind.JsxText, ts.SyntaxKind.StringLiteral, ts.SyntaxKind.NoSubstitutionTemplateLiteral, ts.SyntaxKind.TemplateHead, ts.SyntaxKind.TemplateMiddle, ts.SyntaxKind.TemplateTail])
   const visit = (node) => {
+    if (LITERAL.has(node.kind)) literal.push([node.kind === ts.SyntaxKind.JsxText ? node.pos : node.getStart(sf), node.end])
     for (const r of ts.getLeadingCommentRanges(src, node.pos) ?? []) {
       found.set(r.pos, r)
       if (ts.isPropertySignature(node) || ts.isPropertyDeclaration(node) || ts.isPropertyAssignment(node)) propDocs.add(r.pos)
@@ -43,7 +53,9 @@ function commentsOf(src, name) {
   }
   visit(sf)
   const line = (pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
+  const inLiteral = (pos) => literal.some(([a, b]) => pos >= a && pos < b)
   return [...found.values()]
+    .filter((r) => !inLiteral(r.pos))
     .sort((a, b) => a.pos - b.pos)
     .map((r) => ({ text: src.slice(r.pos, r.end), start: line(r.pos), end: line(r.end), line: r.kind === ts.SyntaxKind.SingleLineCommentTrivia, propDoc: propDocs.has(r.pos) }))
 }
@@ -64,12 +76,20 @@ function paragraphs(comments) {
 function lint(src, name) {
   const found = []
   for (const p of paragraphs(commentsOf(src, name))) {
-    if (EXEMPT.test(p.text)) continue
-    const flat = p.text.replace(/\s+/g, ' ').slice(0, 100)
-    for (const [rule, re] of RULES) if (re.test(p.text)) found.push({ line: p.start, rule, flat })
-    const doc = p.text.startsWith('/**')
-    const lines = p.end - p.start + 1
-    if (lines > MAX_LINES && !(doc && (KEEP_DOC.test(p.text) || p.propDoc))) found.push({ line: p.start, rule: `${lines} lines (max ${MAX_LINES})`, flat })
+    if (ALLOW.test(p.text)) continue
+    const notice = NOTICE.test(p.text)
+    const kept = p.line ? p.text.split('\n').filter((l) => !TOOLING.test(l)) : TOOLING.test(p.text) ? [] : p.text.split('\n')
+    if (!kept.length) continue
+    const text = kept.join('\n')
+    const flat = text.replace(/\s+/g, ' ').slice(0, 100)
+    const prose = text.replace(/https?:\/\/\S+/g, '')
+    for (const [rule, re] of RULES) if (!(notice && rule === 'banner') && re.test(prose)) found.push({ line: p.start, rule, flat })
+    if (notice) continue
+    const doc = text.startsWith('/**')
+    const lines = p.line ? kept.length : p.end - p.start + 1
+    if (lines > MAX_LINES && !(doc && (KEEP_DOC.test(text) || p.propDoc))) found.push({ line: p.start, rule: `${lines} lines (max ${MAX_LINES})`, flat })
+    const wide = kept.map((l) => l.trim()).find((l) => l.length > MAX_WIDTH && !/https?:\/\//.test(l))
+    if (wide) found.push({ line: p.start, rule: `${wide.length} chars (max ${MAX_WIDTH})`, flat })
   }
   return found
 }
@@ -83,7 +103,10 @@ if (args[0] === '--files') {
   for (const f of readdirSync(DATA_DIR).sort()) {
     if (!f.endsWith('.json') || f.startsWith('_')) continue
     let item
-    try { item = JSON.parse(readFileSync(`${DATA_DIR}/${f}`, 'utf8')) } catch { continue }
+    try { item = JSON.parse(readFileSync(`${DATA_DIR}/${f}`, 'utf8')) } catch (e) {
+      console.error(`✗ ${DATA_DIR}/${f} is not valid JSON: ${e.message}`)
+      process.exit(1)
+    }
     if (SKIP_ITEM.test(item.name ?? '')) continue
     for (const file of item.files ?? []) {
       if (typeof file.content !== 'string' || !CODE_FILE.test(file.path)) continue
@@ -93,6 +116,11 @@ if (args[0] === '--files') {
       sources.push({ where: `${item.name}: ${file.path}`, path: file.path, content: file.content })
     }
   }
+}
+
+if (!sources.length) {
+  console.error(`✗ No code files to check${args[0] === '--files' ? '' : ` in ${DATA_DIR}/; run generate-registry first`}`)
+  process.exit(1)
 }
 
 let count = 0
