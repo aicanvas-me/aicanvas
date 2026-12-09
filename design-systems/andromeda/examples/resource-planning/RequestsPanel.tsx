@@ -1,10 +1,3 @@
-// ============================================================
-// RESOURCE PLANNING · RequestsPanel
-// Top-right card. Three breakdown cells (approved / pending /
-// rejected) and a stacked-share bar at the bottom that reads as a
-// single horizontal split rather than three independent bars.
-// ============================================================
-
 'use client';
 
 import { tokens } from '../../tokens';
@@ -25,11 +18,6 @@ const BUCKETS = [
   { key: 'rejected', label: 'Rejected', color: themeColor.red[400],    borderColor: themeColor.red[200]    },
 ] as const;
 
-// ── Single breakdown cell ─────────────────────────────────────────
-// `rp-req-cell` carries the responsive separator swap: the desktop
-// vertical border (borderRight, inline below) drops below `mq.md` and
-// becomes a horizontal one when the three cells stack — see <style> in
-// RequestsPanel.
 type CellProps = {
   label: string;
   value: string;
@@ -89,10 +77,6 @@ function Cell({ label, value, share, last = false }: CellProps) {
   );
 }
 
-// ── Stacked-share bar ─────────────────────────────────────────────
-// Single horizontal bar with three skewed parallelogram segments,
-// matching the ProgressBar diagonal motif. Each segment width
-// reflects its share of the total.
 function StackedBar() {
   return (
     <div
@@ -124,7 +108,6 @@ function StackedBar() {
   );
 }
 
-// ── Composition ──────────────────────────────────────────────────
 export function RequestsPanel() {
   return (
     <div
@@ -133,8 +116,6 @@ export function RequestsPanel() {
         background: themeColor.surface.raised,
         display: 'flex',
         flexDirection: 'column',
-        // Fill the grid cell so this matches the Capacity panel's height in the
-        // shared top row (the two were drifting — Requests sat shorter).
         height: '100%',
       }}
     >
@@ -156,9 +137,6 @@ export function RequestsPanel() {
         }
       />
 
-      {/* Three cells — flex:1 so the row fills the panel height. Below
-          `mq.md` the row stacks (flex-direction:column) and the inter-cell
-          separators flip from vertical to horizontal. */}
       <div className="rp-req-cells" style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {BUCKETS.map((b, i) => (
           <Cell
@@ -171,7 +149,6 @@ export function RequestsPanel() {
         ))}
       </div>
 
-      {/* Stacked share bar */}
       <StackedBar />
 
       <style>{`

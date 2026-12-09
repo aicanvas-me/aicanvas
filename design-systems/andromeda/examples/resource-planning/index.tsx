@@ -1,28 +1,3 @@
-// ============================================================
-// RESOURCE PLANNING
-// Composition shell. Top bar (brand + nav + actions), status bar
-// (date range + manage layout), then the 2-column main grid:
-//   - Left: Capacity panel + Allocation chart
-//   - Right: Requests panel + Requests table
-//
-// Responsive (desktop-first — see rules.md → Responsive): the shell
-// is width:100% + boxSizing:border-box (never 100vw), each grid item
-// minWidth:0. The 2×2 bento grid collapses to ONE column below
-// `mq.md`, rows flowing top-to-bottom in source order (Capacity →
-// Requests → Allocation → Table). This template carries its nav
-// HORIZONTALLY in the desktop TopBar rather than in a left sidebar.
-// Below `mq.md` the whole desktop TopBar is hidden and the shared
-// mobile chrome (examples/_shared/TemplateMobileChrome) takes over:
-// MobileTopBar (brand + hamburger) at the very top, and MobileDrawer
-// serving the SAME nav rows from a left-side drawer — one mobile nav
-// aesthetic across all Andromeda templates. The nav rows are factored
-// into <DrawerNav> so the inline strip and the drawer never drift. The
-// StatusBar's date-picker / manage-layout row wraps, and the
-// CapacityPanel / RequestsPanel cell rows stack at the same threshold.
-// Drawer open/close is local client state, starts closed — SSR-safe,
-// no hydration flash.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';
@@ -51,7 +26,6 @@ import { RequestsPanel } from './RequestsPanel';
 import { RequestsTable } from './RequestsTable';
 import { navItems } from './data';
 
-// ─── Hover stylesheet ───────────────────────────────────────────────────
 function HoverStyles() {
   return (
     <style>{`
@@ -68,7 +42,6 @@ function HoverStyles() {
   );
 }
 
-// ─── User menu items (shared shape with mission-control / service-order) ─
 const userMenuItems: UserMenuItem[] = [
   { id: 'profile',     label: 'Profile',             icon: CircleUser },
   { id: 'preferences', label: 'Preferences',         icon: Gear },
@@ -77,10 +50,6 @@ const userMenuItems: UserMenuItem[] = [
   { id: 'signout',     label: 'Sign Out',            icon: LogOut },
 ];
 
-// ─── Inline horizontal nav (desktop TopBar) ──────────────────────────────
-// Lives inside the desktop TopBar, which is hidden as a whole below `mq.md`.
-// Its rows reappear at that width as Drawer NavItems via <DrawerNav>, sharing
-// the single `navItems` source so the two can never drift.
 function TopNav() {
   return (
     <nav className="rp-topnav" style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing[5] }}>
@@ -126,11 +95,6 @@ function TopNav() {
   );
 }
 
-// ─── Drawer nav (mobile) ──────────────────────────────────────────────────
-// The same nav items as <TopNav>, rendered as Andromeda NavItems inside the
-// left Drawer below `mq.md`. Selecting a row closes the drawer. LayoutGroup
-// scopes NavItem's active-dot layoutId so the drawer copy can't fight the
-// (hidden) desktop strip for the shared animation.
 function DrawerNav({ onNavigate }: { onNavigate: () => void }) {
   return (
     <LayoutGroup id="rp-drawer-nav">
@@ -148,10 +112,6 @@ function DrawerNav({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-// ─── Top bar (desktop) ────────────────────────────────────────────────────
-// Hidden below `mq.md`; the shared MobileTopBar (brand + hamburger) replaces
-// it there. The drawer is opened from MobileTopBar, so this bar no longer
-// needs the menu-open wiring.
 function TopBar() {
   return (
     <header
@@ -169,7 +129,6 @@ function TopBar() {
     >
       <CornerMarkers />
 
-      {/* Brand — Andromeda over the template name */}
       <div className="rp-brand" style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing[3], flexShrink: 0, minWidth: 0 }}>
         <AndromedaIcon size={tokens.iconSize.xl} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing[1], minWidth: 0 }}>
@@ -200,7 +159,6 @@ function TopBar() {
         </div>
       </div>
 
-      {/* Brand / nav divider — hidden below `mq.md` with the inline nav. */}
       <span
         aria-hidden
         className="rp-nav-divider"
@@ -212,14 +170,10 @@ function TopBar() {
         }}
       />
 
-      {/* Nav — inline strip on desktop, hidden below `mq.md`. */}
       <TopNav />
 
       <div style={{ flex: 1 }} />
 
-      {/* Right cluster — wrapped so its inner gap (spacing[3]) is independent
-          of the header's spacing[5] rhythm. Without the wrapper, the Button
-          and Avatar would inherit the header gap. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing[3], flexShrink: 0 }}>
         <Button
           className="rp-report-btn"
@@ -243,9 +197,7 @@ function TopBar() {
   );
 }
 
-// ─── Status bar (date range + manage layout) ────────────────────────────
 function StatusBar() {
-  // Default: "Last month" — the preset label clears to null on a manual pick.
   const [range, setRange] = useState({
     start: new Date(2026, 6, 20),
     end:   new Date(2026, 7, 20),
@@ -314,19 +266,9 @@ function StatusBar() {
   );
 }
 
-// ─── Composition ────────────────────────────────────────────────────────
 export default function ResourcePlanning() {
-  // Mobile nav drawer — starts closed so SSR + first client render match the
-  // desktop-first base (the drawer is portaled + display:none-gated anyway).
   const [navOpen, setNavOpen] = useState(false);
 
-  // Six cascade slots, top-to-bottom: TopBar, StatusBar, then the 2×2
-  // bento grid in reading order — top-left, top-right, bottom-left,
-  // bottom-right. Cascade indices line up with grid positions so the
-  // user reads the page composing itself the way the eye scans. When the
-  // grid collapses to one column below `mq.md` the source order
-  // (Capacity → Requests → Allocation → Table) reads sensibly stacked:
-  // the headline KPI panel first, the request log last.
   const topBarMotion       = useCascadeProps(0);
   const statusBarMotion    = useCascadeProps(1);
   const capacityMotion     = useCascadeProps(2);
@@ -340,17 +282,9 @@ export default function ResourcePlanning() {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        // 100% (not 100vh): the shell fills its PARENT's height, not the raw
-        // viewport. In the AI Canvas preview that parent is the region below the
-        // TemplatePreviewShell top bar, so 100vh would overflow ~56px past the
-        // fold with everything overflow:hidden → nothing reachable ("can't
-        // scroll"). Matches mission-control / signal-room; internal panels (the
-        // requests table) own the scrolling. A standalone CLI install renders it
-        // in a full-height container the same way the other templates do.
+        // Not 100vh: the shell fills its parent, and 100vh overflows below a top bar.
         height: '100%',
-        // 100% (not 100vw): 100vw includes the scrollbar gutter, so it runs wider
-        // than the visible area and eats the right padding (left looks fine, right
-        // is clipped). Matches mission-control / signal-room.
+        // Not 100vw: it includes the scrollbar gutter and clips the right padding.
         width: '100%',
         background: themeColor.surface.base,
         fontFamily: tokens.typography.fontSans,
@@ -362,9 +296,6 @@ export default function ResourcePlanning() {
       }}
     >
       <HoverStyles />
-      {/* Mobile top bar — brand + hamburger, shown only below `mq.md`. Sits at
-          the very top on mobile; the desktop `.rp-topbar` is hidden at that
-          width via the <style> block below. */}
       <MobileTopBar templateName="Resource Planning" onMenuOpen={() => setNavOpen(true)} menuOpen={navOpen} />
       <motion.div {...topBarMotion} style={{ flexShrink: 0 }}>
         <TopBar />
@@ -373,20 +304,12 @@ export default function ResourcePlanning() {
         <StatusBar />
       </motion.div>
 
-      {/* Main 2×2 bento grid. Grid (not flex) is used so the top row shares
-          a single height across both columns and the bottom row fills the
-          remaining space — guaranteeing the panel seams line up across the
-          left/right divide regardless of intrinsic content height. Below
-          `mq.md` it collapses to a single minmax(0,1fr) column and the rows
-          flow top-to-bottom in source order. */}
       <main
         className="rp-grid"
         style={{
           flex: 1,
           display: 'grid',
-          // minmax(0, fr) — without the 0 minimum a wide nowrap table in the
-          // right column blows the track past its fraction and overflows into
-          // the page padding (content touches / overlaps the frame on the right).
+          // minmax(0, …): without the 0 a wide nowrap table pushes its track past the frame.
           gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)',
           gridTemplateRows: 'minmax(220px, auto) 1fr',
           gap: tokens.spacing[3],
@@ -407,10 +330,6 @@ export default function ResourcePlanning() {
         </motion.div>
       </main>
 
-      {/* Mobile nav — the same desktop nav rows, served through the shared
-          MobileDrawer below `mq.md`. The whole desktop TopBar is hidden at that
-          width (see <style> below); the hamburger lives in MobileTopBar.
-          Selecting a row closes the drawer. */}
       <MobileDrawer
         open={navOpen}
         onOpenChange={setNavOpen}

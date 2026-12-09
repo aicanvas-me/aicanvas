@@ -1,11 +1,3 @@
-// ============================================================
-// RESOURCE PLANNING · RequestsTable
-// Filter tabs, search field, and the request log itself. Rows
-// are neutral — selection is the only row-level state, conveyed
-// by the leading checkbox; the active filter tab carries the
-// "kind of request" context above the table.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';
@@ -46,11 +38,6 @@ const rowSeparatorStyle = {
   backgroundRepeat: 'no-repeat',
 };
 
-// ── Filter tab pill ───────────────────────────────────────────────
-// The active fill (surface.active + border.bright) lives in a sibling
-// motion.span with a shared `layoutId`. Framer animates it between
-// tabs as `active` flips — the wrapping <LayoutGroup> in the parent
-// scopes the layoutId so two filter strips don't fight each other.
 const ms = (v: string) => parseInt(v, 10) / 1000;
 const FILTER_TX = {
   duration: ms(tokens.motion.duration.slow),
@@ -119,10 +106,6 @@ function FilterTab({ label, count, active, onClick }: FilterTabProps) {
   );
 }
 
-// ── Sortable column header ───────────────────────────────────────
-// verticalAlign:'top' so the header label's top edge aligns with the
-// checkbox column's top edge (which also uses 'top'); padding-top
-// matches the row cells so the rhythm reads as a single grid.
 type ColHeaderProps = {
   children: ReactNode;
   sorted?: boolean;
@@ -154,7 +137,6 @@ function ColHeader({ children, sorted, align = 'left' }: ColHeaderProps) {
   );
 }
 
-// ── Composition ──────────────────────────────────────────────────
 export function RequestsTable() {
   const [activeFilter, setActiveFilter] = useState('pending');
   const [query, setQuery] = useState('');
@@ -166,9 +148,7 @@ export function RequestsTable() {
     return true;
   });
 
-  // Use the team name as the row identity — it's unique across requestRows
-  // and stable across filter changes, which is what AnimatePresence needs
-  // to track which row entered, which left, and which stayed put.
+  // team is the row key: AnimatePresence needs it unique and stable.
   const filteredKeys = filtered.map((r) => r.team);
   const allSelected = filteredKeys.length > 0 && filteredKeys.every((k) => selected.has(k));
 
@@ -203,7 +183,6 @@ export function RequestsTable() {
     >
       <CornerMarkers />
 
-      {/* Filter row */}
       <div
         className="rp-filterbar"
         style={{
@@ -266,12 +245,6 @@ export function RequestsTable() {
           />
         </label>
       </div>
-      {/* Below `sm` the single row can't hold both the tab strip and the search
-          field — the active-tab fill slides under the search box ("RECENT"
-          behind SEARCH). Faithful stack: tabs keep their own row on top, the
-          search drops below them full-width (the DateRangePicker precedent —
-          for a wide control, full-width beats squeezing). !important because
-          the base styles are inline (same rule as the hover <style> blocks). */}
       <style>{`
         ${mq.sm} {
           .rp-filterbar {
@@ -283,10 +256,6 @@ export function RequestsTable() {
         }
       `}</style>
 
-      {/* Table — auto layout so columns size to content; cells nowrap so the
-          horizontal rhythm is consistent regardless of content length. The
-          parent has overflow:auto, so on narrow widths the table scrolls
-          horizontally rather than corrupting the layout. */}
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'auto' }}>
           <thead>
@@ -328,19 +297,12 @@ export function RequestsTable() {
                   onClick={() => toggleRow(key)}
                   style={{
                     ...rowSeparatorStyle,
-                    // off-token: 100ms + 'ease' have no motion-token equivalent
                     transition: 'background 100ms ease',
                   }}
                   className="rp-row"
                 >
-                  {/* stopPropagation so a direct checkbox click doesn't ALSO
-                      trigger the row onClick (which would toggle twice). */}
+                  {/* Without this the row's onClick toggles the same row a second time. */}
                   <td onClick={(e) => e.stopPropagation()} style={{ position: 'relative', padding: `${tokens.spacing[3]} 0 ${tokens.spacing[3]} ${tokens.spacing[3]}`, verticalAlign: 'top' }}>
-                    {/* Selection edge bar — slides in from left when the row
-                        is selected. Anchored to the first TD which provides
-                        the relative positioning context. transformOrigin:left
-                        + scaleX is what gives the wipe; opacity carries the
-                        moment the bar is fully out. */}
                     <AnimatePresence>
                       {isSelected ? (
                         <motion.span

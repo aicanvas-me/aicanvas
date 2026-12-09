@@ -1,10 +1,3 @@
-// ============================================================
-// SERVICE ORDER · OrderMetadataPanel
-// Left panel — standalone. Header strip with Order ID, countdown
-// timer, Edit + Generate Report; below it the 3-col × 3-row
-// contract metadata grid.
-// ============================================================
-
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -17,7 +10,6 @@ import { themeColor } from '../../components/lib/utils';
 import { mq } from '../../components/lib/responsive';
 import { CornerMarkers } from '../../components/CornerMarkers';
 
-// Inset divider — 12px from each edge. Sibling of content inside a position:relative parent.
 function InsetDivider({ side = 'bottom' }) {
   return (
     <span
@@ -81,12 +73,10 @@ function FollowUpDropdown({ initial = '24:00 Hours' }: { initial?: string }) {
           color: themeColor.text.primary,
           letterSpacing: tokens.typography.tracking.wide,
           width: '100%',
-          // off-token: 140ms + 'ease' — no matching motion token, left literal
           transition: 'background 140ms ease, border-color 140ms ease',
         }}
       >
         {value}
-        {/* transition below is off-token: 140ms + 'ease' — no matching motion token, left literal */}
         <ChevronDown
           size={tokens.iconSize.xs}
           style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 140ms ease', flexShrink: 0 }}
@@ -124,7 +114,6 @@ function FollowUpDropdown({ initial = '24:00 Hours' }: { initial?: string }) {
                 color: opt === value ? themeColor.text.primary : themeColor.text.secondary,
                 letterSpacing: tokens.typography.tracking.wide,
                 textAlign: 'left',
-                // off-token: 100ms + 'ease' — no matching motion token, left literal
                 transition: 'background 100ms ease, color 100ms ease',
               }}
               onMouseEnter={(e) => { if (opt !== value) { e.currentTarget.style.background = themeColor.surface.hover; e.currentTarget.style.color = themeColor.text.primary; }}}
@@ -134,7 +123,6 @@ function FollowUpDropdown({ initial = '24:00 Hours' }: { initial?: string }) {
             </button>
           ))}
 
-          {/* Custom input — separated by a divider */}
           <div style={{ borderTop: `${tokens.border.thin} ${themeColor.border.subtle}`, padding: tokens.spacing[2] }}>
             <input
               ref={inputRef}
@@ -192,7 +180,6 @@ function formatSeconds(total: number) {
   return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
-// ── Header strip ───────────────────────────────────────────────────
 function HeaderStrip() {
   const [seconds, setSeconds] = useState(() => parseSeconds(order.timer));
 
@@ -238,7 +225,6 @@ function HeaderStrip() {
         {order.id}
       </span>
 
-      {/* Timer chip — accent-300 because the value IS the measurement */}
       <span
         style={{
           display: 'inline-flex',
@@ -282,7 +268,6 @@ function HeaderStrip() {
   );
 }
 
-// ── Metadata cell ──────────────────────────────────────────────────
 function MetaCell({ label, value, type }: { label: string; value: string; type?: string }) {
   if (type === 'spacer') return <div />;
 
@@ -320,7 +305,6 @@ function MetaCell({ label, value, type }: { label: string; value: string; type?:
   );
 }
 
-// ── Composition ────────────────────────────────────────────────────
 export function OrderMetadataPanel() {
   return (
     <div
@@ -329,9 +313,6 @@ export function OrderMetadataPanel() {
         background: themeColor.surface.raised,
         display: 'flex',
         flexDirection: 'column',
-        // Fill the grid cell so this always matches the SlaPanel's height in
-        // the shared bento row (the SlaPanel Card already fills; without this
-        // the two panel bottoms drift apart).
         height: '100%',
       }}
     >

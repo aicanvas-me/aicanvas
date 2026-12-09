@@ -1,20 +1,3 @@
-// ============================================================
-// SERVICE ORDER
-// Composition shell. Top bar (brand + nav + connection + avatar),
-// page-header strip (back + title + micro KPIs + actions), then
-// the OrderMetadataPanel + SlaPanel bento and the ItemsPanel.
-//
-// Responsive (desktop-first — see rules.md → Responsive): the
-// default styles ARE the desktop layout; everything steps DOWN via
-// `mq`. Below `mq.md` the metadata/SLA bento collapses to one column
-// (metadata first, SLA second, in source order); the TopBar's inline
-// horizontal nav is hidden (`display:none`) and a hamburger appears
-// in its place that opens the same nav content in a left-side Drawer;
-// the PageHeaderStrip's KPI cluster wraps; and the header rows tighten
-// their inline padding. Drawer open/close is local client state,
-// starts closed — SSR-safe, no hydration flash.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';
@@ -46,7 +29,6 @@ import { SlaPanel } from './SlaPanel';
 import { ItemsPanel } from './ItemsPanel';
 import { order, pageMetrics, navItems } from './data';
 
-// ── Hover stylesheet ──────────────────────────────────────────────
 function HoverStyles() {
   return (
     <style>{`
@@ -57,12 +39,6 @@ function HoverStyles() {
   );
 }
 
-// ── Shared nav links ──────────────────────────────────────────────
-// Rendered both inline in the TopBar (desktop, horizontal) and inside
-// the mobile Drawer (vertical). `orientation` switches the flow.
-// Drawer nav (mobile) — the same nav items as the desktop strip, rendered as
-// Andromeda NavItems inside the left Drawer so the drawer reads like the other
-// templates' drawers. LayoutGroup scopes NavItem's active-dot layoutId.
 function SoDrawerNav({ onNavigate }: { onNavigate: () => void }) {
   return (
     <LayoutGroup id="so-drawer-nav">
@@ -146,7 +122,6 @@ function NavLinks({ orientation = 'horizontal', onNavigate }: {
   );
 }
 
-// ── User menu items (shared shape with mission-control / resource-planning) ─
 const userMenuItems: UserMenuItem[] = [
   { id: 'profile',     label: 'Profile',             icon: CircleUser },
   { id: 'preferences', label: 'Preferences',         icon: Gear },
@@ -155,7 +130,6 @@ const userMenuItems: UserMenuItem[] = [
   { id: 'signout',     label: 'Sign Out',            icon: LogOut },
 ];
 
-// ── Top bar ───────────────────────────────────────────────────────
 function TopBar() {
   return (
     <header
@@ -173,7 +147,6 @@ function TopBar() {
     >
       <CornerMarkers />
 
-      {/* Brand — Andromeda over the template name */}
       <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing[3], flexShrink: 0 }}>
         <AndromedaIcon size={tokens.iconSize.xl} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing[1] }}>
@@ -205,15 +178,12 @@ function TopBar() {
 
       <span className="so-nav-divider" aria-hidden style={{ width: 'var(--andromeda-border-width, 1px)', height: tokens.spacing[6], background: themeColor.border.base, flexShrink: 0 }} />
 
-      {/* Inline nav — hidden below `mq.md`, where the hamburger + Drawer take over. */}
       <div className="so-inline-nav" style={{ display: 'flex', alignItems: 'center' }}>
         <NavLinks orientation="horizontal" />
       </div>
 
       <div style={{ flex: 1 }} />
 
-      {/* Right cluster — independent gap so it isn't pulled wide
-          by the header's spacing[5] rhythm. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing[3] }}>
         <Badge variant="accent">Live Connection</Badge>
         <span
@@ -249,7 +219,6 @@ function TopBar() {
   );
 }
 
-// ── Page header strip (back + title + KPIs + actions) ─────────────
 function PageHeaderStrip() {
   return (
     <div
@@ -332,19 +301,13 @@ function PageHeaderStrip() {
   );
 }
 
-// ── Composition ───────────────────────────────────────────────────
 export default function ServiceOrder() {
-  // Five cascade slots, top-to-bottom: TopBar, PageHeaderStrip, then
-  // OrderMetadataPanel + SlaPanel side-by-side (left-to-right stagger),
-  // then ItemsPanel.
   const topBarMotion         = useCascadeProps(0);
   const pageHeaderMotion     = useCascadeProps(1);
   const orderMetaMotion      = useCascadeProps(2);
   const slaMotion            = useCascadeProps(3);
   const itemsMotion          = useCascadeProps(4);
 
-  // Mobile nav drawer — starts closed so SSR + first client render match the
-  // desktop-first base (the drawer is portaled + display:none-gated anyway).
   const [navOpen, setNavOpen] = useState(false);
 
   return (
@@ -353,17 +316,9 @@ export default function ServiceOrder() {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        // 100% (not 100vh): fill the parent, don't measure the raw viewport —
-        // in the AI Canvas preview the parent is the region below the shell's
-        // top bar, and the hosting column is overflow-hidden on desktop, so a
-        // viewport-sized shell would clip below the fold with no way to reach
-        // it. The <main> below is the desktop scroller (pinned pattern, same
-        // as resource-planning). Standalone (CLI install) 100% degrades to
-        // content height and the page scrolls as a normal document.
+        // Not 100vh: the shell fills its parent, and 100vh overflows below a top bar.
         height: '100%',
-        // 100% (not 100vw): 100vw includes the scrollbar gutter, so it runs wider
-        // than the visible area and eats the right padding (left looks fine, right
-        // is clipped). Matches mission-control / signal-room.
+        // Not 100vw: it includes the scrollbar gutter and clips the right padding.
         width: '100%',
         background: themeColor.surface.base,
         fontFamily: tokens.typography.fontSans,
@@ -375,8 +330,6 @@ export default function ServiceOrder() {
       }}
     >
       <HoverStyles />
-      {/* Mobile top bar — brand + hamburger, shown below `mq.md` only. Sits at
-          the very top on mobile; the desktop TopBar below is hidden at that width. */}
       <MobileTopBar templateName="Service Order" onMenuOpen={() => setNavOpen(true)} menuOpen={navOpen} />
       <motion.div {...topBarMotion} style={{ flexShrink: 0 }}>
         <TopBar />
@@ -393,22 +346,14 @@ export default function ServiceOrder() {
           flexDirection: 'column',
           gap: tokens.spacing[3],
           minHeight: 0,
-          // The desktop scroller: the shell is pinned to its parent height, so
-          // the metadata/SLA bento + items log scroll inside this column while
-          // the TopBar and page-header strip stay put.
           overflowY: 'auto',
         }}
       >
-        {/* Two independent panels side by side. SLA panel is narrower — it
-            doesn't need to be half; the metadata panel takes the rest.
-            Below `mq.md` the bento collapses to one column: metadata first,
-            SLA second, in source order. */}
         <div
           className="so-bento"
           style={{
             display: 'grid',
-            // minmax(0, 1fr) so wide content can't blow the left track past its
-            // share and overflow into the page padding on the right.
+            // minmax(0, …): without the 0 wide content pushes its track past the frame.
             gridTemplateColumns: 'minmax(0, 1fr) 400px',
             gap: tokens.spacing[3],
           }}
@@ -426,9 +371,6 @@ export default function ServiceOrder() {
         </motion.div>
       </main>
 
-      {/* Mobile nav — the same TopBar nav content, served in the shared
-          left-side MobileDrawer below `mq.md`. The hamburger lives in the
-          MobileTopBar; the desktop TopBar is hidden at that width. */}
       <MobileDrawer
         open={navOpen}
         onOpenChange={setNavOpen}
