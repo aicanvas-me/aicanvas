@@ -59,15 +59,20 @@ const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
 // 404 — which silently broke every design-system + template install. Emitting
 // full URLs is the documented shadcn pattern for self-hosted/custom registries.
 // Overridable so the generator can emit a localhost variant for install tests.
-// Dependency ranges this app installs itself, for systems that pin them
-// (design-systems.config.mjs `pinDependencies`). A package the app does not
-// list (a font package the app loads through next/font instead) stays bare.
+// Dependency ranges this app installs itself, for standalones and for systems
+// that pin them (design-systems.config.mjs `pinDependencies`), so a buyer gets
+// the majors the item was built against. A package the app does not list (a
+// font package the app loads through next/font instead) stays bare.
 const APP_PACKAGE = JSON.parse(readFileSync('package.json', 'utf-8'))
 const APP_RANGES = { ...(APP_PACKAGE.devDependencies ?? {}), ...(APP_PACKAGE.dependencies ?? {}) }
 
+// React and Next stay bare: they are exact pins here, and the buyer's project owns them.
+function pinToAppRanges(pkgs) {
+  return pkgs.map((pkg) => (APP_RANGES[pkg] && !isProjectBuiltin(pkg) ? `${pkg}@${APP_RANGES[pkg]}` : pkg))
+}
+
 function pinnedDependencies(ds, pkgs) {
-  if (!ds.pinDependencies) return pkgs
-  return pkgs.map((pkg) => (APP_RANGES[pkg] ? `${pkg}@${APP_RANGES[pkg]}` : pkg))
+  return ds.pinDependencies ? pinToAppRanges(pkgs) : pkgs
 }
 
 // The `@types/*` companions of a pinned system's dependencies, as the item's
@@ -419,7 +424,7 @@ for (const dir of dirs) {
   const name = meta.slug || dir
   const title = meta.name || toTitle(dir)
   const description = meta.description || ''
-  const deps = getDeps(content)
+  const deps = pinToAppRanges(getDeps(content))
 
   // Make copy-paste ready: h-full → min-h-screen on the ROOT element only
   // (see scripts/lib/copy-paste-transform.mjs for why root-only)
@@ -499,7 +504,7 @@ for (const slug of premiumSlugDirs) {
     title: pmeta.name || toTitle(slug),
     description: pmeta.description || '',
     author: 'aicanvas <https://aicanvas.me>',
-    dependencies: getDeps(content),
+    dependencies: pinToAppRanges(getDeps(content)),
     ...standaloneIconDeps(content, true),
     files: [
       {
