@@ -66,8 +66,9 @@ const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
 const APP_PACKAGE = JSON.parse(readFileSync('package.json', 'utf-8'))
 const APP_RANGES = { ...(APP_PACKAGE.devDependencies ?? {}), ...(APP_PACKAGE.dependencies ?? {}) }
 
+// React and Next stay bare: they are exact pins here, and the buyer's project owns them.
 function pinToAppRanges(pkgs) {
-  return pkgs.map((pkg) => (APP_RANGES[pkg] ? `${pkg}@${APP_RANGES[pkg]}` : pkg))
+  return pkgs.map((pkg) => (APP_RANGES[pkg] && !isProjectBuiltin(pkg) ? `${pkg}@${APP_RANGES[pkg]}` : pkg))
 }
 
 function pinnedDependencies(ds, pkgs) {
