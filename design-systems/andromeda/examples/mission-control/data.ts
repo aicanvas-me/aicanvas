@@ -1,7 +1,3 @@
-// ============================================================
-// MISSION CONTROL DEMO DATA
-// ============================================================
-
 import { Activity } from '@/app/_icons/icons/activity';
 import { TriangleAlert } from '@/app/_icons/icons/triangle-alert';
 import { Wrench } from '@/app/_icons/icons/wrench';
@@ -9,7 +5,6 @@ import { LayoutGrid } from '@/app/_icons/icons/layout-grid';
 import { Rocket } from '@/app/_icons/icons/rocket';
 import { Radio } from '@/app/_icons/icons/radio';
 
-// ---- Sidebar nav ----
 export const navItems = [
   { id: 'overview',    label: 'Overview',    icon: LayoutGrid },
   { id: 'telemetry',   label: 'Telemetry',   icon: Activity       },
@@ -19,7 +14,6 @@ export const navItems = [
   { id: 'maintenance', label: 'Maintenance', icon: Wrench      },
 ];
 
-// ---- Telemetry stat tiles ----
 export const telemetryStats = [
   { code: 'TLM-01', label: 'Altitude', value: '412.4', unit: 'KM',   delta: 0.3,   deltaLabel: 'last 60s' },
   { code: 'TLM-02', label: 'Velocity', value: '7.66',  unit: 'KM/S', delta: -0.02, deltaLabel: 'last 60s' },
@@ -27,7 +21,6 @@ export const telemetryStats = [
   { code: 'TLM-04', label: 'Power',    value: '87',    unit: '%',    delta: -2,    deltaLabel: 'last 1h'  },
 ];
 
-// ---- Altitude chart (24 hours, sampled hourly) ----
 export const altitudeData = [
   { t: '00:00', alt: 396 },
   { t: '01:00', alt: 398 },
@@ -55,7 +48,6 @@ export const altitudeData = [
   { t: '23:00', alt: 412 },
 ];
 
-// ---- System status panel ----
 export const systems = [
   { name: 'Propulsion',   status: 'nominal', value: 98  },
   { name: 'Navigation',   status: 'nominal', value: 100 },
@@ -65,7 +57,6 @@ export const systems = [
   { name: 'Life Support', status: 'nominal', value: 100 },
 ] as const;
 
-// ---- Vehicles table ----
 export const vehicles = [
   { callsign: 'ARES-1',     type: 'Probe',     status: 'active',  distance: '412 km',  lastContact: '12s ago' },
   { callsign: 'OBERON',     type: 'Lander',    status: 'standby', distance: '0.4 AU',  lastContact: '4m ago'  },
@@ -81,7 +72,6 @@ export const vehicleStatusLabel = {
   fault:   'Fault',
 };
 
-// ---- Comms log ----
 export const commsLog = [
   { dir: 'down',  from: 'ARES-1',    text: 'Telemetry packet received',     time: 'T-12s' },
   { dir: 'up',    from: 'OBERON',    text: 'Command queue updated',          time: 'T-1m'  },
@@ -97,7 +87,6 @@ export const commsLog = [
   { dir: 'down',  from: 'VOYAGER-X', text: 'Heartbeat: partial frame',       time: 'T-5h 40m' },
 ] as const;
 
-// ---- Telemetry: 24h time-series (sampled hourly to match altitudeData) ----
 const TIMESTAMPS_24H = [
   '00:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00',
   '08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00',
@@ -122,11 +111,6 @@ export const signalData = series([
   88, 96, 98, 98, 98, 98, 98, 98,
 ]);
 
-// ---- Vehicles · enriched for the Vehicles section grid ----
-// Each vehicle gets a placeholder thumbnail (Unsplash space/satellite imagery)
-// + a one-line mission summary. Images are referenced by URL — Andromeda
-// doesn't ship an Image primitive yet; flagged as a candidate when this
-// section reveals broader need.
 export const vehiclesDetailed = [
   {
     callsign: 'ARES-1',
@@ -196,7 +180,6 @@ export const vehiclesDetailed = [
   },
 ];
 
-// ---- Anomalies ----
 export const anomalies = [
   {
     id: 'ANM-2041',
@@ -245,7 +228,6 @@ export const anomalies = [
   },
 ];
 
-// ---- Maintenance ----
 export const maintenance = [
   {
     id: 'MNT-118',
@@ -289,7 +271,6 @@ export const maintenance = [
   },
 ];
 
-// ---- Notifications ----
 export const notifications = [
   {
     id: 'NTF-9821',

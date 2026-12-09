@@ -1,27 +1,3 @@
-// ============================================================
-// MISSION CONTROL
-// Composition shell. Paints its own surface and, on standalone hosts,
-// pins itself to the viewport (see the <style> block at the bottom).
-//
-// Only the Overview section is wired up. The other sidebar items
-// (Telemetry, Vehicles, Comms, Anomalies, Maintenance) remain
-// visible in the cyber-nav for scenic value but are inert —
-// clicking them does nothing.
-//
-// Entrance cascade: Sidebar → Header → six rows of OverviewSection
-// stagger in top-to-bottom on mount. After each element settles,
-// its own internal motion (clock tick, count-up, scan reveal,
-// telemetry flicker) takes over without further coordination.
-//
-// Responsive (desktop-first — see rules.md → Responsive): the shell
-// is a flex row on desktop. Below `mq.md` it becomes a flex COLUMN,
-// the desktop Sidebar is hidden (`display:none`), and the Header
-// gains a hamburger that opens the same nav content in a left-side
-// Drawer. The OverviewSection's inner dual-pane rows collapse to one
-// column at the same threshold. Drawer open/close is local client
-// state, starts closed — SSR-safe, no hydration flash.
-// ============================================================
-
 'use client';
 
 import { useState } from 'react';
@@ -36,21 +12,14 @@ import { MobileTopBar, MobileDrawer } from '../_shared/TemplateMobileChrome';
 
 export default function MissionControl() {
   const [activeNav] = useState('overview');
-  // Mobile nav drawer — starts closed so SSR + first client render match the
-  // desktop-first base (the drawer is portaled + display:none-gated anyway).
   const [navOpen, setNavOpen] = useState(false);
 
-  // Inert handler: non-overview ids are ignored, active stays on overview.
-  // Selecting a nav item from the mobile drawer also closes the drawer.
   const handleNavChange = (id: string) => {
     setNavOpen(false);
     if (id === 'overview') return;
   };
 
-  // Outer cascade slots — Sidebar 0, Header 1. OverviewSection's inner
-  // rows continue the cascade from index 2 so the whole dashboard reads
-  // as one continuous top-to-bottom sequence rather than two cascades
-  // happening at the same time.
+  // OverviewSection continues this cascade at startIndex={2}; keep them in step.
   const sidebarMotion = useCascadeProps(0);
   const headerMotion  = useCascadeProps(1);
 
@@ -61,10 +30,6 @@ export default function MissionControl() {
         display: 'flex',
         height: '100%',
         width: '100%',
-        // Paint our own surface: a CLI install lands in an arbitrary host page
-        // (often white), and a transparent shell bleeds the host through every
-        // gutter. The AI Canvas preview paints this same surface behind us, so
-        // on-site rendering is unchanged.
         background: themeColor.surface.base,
         fontFamily: tokens.typography.fontSans,
         color: themeColor.text.primary,
@@ -115,9 +80,6 @@ export default function MissionControl() {
         </main>
       </div>
 
-      {/* Mobile nav — shared chrome below md: logo header + the console nav
-          (same SidebarNav the desktop aside uses) + the bottom user block,
-          mirroring the desktop sidebar at 70vw. */}
       <MobileDrawer
         open={navOpen}
         onOpenChange={setNavOpen}

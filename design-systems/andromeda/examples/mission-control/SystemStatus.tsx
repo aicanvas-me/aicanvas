@@ -1,7 +1,3 @@
-// ============================================================
-// MISSION CONTROL: Row 2 right — Subsystem Status
-// ============================================================
-
 import { tokens } from '../../tokens';
 import { themeColor } from '../../components/lib/utils';
 import { Card, CardHeader, CardContent } from '../../components/Card';
@@ -13,7 +9,6 @@ import { systems } from './data';
 
 type SystemState = (typeof systems)[number]['status'];
 
-// Map data-level status names → new Badge variants
 const statusBadgeVariant: Record<SystemState, BadgeProps['variant']> = {
   nominal: 'accent',
   caution: 'warning',
@@ -26,7 +21,6 @@ const statusLabel: Record<SystemState, string> = {
   fault:   'Fault',
 };
 
-// Map data-level status names → new ProgressBar variants
 const progressVariant: Record<SystemState, ProgressBarProps['variant']> = {
   nominal: 'default',
   caution: 'warning',

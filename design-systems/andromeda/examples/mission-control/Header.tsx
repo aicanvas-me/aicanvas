@@ -1,13 +1,3 @@
-// ============================================================
-// MISSION CONTROL: Header
-// Title left, mission clock center, status + bell right.
-//
-// Responsive (desktop-first — see rules.md → Responsive): this is the
-// desktop header only. Below `mq.md` it is hidden entirely and the
-// shared MobileTopBar (brand + hamburger) replaces it — see
-// examples/_shared/TemplateMobileChrome.
-// ============================================================
-
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { tokens } from '../../tokens';
@@ -19,8 +9,7 @@ import { CornerMarkers } from '../../components/CornerMarkers';
 function pad(n: number) { return String(n).padStart(2, '0'); }
 
 function MissionClock() {
-  // Display "T+ HH:MM:SS" — counts up from page mount.
-  const [seconds, setSeconds] = useState(14 * 3600 + 32 * 60 + 8); // start at T+ 14:32:08
+  const [seconds, setSeconds] = useState(14 * 3600 + 32 * 60 + 8);
 
   useEffect(() => {
     const id = setInterval(() => setSeconds(s => s + 1), 1000);
@@ -88,7 +77,6 @@ export function Header({ sectionTitle = 'Overview', motionProps }: {
     >
       <CornerMarkers />
 
-      {/* Title block — section-aware */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing[1], flexShrink: 0 }}>
         <span style={{
           fontFamily: tokens.typography.fontMono,
@@ -111,12 +99,10 @@ export function Header({ sectionTitle = 'Overview', motionProps }: {
         </h1>
       </div>
 
-      {/* Mission clock — centered */}
       <div style={{ flex: 1, display: 'flex', justifyContent: 'center', minWidth: 0 }}>
         <MissionClock />
       </div>
 
-      {/* Right: status only — dot + label, no box */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -129,7 +115,7 @@ export function Header({ sectionTitle = 'Overview', motionProps }: {
           flexShrink: 0,
           background: themeColor.accent[400],
           border: `${tokens.border.thin} ${themeColor.accent[400]}`,
-          boxShadow: `0 0 6px ${themeColor.accent[500]}`, // 6px glow is a bespoke dot value, not the 8px system glow
+          boxShadow: `0 0 6px ${themeColor.accent[500]}`,
         }} />
         <span
           className="mc-status-label"
