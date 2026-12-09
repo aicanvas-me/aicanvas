@@ -2,8 +2,9 @@
 // Comment lint over exactly what a buyer installs: every code file inside the
 // registry items in registry-data/ (free, premium, design systems, templates).
 // Shipped code carries almost no comments (skills/code-comments.md); this fails
-// the build on the kinds that must never reach a buyer. A Vercel production build only
-// reports: a rollback to an older premium pin must always build.
+// the build on the kinds that must never reach a buyer. Only local, preflight,
+// preview and development builds fail; any other CI or Vercel build reports,
+// so a rollback always builds.
 //
 //   node scripts/lint-shipped-comments.mjs                 registry-data/ (the build)
 //   node scripts/lint-shipped-comments.mjs --files a.tsx…  source files (while editing)
@@ -144,11 +145,11 @@ for (const s of sources) {
 }
 console.log(count ? `\n✗ ${count} shipped comment(s) to fix in ${sources.length} files (rules: skills/code-comments.md)` : `✓ Shipped comments clean (${sources.length} files)`)
 const { VERCEL_ENV, CI, VERCEL, VERCEL_GIT_COMMIT_SHA } = process.env
-// Any Vercel build that is not a preview only reports, so a rollback always builds.
+// Only local, preview and development builds fail; a rollback always builds.
 const reportOnly = VERCEL_ENV === 'production' ||
   (!['preview', 'development'].includes(VERCEL_ENV) && Boolean(CI || VERCEL || VERCEL_GIT_COMMIT_SHA))
 if (count && reportOnly) {
-  console.log('Production build: reported, not blocking. Preflight and preview builds fail on these.')
+  console.log('Reported, not blocking on this build. Local, preflight and preview builds fail on these.')
   process.exit(0)
 }
 process.exit(count ? 1 : 0)
