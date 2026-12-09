@@ -8,7 +8,7 @@ function useSpacePopIn() {
     if (document.querySelector('#andromeda-pop-in-style')) return;
     const style = document.createElement('style');
     style.id = 'andromeda-pop-in-style';
-    // Checkbox injects this same id; the first to mount wins, so keep both keyframes identical.
+    // Checkbox injects this id too; the first to mount wins, so keep both keyframes equal.
     style.textContent = `@keyframes andromeda-pop-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}`;
     document.head.appendChild(style);
   }, []);
@@ -62,7 +62,7 @@ const boxVariants = cva(
         false: 'peer-active:scale-[0.88]',
       },
     },
-    // The input covers the box, so the box's own :hover and :active never fire; both ride the peer.
+    // The input covers the box, so its own :hover and :active never fire; both ride the peer.
     compoundVariants: [
       { state: 'unchecked', disabled: false, class: 'peer-hover:border-[color:var(--andromeda-border-bright)]' },
       { state: 'checked', disabled: false, class: 'peer-hover:border-[color:var(--andromeda-accent-100)]' },

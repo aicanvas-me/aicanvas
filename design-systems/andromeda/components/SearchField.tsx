@@ -100,7 +100,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         alignItems: 'center',
         gap: tokens.spacing[3],
         width: '100%',
-        // border-box keeps the padding inside 100% width; without it the field overflows on phones.
+        // border-box keeps the padding inside 100% width, or the field overflows on phones.
         boxSizing: 'border-box',
         padding: `${tokens.spacing[2]} ${tokens.spacing[4]}`,
         border: `${tokens.border.thin} ${borderColor}`,

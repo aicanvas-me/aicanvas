@@ -44,7 +44,7 @@ const userMenuItems: UserMenuItem[] = [
   { id: 'signout',     label: 'Sign Out',            icon: LogOut },
 ];
 
-// The aside and the drawer need distinct layoutGroupIds, or the hidden copy takes the animation.
+// Aside and drawer need distinct layoutGroupIds, or the hidden copy takes the animation.
 export function SidebarNav({ activeNav, onNavChange, layoutGroupId = 'mission-control-sidebar' }: SidebarNavProps) {
   return (
     <>

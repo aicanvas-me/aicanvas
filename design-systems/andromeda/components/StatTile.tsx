@@ -23,7 +23,7 @@ function DigitSlot({ char, reduced }: DigitSlotProps) {
   if (reduced) {
     return <span style={{ display: 'inline-block' }}>{char}</span>;
   }
-  // The hidden char keeps a real baseline; an overflow-hidden inline-block would drop the unit.
+  // The hidden char keeps a real baseline; an overflow-hidden inline-block drops the unit.
   return (
     <span
       style={{

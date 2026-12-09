@@ -297,7 +297,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
           variants={reducedMotion ? STILL_CONTAINER : rowContainer}
           initial="hidden"
           whileInView="visible"
-          // amount 0: a tall table can never show 20% of itself at once, which would leave its rows hidden.
+          // amount 0: a tall table may never show 20% of itself at once, leaving its rows hidden.
           viewport={{ once: true, amount: 0 }}
         >
           <AnimatePresence>

@@ -280,7 +280,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
   }
 
   const grid  = useMemo(() => buildMonthGrid(viewDate), [viewDate]);
-  // Set after mount: server and visitor timezones can disagree on today (hydration mismatch).
+  // Set after mount: server and visitor timezones can disagree on today (hydration error).
   const [today, setToday] = useState<Date | null>(null);
   useEffect(() => { setToday(startOfDay(new Date())); }, []);
 

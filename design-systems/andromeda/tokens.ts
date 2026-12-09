@@ -6,7 +6,7 @@
 
 export const tokens = {
   color: {
-    // On surface.base: primary, secondary and muted keep 4.5:1 or more, faint 3:1 (large text).
+    // On surface.base: primary, secondary, muted hold 4.5:1 or more; faint 3:1 (large text).
     text: {
       primary:   '#F5F5F5',
       secondary: '#A3A3A3',
@@ -191,7 +191,7 @@ export const tokens = {
 
 export const light = {
   color: {
-    // On surface.base: primary, secondary and muted keep 4.5:1 or more, faint 3:1 (large text).
+    // On surface.base: primary, secondary, muted hold 4.5:1 or more; faint 3:1 (large text).
     text: {
       primary:   '#1A1A1C',
       secondary: '#4A4A4D',

@@ -85,9 +85,10 @@ function lint(src, name) {
     const prose = text.replace(/https?:\/\/\S+/g, '')
     for (const [rule, re] of RULES) if (!(notice && rule === 'banner') && re.test(prose)) found.push({ line: p.start, rule, flat })
     if (notice) continue
-    const doc = text.startsWith('/**')
+    // Typedef and prop docs feed the props table, so their shape is the API's, not ours.
+    if (text.startsWith('/**') && (KEEP_DOC.test(text) || p.propDoc)) continue
     const lines = p.line ? kept.length : p.end - p.start + 1
-    if (lines > MAX_LINES && !(doc && (KEEP_DOC.test(text) || p.propDoc))) found.push({ line: p.start, rule: `${lines} lines (max ${MAX_LINES})`, flat })
+    if (lines > MAX_LINES) found.push({ line: p.start, rule: `${lines} lines (max ${MAX_LINES})`, flat })
     const wide = kept.map((l) => l.trim()).find((l) => l.length > MAX_WIDTH && !/https?:\/\//.test(l))
     if (wide) found.push({ line: p.start, rule: `${wide.length} chars (max ${MAX_WIDTH})`, flat })
   }
