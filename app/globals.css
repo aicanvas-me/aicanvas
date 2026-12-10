@@ -413,7 +413,8 @@ html[data-frame][data-frame-light] {
    Deliberately UNLAYERED. `.min-h-screen` is a Tailwind utility and this has
    the same specificity, so equal-specificity source order inside the utilities
    layer would decide the winner. Unlayered CSS beats every layered rule
-   outright, which is exactly the override intended here. */
+   outright, which is exactly the override intended here. The inline preview
+   box and the example frames carry the same marker for the same reason. */
 [data-preview-fullscreen] > * {
   min-height: 100%;
 }

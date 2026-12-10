@@ -403,6 +403,64 @@ export default function ComponentPageView({
     setPreviewKey((k) => k + 1)
   }
 
+  // One theme control for the bar and the full-screen bar, so the two stay the same.
+  const themeControl = (
+    <div className="group/toggle relative" style={{ cursor: !dualTheme ? 'not-allowed' : undefined, display: activeTab === 'code' ? 'none' : undefined }}>
+      <Button
+        variant="outline"
+        size="md"
+        iconOnly
+        disabled={!dualTheme}
+        aria-label={
+          !dualTheme
+            ? 'Dark mode only'
+            : cardTheme === 'dark'
+              ? 'Switch to light theme'
+              : 'Switch to dark theme'
+        }
+        onClick={() => {
+          if (!dualTheme) return
+          setSiteTheme(cardTheme === 'dark' ? 'light' : 'dark')
+        }}
+        className="overflow-hidden"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {/* Shows where a click goes (moon in light, sun in dark),
+              the same rule as the site toggle in ThemeToggle.tsx, so
+              the two controls that now do one thing agree. A dark-only
+              component's toggle goes nowhere, so it keeps the moon
+              that says what the preview is. */}
+          {!dualTheme || cardTheme !== 'dark' ? (
+            <motion.span
+              key="moon"
+              initial={{ y: 12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -12, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              <Moon size={16} />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="sun"
+              initial={{ y: 12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -12, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              <Sun size={16} />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </Button>
+      <div className="pointer-events-none absolute top-full right-0 z-10 mt-1.5 hidden whitespace-nowrap rounded-inset border border-sand-300 bg-sand-100 px-2.5 py-1.5 text-xs text-sand-700 dark:border-sand-700 dark:bg-sand-800 dark:text-sand-300 group-hover/toggle:block">
+        {dualTheme
+          ? cardTheme === 'dark' ? 'Switch to light' : 'Switch to dark'
+          : 'Dark mode only'}
+      </div>
+    </div>
+  )
+
   // Signed-in users get a tokenized direct-URL install; anonymous users get
   // the plain registry-namespace command. One reference, reused everywhere the
   // install command is built or shown.
@@ -674,61 +732,7 @@ export default function ComponentPageView({
               {/* Right-side controls */}
               <div className="flex items-center gap-1.5 sm:gap-2">
 
-                {/* Theme toggle — hidden on code tab */}
-                <div className="group/toggle relative" style={{ cursor: !dualTheme ? 'not-allowed' : undefined, display: activeTab === 'code' ? 'none' : undefined }}>
-                  <Button
-                    variant="outline"
-                    size="md"
-                    iconOnly
-                    disabled={!dualTheme}
-                    aria-label={
-                      !dualTheme
-                        ? 'Dark mode only'
-                        : cardTheme === 'dark'
-                          ? 'Switch to light theme'
-                          : 'Switch to dark theme'
-                    }
-                    onClick={() => {
-                      if (!dualTheme) return
-                      setSiteTheme(cardTheme === 'dark' ? 'light' : 'dark')
-                    }}
-                    className="overflow-hidden"
-                  >
-                    <AnimatePresence mode="wait" initial={false}>
-                      {/* Shows where a click goes (moon in light, sun in dark),
-                          the same rule as the site toggle in ThemeToggle.tsx, so
-                          the two controls that now do one thing agree. A dark-only
-                          component's toggle goes nowhere, so it keeps the moon
-                          that says what the preview is. */}
-                      {!dualTheme || cardTheme !== 'dark' ? (
-                        <motion.span
-                          key="moon"
-                          initial={{ y: 12, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: -12, opacity: 0 }}
-                          transition={{ duration: 0.18 }}
-                        >
-                          <Moon size={16} />
-                        </motion.span>
-                      ) : (
-                        <motion.span
-                          key="sun"
-                          initial={{ y: 12, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: -12, opacity: 0 }}
-                          transition={{ duration: 0.18 }}
-                        >
-                          <Sun size={16} />
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </Button>
-                  <div className="pointer-events-none absolute top-full right-0 z-10 mt-1.5 hidden whitespace-nowrap rounded-inset border border-sand-300 bg-sand-100 px-2.5 py-1.5 text-xs text-sand-700 dark:border-sand-700 dark:bg-sand-800 dark:text-sand-300 group-hover/toggle:block">
-                    {dualTheme
-                      ? cardTheme === 'dark' ? 'Switch to light' : 'Switch to dark'
-                      : 'Dark mode only'}
-                  </div>
-                </div>
+                {themeControl}
 
                 {/* Refresh — preview only */}
                 {activeTab === 'preview' && (
@@ -857,7 +861,9 @@ export default function ComponentPageView({
                       </button>
                     </>
                   ) : (
-                    <div key={previewKey} className="contents">
+                    // Fits each min-h-screen component to this box, as full screen does,
+                    // so a component that grows down starts at the top of the box.
+                    <div key={previewKey} data-preview-fullscreen className="contents">
                       {children}
                     </div>
                   )
@@ -1588,15 +1594,27 @@ export default function ComponentPageView({
             >
               <div className="flex shrink-0 items-center justify-between gap-3 px-3 py-3 sm:px-5 sm:py-4">
                 <p className="truncate text-sm font-semibold text-sand-900 dark:text-sand-50">{name}</p>
-                <Button
-                  variant="outline"
-                  size="md"
-                  iconOnly
-                  onClick={() => setFullscreen(false)}
-                  aria-label="Close full screen"
-                >
-                  <X size={16} />
-                </Button>
+                {/* The same three controls as the inline bar, with Close where Full screen was. */}
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                  {themeControl}
+                  <div className="group/refresh relative">
+                    <Button variant="outline" size="md" iconOnly onClick={refreshPreview} aria-label="Restart animation">
+                      <RotateCw size={16} />
+                    </Button>
+                    <div className="pointer-events-none absolute top-full right-0 z-10 mt-1.5 hidden whitespace-nowrap rounded-inset border border-sand-300 bg-sand-100 px-2.5 py-1.5 text-xs text-sand-700 dark:border-sand-700 dark:bg-sand-800 dark:text-sand-300 group-hover/refresh:block">
+                      Refresh
+                    </div>
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    iconOnly
+                    onClick={() => setFullscreen(false)}
+                    aria-label="Close full screen"
+                  >
+                    <X size={16} />
+                  </Button>
+                </div>
               </div>
               <div
                 data-card-theme={cardTheme}
@@ -1612,7 +1630,9 @@ export default function ComponentPageView({
                   data-preview-fullscreen
                   className="h-full overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
-                  {children}
+                  <div key={previewKey} className="contents">
+                    {children}
+                  </div>
                 </div>
               </div>
             </motion.div>
