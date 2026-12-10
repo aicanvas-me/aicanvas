@@ -403,7 +403,6 @@ export default function ComponentPageView({
     setPreviewKey((k) => k + 1)
   }
 
-  // One theme control for the bar and the full-screen bar, so the two stay the same.
   const themeControl = (
     <div className="group/toggle relative" style={{ cursor: !dualTheme ? 'not-allowed' : undefined, display: activeTab === 'code' ? 'none' : undefined }}>
       <Button
@@ -861,8 +860,7 @@ export default function ComponentPageView({
                       </button>
                     </>
                   ) : (
-                    // Fits each min-h-screen component to this box, as full screen does,
-                    // so a component that grows down starts at the top of the box.
+                    // Without the marker a full-viewport component overflows this box and is cut off.
                     <div key={previewKey} data-preview-fullscreen className="contents">
                       {children}
                     </div>
@@ -1594,7 +1592,6 @@ export default function ComponentPageView({
             >
               <div className="flex shrink-0 items-center justify-between gap-3 px-3 py-3 sm:px-5 sm:py-4">
                 <p className="truncate text-sm font-semibold text-sand-900 dark:text-sand-50">{name}</p>
-                {/* The same three controls as the inline bar, with Close where Full screen was. */}
                 <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                   {themeControl}
                   <div className="group/refresh relative">

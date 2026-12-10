@@ -3,13 +3,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-// The frame's min-h-40 in px; an example that never outgrows it stays centred.
+// Must match min-h-40 on the frame.
 const BASE_MIN = 160
 
 export function ExampleFrame({ title, children }: { title: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  // Tallest height seen at this width: the frame never shrinks below it and the
-  // example sits at its top, so a live example grows down and the page stays put.
+  // Tallest height at this width; never shrinking keeps the page below from jumping.
   const [floor, setFloor] = useState(0)
 
   useLayoutEffect(() => {
