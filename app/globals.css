@@ -339,9 +339,7 @@ html[data-frame][data-frame-light] {
   animation-timing-function: ease-in-out;
 }
 
-/* Previews freeze too: their backgrounds flip at once, so a fading border or text
-   colour would flash the old theme for a moment. [data-theme-keep-transition]
-   exempts the theme toggle's own icon cross-fade, the one animation the flip shows. */
+/* Previews freeze too: no border flashes the old theme. The toggle icon still fades. */
 .theme-switching *:not([data-theme-keep-transition], [data-theme-keep-transition] *) {
   transition: none !important;
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
+import { Fragment, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import type { CSSProperties, ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -311,6 +311,8 @@ export default function ComponentPageView({
     resetFontCopied()
   }
   const [fullscreen, setFullscreen] = useState(false)
+  const fullscreenPanelRef = useRef<HTMLDivElement>(null)
+  const fullscreenCloseRef = useRef<HTMLButtonElement>(null)
 
   // Extract npm install command from code comment (e.g. "// npm install framer-motion")
   // Extract package names from the "// npm install ..." comment
@@ -391,15 +393,35 @@ export default function ComponentPageView({
     )
   }
 
-  // Escape key closes fullscreen. The Remix panel closes itself on Escape
-  // (RemixPanel owns that, plus its own scroll lock and focus move).
+  // Full screen: Escape closes it, Tab stays inside, and focus returns to the opener.
   useEffect(() => {
     if (!fullscreen) return
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const frame = requestAnimationFrame(() => fullscreenCloseRef.current?.focus())
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') setFullscreen(false)
+      const panel = fullscreenPanelRef.current
+      if (e.key !== 'Tab' || !panel) return
+      const items = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.getClientRects().length > 0)
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const at = document.activeElement
+      if (!panel.contains(at) || (e.shiftKey && at === first) || (!e.shiftKey && at === last)) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      }
     }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('keydown', onKey)
+      opener?.focus({ preventScroll: true })
+    }
   }, [fullscreen])
 
   function refreshPreview() {
@@ -795,10 +817,6 @@ export default function ComponentPageView({
                 e.currentTarget.scrollLeft = 0
                 e.currentTarget.scrollTop = 0
               }}
-              // No colour transition: a theme flip freezes every other surface
-              // and spares this wrapper (for the component's own animations),
-              // so a fade here lagged 300ms behind the shell, a flash on the
-              // border.
               className={`relative isolate mx-2 h-[var(--pv-h-m,320px)] overflow-hidden rounded-card border sm:h-[var(--pv-h,480px)] ${
                 cardTheme === 'dark' ? 'dark border-sand-800 bg-sand-950' : 'border-sand-200 bg-sand-100'
               }`}
@@ -1588,6 +1606,10 @@ export default function ComponentPageView({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              ref={fullscreenPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={name}
               className="absolute inset-0 flex flex-col overflow-hidden bg-sand-100 dark:bg-sand-900 sm:inset-10 sm:rounded-section sm:border sm:border-sand-200 sm:shadow-2xl sm:dark:border-sand-800"
               onClick={(e) => e.stopPropagation()}
             >
@@ -1604,6 +1626,7 @@ export default function ComponentPageView({
                     </div>
                   </div>
                   <Button
+                    ref={fullscreenCloseRef}
                     variant="primary"
                     size="md"
                     iconOnly
@@ -1628,9 +1651,7 @@ export default function ComponentPageView({
                   data-preview-fullscreen
                   className="h-full overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
-                  <div key={previewKey} className="contents">
-                    {children}
-                  </div>
+                  <Fragment key={previewKey}>{children}</Fragment>
                 </div>
               </div>
             </motion.div>
