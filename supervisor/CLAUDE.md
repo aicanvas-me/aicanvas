@@ -24,11 +24,13 @@ Description / Visual / Behaviour / Mobile / Tech notes
 
 ## CREATE pipeline — 13 steps, 4 user gates (⚠️)
 
+No remix prompt for new items: since 2026-12-11 new components and blocks ship without `prompts.ts`, so step 5 is skipped for every new build and the registry entry keeps `prompts: {}`.
+
 1. **Brief** → ⚠️ explicit approval before building.
 2. **Build** → `index.tsx` only (no prompts yet) + temporary registry entry so `/components/<slug>` renders with full chrome. TypeScript check.
 3. **Preview** at `/components/<slug>` (never bare `/preview/<slug>` — full page context prevents regressions).
 4. **Adjust** → iterate. ⚠️ Until explicit visual approval ("looks good").
-5. **Prompts** → written AFTER approval, against the final component (early prompts describe stale versions).
+5. **Prompts** → skipped for new items (see above). Only a component that already has `prompts.ts` updates it, after approval, against the final code.
 6. **Review** → independent pass against `reviewer/CLAUDE.md`. On FAIL: fix or get explicit user override (log it in `mistakes.md`).
 7. **Sync spec** → update `spec.md` to match what actually shipped. Skip if accurate.
 8. **Integrate** → finalize registry entry, screenshot, image URL (see `integration/CLAUDE.md`). Local only.
@@ -56,7 +58,7 @@ AI Canvas is in the official shadcn registry directory; `aicanvas.me/r/*.json` i
 
 ## Hard gates
 
-- Integration requires: review PASS this session + non-empty `prompts.ts` + `spec.md` present.
+- Integration requires: review PASS this session + `spec.md` present. A new item has no `prompts.ts`; an existing one must be non-empty.
 - Publication requires: JSON check PASS on the freshly built `registry-data/<slug>.json`.
 - Preserve all existing registry entries — append-only.
 - The component inventory is `app/lib/component-registry.tsx` + live `/r/<slug>.json` checks; there is no separate status file to maintain.

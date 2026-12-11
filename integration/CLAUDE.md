@@ -22,9 +22,8 @@ Before writing or editing a `description` field, read **`supervisor/skills/seo-m
 
 Before touching the registry or any other file, verify:
 
-1. **`components-workspace/<name>/prompts.ts` exists and is non-empty.**
-   - If the file is missing → STOP. Report back to Supervisor: "prompts.ts is missing — Step 5 (Prompts) must be completed before integration."
-   - If the file exports an empty object `{}` or has no platform keys → STOP. Same message.
+1. **`prompts.ts` is optional.** New items ship without one (ruled 2026-12-11): keep `prompts: {}` in the registry entry and carry on.
+   - If the file exists but exports an empty object `{}` or has no platform keys → STOP. Report back to Supervisor: "prompts.ts is empty: fill it or delete it."
 
 2. **`components-workspace/<name>/spec.md` exists.**
    - If missing → STOP. Report back to Supervisor: "spec.md is missing — the Supervisor must save the approved spec before integration can proceed."
@@ -34,7 +33,7 @@ Do not proceed past this gate until both files exist and are non-empty.
 ## Step-by-step integration
 
 ### Step 1 — Inspect the component
-Read `components-workspace/<name>/index.tsx` and `components-workspace/<name>/prompts.ts`.
+Read `components-workspace/<name>/index.tsx` (and `prompts.ts` when it exists).
 Note the exported function name and the slug you'll assign (kebab-case of the name).
 
 ### Step 1b — Add font comment if missing
@@ -57,12 +56,12 @@ After adding or confirming the comment, run `node scripts/generate-component-cod
 ### Step 2 — Finalize the registry entry
 The Builder already added a **preliminary entry** at Build time (imports, slug, name, placeholder description, tags, `image: ''`, `prompts: {}` or similar). Your job is to FINALIZE it:
 
-1. Verify imports for the component + prompts are present at the top of `app/lib/component-registry.tsx`
+1. Verify the component import (plus the prompts import, only when `prompts.ts` exists) is present at the top of `app/lib/component-registry.tsx`
 2. Review the `description` field:
    - Passes SEO audit (75–90 chars, ends with period, names visual + interaction, category keyword)
    - Reflects what the component ACTUALLY does (may have drifted during Adjust cycles)
    - If it was a placeholder, rewrite it now
-3. Ensure the `prompts` field imports the real `componentNamePrompts` (it may have been `{}` during Build)
+3. `prompts` stays `{}` for a new item; only an item with a `prompts.ts` points it at the real `componentNamePrompts`
 4. Leave the `image` field empty for now — it gets set in Step 4 after the screenshot uploads
 5. Run `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` to regenerate the `code` and JSON
 
