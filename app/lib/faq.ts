@@ -344,7 +344,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'is-remixing-free',
     category: 'plans',
     q: 'Is remixing with AI free?',
-    a: 'Yes, for every free component and block: its entire remix prompt is public without an account. Premium items show their setup and constants for free, while the rest of each prompt comes with Premium.',
+    a: 'Yes. Where a free component or block has a remix prompt, all of it is public without an account. Premium items with a prompt show their setup and constants for free, while the rest comes with Premium.',
     links: [
       { label: 'remix prompt', href: '/docs/remix-prompts' },
       { label: 'Premium', href: '/pricing' },

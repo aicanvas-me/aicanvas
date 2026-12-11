@@ -32,7 +32,7 @@ export default function TermsPage() {
         title="Terms & Conditions"
         sub={
           <span className="block text-balance">
-            Last updated: 2026-11-12. These terms govern your use of AI Canvas.
+            Last updated: 2026-12-11. These terms govern your use of AI Canvas.
           </span>
         }
       />
@@ -66,9 +66,9 @@ export default function TermsPage() {
             them, offered through a free tier and an optional paid Premium tier. It
             also publishes design-system templates and an MCP integration that
             exposes the registry to AI coding tools. Browsing is always free, and
-            every free component publishes its full AI remix prompt. Premium
-            components and blocks publish part of their prompt; the rest is part
-            of Premium. Installing free components is free with a free
+            a free component with an AI remix prompt publishes all of it. A
+            Premium component or block with a prompt publishes part of it; the
+            rest is part of Premium. Installing free components is free with a free
             account; the proprietary premium components, blocks, design
             systems and templates are part of Premium.
           </p>

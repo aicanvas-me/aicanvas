@@ -69,7 +69,7 @@ export default async function ComponentsPage({
       : {
           h1: `React Component Library: ${COMPONENT_META.length} shadcn Components`,
           intro:
-            'AI agents can install these standalone React components and blocks with the shadcn CLI or MCP, and each includes a remix prompt.',
+            'AI agents can install these standalone React components and blocks with the shadcn CLI or MCP, and many include a remix prompt.',
         }
 
   return <HomeClient components={filtered} heading={heading} />

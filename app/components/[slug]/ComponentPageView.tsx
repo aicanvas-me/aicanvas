@@ -363,6 +363,8 @@ export default function ComponentPageView({
   const mainCardRef = useRef<HTMLDivElement>(null)
   const remixPrompt =
     prompts['Claude Code'] ?? Object.values(prompts).find((p): p is string => !!p)
+  // Without a prompt the paywall promises only the source (Paywall's default names both).
+  const paywallSubtitle = remixPrompt ? undefined : 'The full source ships with Premium.'
 
   // Related pagination — sliding window of RELATED_PAGE_SIZE cards advancing
   // ONE card at a time. The exiting card stays in place but drops behind the
@@ -881,7 +883,7 @@ export default function ComponentPageView({
                   // Real gating (Plan 3): source fetched on demand from the
                   // gated endpoint. 402 -> paywall; otherwise plain source.
                   codeState.status === 'locked' ? (
-                    <Paywall name={name} appearance="themed" />
+                    <Paywall name={name} appearance="themed" subtitle={paywallSubtitle} />
                   ) : codeState.status === 'ready' ? (
                     codeState.highlighted ? (
                       <HighlightedCodeView html={codeState.highlighted} />
@@ -899,7 +901,7 @@ export default function ComponentPageView({
                   // Not enforcing: source is server-rendered (SEO preserved).
                   // Plan 0's stub paywall previews states in dev when the
                   // premium flag is on; otherwise it is always null.
-                  paywallReason ? <Paywall name={name} appearance="themed" /> : highlightedCode
+                  paywallReason ? <Paywall name={name} appearance="themed" subtitle={paywallSubtitle} /> : highlightedCode
                 )}
               </motion.div>
             </div>
@@ -1229,7 +1231,7 @@ export default function ComponentPageView({
                             <div className="max-h-64 overflow-y-auto p-4 [scrollbar-color:#C4BFB7_transparent] dark:[scrollbar-color:#4A453F_transparent]" style={{ scrollbarWidth: 'thin' }}>
                               {enforcing ? (
                                 codeState.status === 'locked' ? (
-                                  <Paywall name={name} />
+                                  <Paywall name={name} subtitle={paywallSubtitle} />
                                 ) : codeState.status === 'ready' ? (
                                   codeState.highlighted ? (
                                     <HighlightedCodeView html={codeState.highlighted} />
