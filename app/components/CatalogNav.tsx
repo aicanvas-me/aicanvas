@@ -672,9 +672,7 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
                         // would fetch pages nobody opens.
                         prefetch={false}
                         onNavigate={onNavigate}
-                      >
-                        {cat.label === 'AI Agent UI' && <NewChip />}
-                      </CatalogRow>
+                      />
                     ))
                   : null}
               </Section>

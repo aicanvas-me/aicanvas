@@ -339,24 +339,8 @@ html[data-frame][data-frame-light] {
   animation-timing-function: ease-in-out;
 }
 
-/* A [data-card-theme] wrapper and everything inside it keeps its own
-   transitions during a theme flip (the site and a preview share one theme, but
-   a preview's animation is its own). [data-theme-keep-transition] exempts the theme
-   toggle's own icon cross-fade, the one animation the flip should show. */
-.theme-switching
-  *:not(
-    [data-card-theme],
-    [data-card-theme] *,
-    [data-theme-keep-transition],
-    [data-theme-keep-transition] *
-  ) {
-  transition: none !important;
-}
-/* Site chrome that lives inside a preview wrapper (the Code tab: source,
-   paywall, its buttons) is not the component's animation, so it freezes with
-   the rest of the site and lands on the new theme at once. */
-.theme-switching [data-card-chrome],
-.theme-switching [data-card-chrome] * {
+/* Previews freeze too: no border flashes the old theme. The toggle icon still fades. */
+.theme-switching *:not([data-theme-keep-transition], [data-theme-keep-transition] *) {
   transition: none !important;
 }
 
@@ -413,7 +397,8 @@ html[data-frame][data-frame-light] {
    Deliberately UNLAYERED. `.min-h-screen` is a Tailwind utility and this has
    the same specificity, so equal-specificity source order inside the utilities
    layer would decide the winner. Unlayered CSS beats every layered rule
-   outright, which is exactly the override intended here. */
+   outright, which is exactly the override intended here. The inline preview
+   box and the example frames carry the same marker for the same reason. */
 [data-preview-fullscreen] > * {
   min-height: 100%;
 }
