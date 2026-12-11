@@ -8,7 +8,7 @@ Every component in AI Canvas follows this exact structure. No exceptions.
 components-workspace/
   my-component/
     index.tsx    ← the React component
-    prompts.ts   ← prompts for all 5 platforms
+    prompts.ts   ← older components only; new ones have none
     spec.md      ← brief approved before building
 ```
 
@@ -39,21 +39,9 @@ export function MyComponent() {
 - No hardcoded pixel dimensions for layout (`w-[400px]`, `h-[300px]`)
 - TypeScript throughout — no `any`, no type assertions unless unavoidable
 
-## prompts.ts — required skeleton
+## prompts.ts (existing components only)
 
-```ts
-import type { Platform } from '../../app/components/ComponentCard'
-
-export const prompts: Record<Platform, string> = {
-  V0: ``,
-  Bolt: ``,
-  Lovable: ``,
-  'Claude Code': ``,
-  Cursor: ``,
-}
-```
-
-All 5 platforms must be filled. No empty strings. See `skills/prompts-guide.md`.
+New components and blocks have no `prompts.ts` (ruled 2026-12-11). An existing one exports `prompts: Partial<Record<Platform, string>>` (`Platform` from `../../app/components/ComponentCard`) with the one `'Claude Code'` lane. See `skills/prompts-guide.md`.
 
 ## Naming conventions
 

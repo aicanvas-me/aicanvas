@@ -14,7 +14,7 @@ Independent review of every built or modified component before the user previews
 - [ ] `npm run typecheck` passes — any error = FAIL with the exact message
 
 ### 2. File structure
-- [ ] `components-workspace/<slug>/index.tsx`, `prompts.ts`, `spec.md` all exist
+- [ ] `components-workspace/<slug>/index.tsx` and `spec.md` exist. A new item has no `prompts.ts` (ruled 2026-12-11); its absence is not a finding
 
 ### 3. index.tsx — structure
 - [ ] `'use client'` is the very first line
@@ -42,7 +42,7 @@ Independent review of every built or modified component before the user previews
 ### 6. Icons
 - [ ] Icons import one file each from `@/app/_icons/icons/<name>`, Line style only, never `@phosphor-icons/react`; default weight everywhere except small glyphs (a checkmark or an X a few pixels across may use `weight="bold"`, a closed shape `fill="currentColor"`); `strokeWidth` and `absoluteStrokeWidth` no longer exist on icons (mistake #002)
 
-### 7. prompts.ts
+### 7. prompts.ts (only when the file exists)
 - [ ] Exports `prompts` typed `Partial<Record<Platform, string>>`; `Platform` imported from `../../app/components/ComponentCard` (verify the union against that file, not docs)
 - [ ] No empty strings or TODO placeholders; each prompt is self-contained
 

@@ -27,9 +27,9 @@ export function Component({ value, onChange }: Props) {
   )
 }`
 
-// Default sub-copy. True for standalones and blocks, where the source AND the
-// build blocks of the prompt are both withheld. Surfaces that gate only one of
-// the two Andromeda component views pass their own.
+// Default sub-copy. True for standalones and blocks with a prompt, where the
+// source AND the build blocks of the prompt are both withheld. Surfaces that gate
+// only the source (Andromeda component views, items without a prompt) pass their own.
 const DEFAULT_SUBTITLE = 'The full source and the remix prompt ship with Premium.'
 
 /**

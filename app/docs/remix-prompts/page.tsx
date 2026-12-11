@@ -21,7 +21,7 @@ export default function RemixPromptsDocPage() {
     <DocPage
       href="/docs/remix-prompts"
       title="Remix prompts"
-      lead="One detailed prompt per component, written against its real code, so any AI tool can build your own variation of it."
+      lead="A detailed prompt written against a component's real code, so any AI tool can build your own variation of it."
       toc={TOC}
     >
       <H2 id="what-it-is">What a remix prompt is</H2>

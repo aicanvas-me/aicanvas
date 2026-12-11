@@ -60,6 +60,12 @@ function computeMetaDescription(entry: ComponentEntry): string {
     : entry.description
 }
 
+// A premium prompt with no paywall cut is withheld whole, so it counts as none.
+function hasRemixPrompt(entry: ComponentEntry, isPremium: boolean): boolean {
+  const p = entry.prompts['Claude Code'] ?? Object.values(entry.prompts).find((v): v is string => !!v)
+  return !!p && (!isPremium || splitPromptAtPaywall(p) !== null)
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -74,6 +80,7 @@ export async function generateMetadata({
   const title = computeTitle(entry)
   const description = computeMetaDescription(entry)
   const url = `${SITE_URL}/components/${slug}`
+  const hasPrompt = hasRemixPrompt(entry, classifyPremium(slug).isPremium)
 
   return {
     title,
@@ -85,10 +92,10 @@ export async function generateMetadata({
       `${entry.name.toLowerCase()} react`,
       `${entry.name.toLowerCase()} framer motion`,
       `${entry.name.toLowerCase()} component`,
-      `${entry.name.toLowerCase()} ai prompt`,
+      ...(hasPrompt ? [`${entry.name.toLowerCase()} ai prompt`] : []),
       `${category.toLowerCase()} react component`,
       'standalone react component',
-      'react component AI prompt',
+      ...(hasPrompt ? ['react component AI prompt'] : []),
       'shadcn registry',
       'copy paste react component',
       'framer motion tailwind',
@@ -138,19 +145,20 @@ function buildFaq(
   const stacks = entry.tags.filter((t) => !t.accent).map((t) => t.label)
   // Section-scale entries are blocks, not components (see isBlockEntry).
   const noun = isBlockEntry(entry) ? 'block' : 'component'
+  const hasPrompt = hasRemixPrompt(entry, isPremium)
   const usesIcons = entry.code.includes('@/components/icons/')
   const faq: { q: string; a: string }[] = [
     {
       q: `Is ${entry.name} free to use?`,
       a: isPremium
-        ? `${entry.name} is a Premium AI Canvas ${noun}. Premium unlocks the full source code, the full remix prompt, and one-command installs for every Premium component, block, and template.`
+        ? `${entry.name} is a Premium AI Canvas ${noun}. Premium unlocks the full source code${hasPrompt ? ', the full remix prompt,' : ''} and one-command installs for every Premium component, block, and template.`
         : `Yes. ${entry.name} is part of the free AI Canvas library and is open source under the MIT license, so you can use it in personal and commercial projects.` +
           (usesIcons ? ' Its icons come from the AI Canvas icon set and are free to use too.' : ''),
     },
     {
       q: `How do I install ${entry.name}?`,
       a: isPremium
-        ? `Premium unlocks one-command installs: run the shadcn CLI with your AI Canvas token, or connect the AI Canvas MCP server and ask your AI editor to install it for you. Premium also unlocks the full remix prompt in the Remix panel.`
+        ? `Premium unlocks one-command installs: run the shadcn CLI with your AI Canvas token, or connect the AI Canvas MCP server and ask your AI editor to install it for you.${hasPrompt ? ' Premium also unlocks the full remix prompt in the Remix panel.' : ''}`
         : `One command: npx shadcn@latest add ${SITE_URL}/r/${entry.slug}.json, free with a free AI Canvas account. Or connect the AI Canvas MCP server and ask your AI editor to install ${entry.name} for you. You can also copy the source straight from the Code tab, no account needed${usesIcons ? '; its icons install with the same free account' : ''}. It works in any React project with Tailwind CSS.`,
     },
     {
@@ -169,7 +177,7 @@ function buildFaq(
       a: `Common uses include ${joinList(entry.useCases)}. Like every AI Canvas ${noun}, it is self-contained and drops into any React project.`,
     })
   }
-  if (Object.keys(entry.prompts).length > 0) {
+  if (hasPrompt) {
     faq.push({
       q: `Can I remix ${entry.name} with AI?`,
       a: isPremium

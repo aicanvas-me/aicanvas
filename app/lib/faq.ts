@@ -35,7 +35,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'what-is-ai-canvas',
     category: 'getting-started',
     q: 'What is AI Canvas?',
-    a: `${AI_CANVAS_DEFINITION} Free components come with full source and remix prompts under MIT, and a free account adds unlimited one-command installs. Premium adds Andromeda Pro, its templates, the AI Brain, every icon style and every premium standalone component and block.`,
+    a: `${AI_CANVAS_DEFINITION} Free components come with full source under MIT, many with a remix prompt, and a free account adds unlimited one-command installs. Premium adds Andromeda Pro, its templates, the AI Brain, every icon style and every premium standalone component and block.`,
     links: [
       { label: 'MCP', href: '/mcp' },
       { label: 'Andromeda Pro', href: PRO },
@@ -138,7 +138,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'free-install-count',
     category: 'installing',
     q: 'How many components can I install for free?',
-    a: 'Unlimited. A free account unlocks uncounted one-command installs and free remix prompts for every free component, forever. Premium adds Andromeda Pro, its templates, the AI Brain and the premium standalones, with full prompts.',
+    a: 'Unlimited. A free account unlocks uncounted one-command installs and the full remix prompt of every free component that has one, forever. Premium adds Andromeda Pro, its templates, the AI Brain and the premium standalones, with full prompts where they have one.',
     links: [{ label: 'Premium', href: '/pricing' }],
   },
   {
@@ -263,7 +263,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'standalone-match-my-design',
     category: 'standalone',
     q: 'Can a standalone component match my design?',
-    a: 'Yes. It is plain React and Tailwind source in your project, so you or your agent can swap its colors, fonts, and timing for your own tokens. Free ones also ship a remix prompt that describes the change in plain language.',
+    a: 'Yes. It is plain React and Tailwind source in your project, so you or your agent can swap its colors, fonts, and timing for your own tokens. Many free ones also ship a remix prompt that describes the change in plain language.',
     links: [{ label: 'remix prompt', href: '/docs/remix-prompts' }],
   },
   {
@@ -344,7 +344,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'is-remixing-free',
     category: 'plans',
     q: 'Is remixing with AI free?',
-    a: 'Yes, for every free component and block: its entire remix prompt is public without an account. Premium items show their setup and constants for free, while the rest of each prompt comes with Premium.',
+    a: 'Yes. Where a free component or block has a remix prompt, all of it is public without an account. Premium items with a prompt show their setup and constants for free, while the rest comes with Premium.',
     links: [
       { label: 'remix prompt', href: '/docs/remix-prompts' },
       { label: 'Premium', href: '/pricing' },
@@ -354,7 +354,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'premium-includes',
     category: 'plans',
     q: 'What does Premium include?',
-    a: 'Your free account keeps unlimited installs. Premium includes Andromeda Pro and its templates, the AI Brain, every premium standalone component and block with full source and remix prompt, the Duotone, Solid and Solid duotone icons, and complete design systems installed in one command. New premium pieces are included as they ship.',
+    a: 'Your free account keeps unlimited installs. Premium includes Andromeda Pro and its templates, the AI Brain, every premium standalone component and block with full source, plus the full remix prompt where one exists, the Duotone, Solid and Solid duotone icons, and complete design systems installed in one command. New premium pieces are included as they ship.',
     links: [
       { label: 'Andromeda Pro', href: PRO },
       { label: 'AI Brain', href: BRAIN },
