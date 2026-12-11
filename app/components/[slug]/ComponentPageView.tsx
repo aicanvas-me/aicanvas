@@ -39,7 +39,6 @@ import { track } from '../../lib/analytics'
 import { copyText, useCopied } from '../useCopied'
 import { trackInstall } from '../../lib/track-install'
 import { BlockPreviewFrame } from './BlockPreviewFrame'
-import { usePreviewSettle } from './usePreviewSettle'
 import { useSession } from '../auth/SessionProvider'
 import { useInstallToken } from '../../_lib/useInstallToken'
 import { useAuthModal } from '../auth/AuthModalProvider'
@@ -364,8 +363,6 @@ export default function ComponentPageView({
   // server-rendered HTML for SEO.
   const [remixOpen, setRemixOpen] = useState(false)
   const mainCardRef = useRef<HTMLDivElement>(null)
-  const previewBoxRef = useRef<HTMLDivElement>(null)
-  usePreviewSettle(previewBoxRef, !framedPreview && !fullscreen)
   const remixPrompt =
     prompts['Claude Code'] ?? Object.values(prompts).find((p): p is string => !!p)
 
@@ -807,7 +804,6 @@ export default function ComponentPageView({
                 It is its own inset card between the two bars: 8px from the
                 shell, so its 16px corners run parallel to the shell's 24. */}
             <div
-              ref={previewBoxRef}
               data-card-theme={cardTheme}
               // overflow-hidden boxes are still programmatically scrollable, so
               // tabbing into a live block that is deliberately cropped makes the
