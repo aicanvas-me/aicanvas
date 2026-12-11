@@ -25,7 +25,7 @@ import { lifetimeEnabled } from '../../../lib/flags'
 const FREE_FEATURES = [
   'Full source code of every free component',
   'Unlimited one-command installs of free components',
-  'Remix with AI on every free component',
+  'Remix with AI on free components that have a prompt',
   'MCP server for Claude Code, Codex and Cursor',
   'Save your favorite components',
 ]

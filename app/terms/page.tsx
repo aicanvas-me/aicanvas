@@ -66,9 +66,9 @@ export default function TermsPage() {
             them, offered through a free tier and an optional paid Premium tier. It
             also publishes design-system templates and an MCP integration that
             exposes the registry to AI coding tools. Browsing is always free, and
-            a free component with an AI remix prompt publishes all of it. A
-            Premium component or block with a prompt publishes part of it; the
-            rest is part of Premium. Installing free components is free with a free
+            every free component that has an AI remix prompt publishes that
+            prompt in full. A Premium component or block with a prompt publishes
+            part of the prompt; the rest is part of Premium. Installing free components is free with a free
             account; the proprietary premium components, blocks, design
             systems and templates are part of Premium.
           </p>

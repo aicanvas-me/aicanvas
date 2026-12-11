@@ -60,6 +60,12 @@ function computeMetaDescription(entry: ComponentEntry): string {
     : entry.description
 }
 
+// A premium prompt with no paywall cut is withheld whole, so it counts as none.
+function hasRemixPrompt(entry: ComponentEntry, isPremium: boolean): boolean {
+  const p = entry.prompts['Claude Code'] ?? Object.values(entry.prompts).find((v): v is string => !!v)
+  return !!p && (!isPremium || splitPromptAtPaywall(p) !== null)
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -74,6 +80,7 @@ export async function generateMetadata({
   const title = computeTitle(entry)
   const description = computeMetaDescription(entry)
   const url = `${SITE_URL}/components/${slug}`
+  const hasPrompt = hasRemixPrompt(entry, classifyPremium(slug).isPremium)
 
   return {
     title,
@@ -85,10 +92,10 @@ export async function generateMetadata({
       `${entry.name.toLowerCase()} react`,
       `${entry.name.toLowerCase()} framer motion`,
       `${entry.name.toLowerCase()} component`,
-      ...(Object.keys(entry.prompts).length > 0 ? [`${entry.name.toLowerCase()} ai prompt`] : []),
+      ...(hasPrompt ? [`${entry.name.toLowerCase()} ai prompt`] : []),
       `${category.toLowerCase()} react component`,
       'standalone react component',
-      ...(Object.keys(entry.prompts).length > 0 ? ['react component AI prompt'] : []),
+      ...(hasPrompt ? ['react component AI prompt'] : []),
       'shadcn registry',
       'copy paste react component',
       'framer motion tailwind',
@@ -138,7 +145,7 @@ function buildFaq(
   const stacks = entry.tags.filter((t) => !t.accent).map((t) => t.label)
   // Section-scale entries are blocks, not components (see isBlockEntry).
   const noun = isBlockEntry(entry) ? 'block' : 'component'
-  const hasPrompt = Object.keys(entry.prompts).length > 0
+  const hasPrompt = hasRemixPrompt(entry, isPremium)
   const usesIcons = entry.code.includes('@/components/icons/')
   const faq: { q: string; a: string }[] = [
     {
