@@ -95,6 +95,7 @@ interface ComponentPageViewProps {
   // Taller live preview box for cards that do not fit the default 480 / 320.
   previewHeight?: number
   previewHeightMobile?: number
+  previewHeightTablet?: number
   // Label-only: names the type above the install section, "Premium block"
   // rather than "Premium component". The chip row by the title states the tier
   // alone, so the category chip beside it carries the type there instead.
@@ -153,6 +154,7 @@ export default function ComponentPageView({
   framedPreview = false,
   previewHeight,
   previewHeightMobile,
+  previewHeightTablet,
   isBlock = false,
   related,
   highlightedCode,
@@ -715,7 +717,7 @@ export default function ComponentPageView({
           </div>
 
           {/* Main card */}
-          <div ref={mainCardRef} className="overflow-hidden rounded-section border border-sand-200 bg-sand-100 shadow-sm dark:border-sand-800 dark:bg-sand-900 dark:shadow-none">
+          <div ref={mainCardRef} className="@container overflow-hidden rounded-section border border-sand-200 bg-sand-100 shadow-sm dark:border-sand-800 dark:bg-sand-900 dark:shadow-none">
 
             {/* Tab bar — tabs left, card theme toggle right */}
             <div className="flex items-center justify-between px-3 py-3 sm:px-5 sm:py-4">
@@ -815,13 +817,14 @@ export default function ComponentPageView({
                 e.currentTarget.scrollLeft = 0
                 e.currentTarget.scrollTop = 0
               }}
-              className={`relative isolate mx-2 h-[var(--pv-h-m,320px)] overflow-hidden rounded-card border sm:h-[var(--pv-h,480px)] ${
+              className={`relative isolate mx-2 h-[var(--pv-h-m,320px)] overflow-hidden rounded-card border sm:h-[var(--pv-h-t,var(--pv-h,480px))] @min-[632px]:h-[var(--pv-h,480px)] ${
                 cardTheme === 'dark' ? 'dark border-sand-800 bg-sand-950' : 'border-sand-200 bg-sand-100'
               }`}
               style={
                 {
                   ...(previewHeight ? { '--pv-h': `${previewHeight}px` } : {}),
                   ...(previewHeightMobile ? { '--pv-h-m': `${previewHeightMobile}px` } : {}),
+                  ...(previewHeightTablet ? { '--pv-h-t': `${previewHeightTablet}px` } : {}),
                 } as CSSProperties
               }
             >
