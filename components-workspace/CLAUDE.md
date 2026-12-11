@@ -26,7 +26,7 @@ These live at the project root, one level up from this file:
 
 - `../skills/component-anatomy.md` — required structure, naming conventions, what to avoid
 - `../skills/animation-patterns.md` — Framer Motion patterns, spring presets, cleanup patterns
-- `../skills/prompts-guide.md` — how to write the 3 platform prompts
+- `../skills/prompts-guide.md` — how an existing prompt is written, for updates only
 - `../skills/tailwind-v4.md` — Tailwind v4 patterns, what is different from v3
 - `../skills/typescript-patterns.md` — TypeScript patterns, event types, MotionValue types
 
@@ -42,7 +42,7 @@ These live at the project root, one level up from this file:
 
 ## Your scope
 - Build inside `components-workspace/<component-name>/` only
-- Create `index.tsx` (the component) and `prompts.ts` (3 platform prompts: Claude Code, Lovable, V0 — any subset applicable to the component)
+- Create `index.tsx` (the component). New components get no `prompts.ts` (ruled 2026-12-11)
 - Do NOT touch `app/`, routing, the navbar, or any website logic
 
 ## Component requirements
@@ -63,14 +63,10 @@ These live at the project root, one level up from this file:
 - Icons come from the AI Canvas icon set, one file per icon: `import { Check } from '@/app/_icons/icons/check'`. Line style only; it is not an npm package, so it never goes on the `// npm install` line (the registry installs each icon). The default weight is Regular; a small glyph (a checkmark or an X a few pixels across) may use `weight="bold"`, and a closed shape may be filled with `fill="currentColor"`. A name the site does not have yet is added to `app/_icons/site-icons.json` and generated with `node scripts/site-icons.mjs`. Never `@phosphor-icons/react`.
 - No hardcoded widths/heights — components must look good in a 480×480 preview box
 
-### prompts.ts
-- Must export `prompts: Partial<Record<Platform, string>>` (import `Platform` type from `../../app/components/ComponentCard`). `Platform = 'Claude Code' | 'Lovable' | 'V0'`. Lanes can be legitimately absent.
-- Write 3 prompts — one per platform
-- Each prompt must be self-contained: include all constants, animation specs, and implementation details so the target AI can recreate the component from scratch without seeing the code
-- Prompt strategy:
-  - **'Claude Code'** — mid-density spec, trust Claude on idiomatic React + Framer Motion, "inline everything, single file". Prepend the env-check preamble: verify Tailwind CSS v4 + TypeScript + React are set up (shadcn CLI if missing).
-  - **'Lovable'** — same content as Claude Code prompt, without the env preamble. Works universally for designers in Lovable.
-  - **'V0'** — same content as Claude Code prompt. Claude-style prompts outperform V0-specific prompts even in V0.
+### prompts.ts (existing components only)
+- New components get no `prompts.ts` (ruled 2026-12-11). An existing one stays and is updated when its component changes.
+- Must export `prompts: Partial<Record<Platform, string>>` (import `Platform` type from `../../app/components/ComponentCard`). Only the `'Claude Code'` lane is surfaced; legacy `'Lovable'`/`'V0'` lanes are left as they are and never written.
+- The prompt must be self-contained: include all constants, animation specs, and implementation details so any AI tool can recreate the component from scratch without seeing the code
 
 ## Mobile responsiveness — mandatory
 
@@ -91,19 +87,19 @@ Every component must work on mobile. This is not optional.
 ## Before finishing a BUILD task
 1. Verify `index.tsx` exports the correct **default** function
 2. Verify there are no TypeScript errors in the files you created
-3. Do NOT write `prompts.ts` during the initial build — prompts are written in a separate step AFTER the user approves the final visual
+3. Do NOT write `prompts.ts`: new components ship without a remix prompt (ruled 2026-12-11)
 4. **Add a preliminary registry entry** in `app/lib/component-registry.tsx` with:
-   - Imports for the component and (empty) prompts module
-   - A temporary entry in `COMPONENTS_RAW` with: slug, name, placeholder description (can be a draft, refined at Integrate step), tags, `dualTheme: true` if applicable, `image: ''` (empty — replaced with the real ImageKit URL at step 8), `PreviewComponent`, `code: componentCodes[slug]`, `prompts: {}` (or the real prompts once written)
+   - The import for the component (no prompts module)
+   - A temporary entry in `COMPONENTS_RAW` with: slug, name, placeholder description (can be a draft, refined at Integrate step), tags, `dualTheme: true` if applicable, `image: ''` (empty — replaced with the real ImageKit URL at step 8), `PreviewComponent`, `code: componentCodes[slug]`, `prompts: {}`
    - This makes `/components/<slug>` render with full page chrome (title, description, Light/Dark toggle) so the user can iterate with real page context — the Supervisor's new Preview flow lives on `/components/<slug>`, not the bare `/preview/<slug>` route
    - The registry is regenerated automatically when you run `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` — don't forget to run this
-   - The Integrator will FINALIZE this entry at step 8 (real image URL, reviewed description, real prompts)
+   - The Integrator will FINALIZE this entry at step 8 (real image URL, reviewed description)
 
 ## Before finishing a PROMPTS task
-When the Supervisor delegates a prompts-only task (after the user has approved the component):
+Only for a component that already has `prompts.ts` and changed. When the Supervisor delegates a prompts-only task (after the user has approved the component):
 1. Read the FINAL `index.tsx` carefully — the component may have changed since the spec
 2. Write `prompts.ts` based on what the component ACTUALLY does, not what the spec says
-3. Verify the platforms specified in the brief are filled in and each prompt is self-contained (components may legitimately omit some platforms — check the brief)
+3. Verify the `'Claude Code'` lane is filled in and self-contained (legacy `'Lovable'`/`'V0'` lanes are never written)
 
 ## Browser verification — standalones
 Before reporting a BUILD complete, screenshot the component in the running dev server. The route is `/components/<slug>` (the live registry-rendered page), not `/preview/<slug>`.

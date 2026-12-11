@@ -90,7 +90,7 @@ is the default target, not a requirement.
 | **Standalone components and blocks** | 78, MIT, in this repo | 20 |
 | **Design systems** | Andromeda Legacy: 39 components, 4 templates, MIT, in this repo | Andromeda Pro: 69 components, 9 templates |
 | **Icons** | Line style, 820 icons, free with a credit line | Duotone, Solid, Solid duotone |
-| **Remix prompts** | One per free component | The setup is public, the rest needs Premium |
+| **Remix prompts** | On many free components | The setup is public, the rest needs Premium |
 | **AI Brain**, the rules an agent reads before it builds | Andromeda Legacy's own rules file, in this repo | The installable Brain, for both systems |
 | **[Agent skills](https://aicanvas.me/skills)** | None | Premium, installed through the MCP server |
 
@@ -112,7 +112,7 @@ The Premium lane is a separate, closed-source catalog, not a crippled free tier.
 ## Components by category
 
 Every row links to the live catalog, where each component has a running preview,
-its full source and its remix prompt. A component can sit in two categories, so
+its full source and, on many, a remix prompt. A component can sit in two categories, so
 the column does not add up to 78, and each page also lists that category's
 Premium items, which the column does not count.
 
@@ -197,7 +197,7 @@ Plain-text surfaces, no MCP needed:
 | [`/llms.txt`](https://aicanvas.me/llms.txt) | The whole catalog as a map, for a model to read in one request |
 | [`/llms-full.txt`](https://aicanvas.me/llms-full.txt) | Every page's content, flattened |
 | `/components/<slug>.md` | A page as Markdown. Add `.md` to the catalog, a component, a design system or a template (not to a category) |
-| Remix prompts | One comprehensive, platform-agnostic prompt per component. Paste it into any AI tool to rebuild that component your way |
+| Remix prompts | One comprehensive, platform-agnostic prompt on many components. Paste it into any AI tool to rebuild that component your way |
 
 More: [MCP docs](https://aicanvas.me/docs/mcp) ·
 [Agent files](https://aicanvas.me/docs/agent-files) ·
@@ -211,7 +211,7 @@ More: [MCP docs](https://aicanvas.me/docs/mcp) ·
   Restyle it, extend it, or ship it as is. There is no AI Canvas package to keep
   in sync, and nothing changes under you.
 - **Built for agents, readable by humans.** A design system with written rules, a
-  registry the CLI understands, an MCP server, and one remix prompt per piece.
+  registry the CLI understands, an MCP server, and remix prompts on many pieces.
 - **Animated by default.** Framer Motion for anything that animates in the DOM,
   canvas or WebGL for the 15 that paint their own pixels, Three.js where a piece
   is genuinely 3D. Tailwind v4 throughout.
@@ -222,7 +222,7 @@ This repo is the real product: the website **and** the free component library.
 
 | Path | What's there |
 | --- | --- |
-| [`components-workspace/<slug>/`](./components-workspace) | Each free component: `index.tsx` source and its `prompts.ts` remix prompt, plus a `spec.md` on many, and `_template` and `skills` alongside them |
+| [`components-workspace/<slug>/`](./components-workspace) | Each free component: `index.tsx` source, plus a `prompts.ts` remix prompt and a `spec.md` on many, and `_template` and `skills` alongside them |
 | [`design-systems/andromeda/`](./design-systems/andromeda) | The free Andromeda Legacy source: tokens, components, utilities, and `rules.md`, its design rules |
 | [`app/`](./app) | The aicanvas.me website (Next.js App Router) |
 | [`app/lib/component-registry.tsx`](./app/lib/component-registry.tsx) | The catalog index. Append-only: slugs are a public contract |

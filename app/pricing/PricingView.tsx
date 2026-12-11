@@ -33,7 +33,7 @@ const PLANS: Plan[] = [
   {
     name: 'Free',
     tagline:
-      'Browse the canvas freely. Copy any free component and its prompt with no account, no friction.',
+      'Browse the canvas freely. Copy any free component, and its prompt where it has one, with no account, no friction.',
     priceLabel: 'Free',
     priceSuffix: 'Forever',
     cta: { label: 'Browse Components', href: '/components', variant: 'outline' },
@@ -41,7 +41,7 @@ const PLANS: Plan[] = [
     features: [
       'Browse every public component',
       'Copy the source of any free component',
-      'Copy the AI remix prompt for any free component',
+      'Copy the AI remix prompt of free components that have one',
       'Access the MCP server',
     ],
   },

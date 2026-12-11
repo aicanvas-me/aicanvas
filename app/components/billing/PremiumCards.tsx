@@ -25,7 +25,7 @@ import { lifetimeEnabled } from '../../../lib/flags'
 const FREE_FEATURES = [
   'Full source code of every free component',
   'Unlimited one-command installs of free components',
-  'Remix with AI on every free component',
+  'Remix with AI on free components that have a prompt',
   'MCP server for Claude Code, Codex and Cursor',
   'Save your favorite components',
 ]
@@ -120,7 +120,7 @@ export function PremiumCards({
             </div>
             {threeUp && <p aria-hidden className="invisible mt-1.5 text-xs">+ VAT where applicable</p>}
             <p className={`mt-3 text-sm leading-relaxed text-sand-600 dark:text-sand-400 ${desc}`}>
-              Install and remix every free component, free forever.
+              Install every free component and remix the ones with a prompt, free forever.
             </p>
             <Link
               href={user ? '/components' : '/account/sign-up'}

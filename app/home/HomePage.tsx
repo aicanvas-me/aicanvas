@@ -523,7 +523,7 @@ export function HomePage({
                 The free library stays free.
               </h2>
               <p className={`mx-auto mt-3 max-w-2xl ${SUB}`}>
-                Every free component ships its full source and its remix prompt, installed with one command. Premium adds
+                Every free component ships its full source, installed with one command. Premium adds
                 Andromeda Pro, its templates, the AI Brain, the premium standalones, three more icon styles and the
                 whoosh skill.
               </p>

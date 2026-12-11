@@ -24,11 +24,13 @@ Description / Visual / Behaviour / Mobile / Tech notes
 
 ## CREATE pipeline — 13 steps, 4 user gates (⚠️)
 
+No remix prompt for new items: since 2026-12-11 new components and blocks ship without `prompts.ts`, so step 5 is skipped for every new build and the registry entry keeps `prompts: {}`.
+
 1. **Brief** → ⚠️ explicit approval before building.
-2. **Build** → `index.tsx` only (no prompts yet) + temporary registry entry so `/components/<slug>` renders with full chrome. TypeScript check.
+2. **Build** → `index.tsx` only (no `prompts.ts`) + temporary registry entry so `/components/<slug>` renders with full chrome. TypeScript check.
 3. **Preview** at `/components/<slug>` (never bare `/preview/<slug>` — full page context prevents regressions).
 4. **Adjust** → iterate. ⚠️ Until explicit visual approval ("looks good").
-5. **Prompts** → written AFTER approval, against the final component (early prompts describe stale versions).
+5. **Prompts** → skipped for new items (see above).
 6. **Review** → independent pass against `reviewer/CLAUDE.md`. On FAIL: fix or get explicit user override (log it in `mistakes.md`).
 7. **Sync spec** → update `spec.md` to match what actually shipped. Skip if accurate.
 8. **Integrate** → finalize registry entry, screenshot, image URL (see `integration/CLAUDE.md`). Local only.
@@ -40,7 +42,7 @@ Description / Visual / Behaviour / Mobile / Tech notes
 
 ## MODIFY pipeline — for integrated components (3 gates)
 
-1. Change request (confirm intent if non-trivial) → 2. **Scope check**: visuals → re-screenshot + cache-bust; behavior/props → prompts.ts update too; copy-only → screenshot only; metadata-only → registry only; imports changed → JSON deps MUST regenerate → 3. Modify → 4. Preview at `/components/<slug>` → 5. ⚠️ visual approval → 6. Regen: `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` → 7. prompts.ts only if behavior changed → 8. sync spec → 9. if visuals changed: `rm -rf .next/cache`, `npm run screenshot -- <slug>`, bump `?v=N` on the image URL (CDN caches ~1 year) → 10. JSON check must PASS → 11. ⚠️ "commit" (local) → 12. ⚠️ "push" → 13. gsc:submit.
+1. Change request (confirm intent if non-trivial) → 2. **Scope check**: visuals → re-screenshot + cache-bust; behavior/props → prompts.ts update too, only when the component already has one (never create one); copy-only → screenshot only; metadata-only → registry only; imports changed → JSON deps MUST regenerate → 3. Modify → 4. Preview at `/components/<slug>` → 5. ⚠️ visual approval → 6. Regen: `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` → 7. prompts.ts only if it exists and behavior changed → 8. sync spec → 9. if visuals changed: `rm -rf .next/cache`, `npm run screenshot -- <slug>`, bump `?v=N` on the image URL (CDN caches ~1 year) → 10. JSON check must PASS → 11. ⚠️ "commit" (local) → 12. ⚠️ "push" → 13. gsc:submit.
 
 Shortcuts: description/tag-only → skip 7-9. Bug fix with no visual change → skip 9. Prompts-only → skip 6/8/9. **Never skip the working-confirmation gate, even for "quick fixes".**
 
@@ -56,7 +58,7 @@ AI Canvas is in the official shadcn registry directory; `aicanvas.me/r/*.json` i
 
 ## Hard gates
 
-- Integration requires: review PASS this session + non-empty `prompts.ts` + `spec.md` present.
+- Integration requires: review PASS this session + `spec.md` present. A new item has no `prompts.ts`; an existing one must be non-empty.
 - Publication requires: JSON check PASS on the freshly built `registry-data/<slug>.json`.
 - Preserve all existing registry entries — append-only.
 - The component inventory is `app/lib/component-registry.tsx` + live `/r/<slug>.json` checks; there is no separate status file to maintain.
