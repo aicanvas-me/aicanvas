@@ -23,12 +23,12 @@ Before writing or editing a `description` field, read **`supervisor/skills/seo-m
 Before touching the registry or any other file, verify:
 
 1. **`prompts.ts` is optional.** New items ship without one (ruled 2026-12-11): keep `prompts: {}` in the registry entry and carry on.
-   - If the file exists but exports an empty object `{}` or has no platform keys → STOP. Report back to Supervisor: "prompts.ts is empty: fill it or delete it."
+   - If the file exists but exports an empty object `{}` or has no platform keys → STOP. Report back to Supervisor: "prompts.ts is empty: delete it (new items ship without one)."
 
 2. **`components-workspace/<name>/spec.md` exists.**
    - If missing → STOP. Report back to Supervisor: "spec.md is missing — the Supervisor must save the approved spec before integration can proceed."
 
-Do not proceed past this gate until both files exist and are non-empty.
+Do not proceed past this gate until `spec.md` exists and any `prompts.ts` present is non-empty.
 
 ## Step-by-step integration
 
@@ -103,7 +103,7 @@ Before reporting back, verify every item:
 - [ ] Font comment (`// font:` or `// font-pkg:`) added to `index.tsx` if component uses a specific named font
 - [ ] `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` ran after any `index.tsx` change
 - [ ] Component imported in `component-registry.tsx`
-- [ ] Prompts imported in `component-registry.tsx`
+- [ ] Prompts imported in `component-registry.tsx` only when `prompts.ts` exists; otherwise `prompts: {}`
 - [ ] Registry entry appended to `COMPONENTS` array
 - [ ] `description` passes SEO audit (see `supervisor/skills/seo-metadata.md`): 75–90 chars, ends with period, names the visual + interaction, includes category keyword
 - [ ] `node scripts/lint-components.mjs` passes with no warnings

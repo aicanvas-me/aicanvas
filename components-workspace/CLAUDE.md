@@ -99,7 +99,7 @@ Every component must work on mobile. This is not optional.
 Only for a component that already has `prompts.ts` and changed. When the Supervisor delegates a prompts-only task (after the user has approved the component):
 1. Read the FINAL `index.tsx` carefully — the component may have changed since the spec
 2. Write `prompts.ts` based on what the component ACTUALLY does, not what the spec says
-3. Verify the platforms specified in the brief are filled in and each prompt is self-contained (components may legitimately omit some platforms — check the brief)
+3. Verify the `'Claude Code'` lane is filled in and self-contained (legacy `'Lovable'`/`'V0'` lanes are never written)
 
 ## Browser verification — standalones
 Before reporting a BUILD complete, screenshot the component in the running dev server. The route is `/components/<slug>` (the live registry-rendered page), not `/preview/<slug>`.

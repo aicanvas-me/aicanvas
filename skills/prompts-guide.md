@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Every component ships with 5 platform-specific prompts in `prompts.ts`. Each prompt must be fully self-contained — the AI receiving it must be able to recreate the component from scratch without seeing the code.
+New components and blocks ship without a prompt (ruled 2026-12-11). This guide is for updating an existing `prompts.ts`, which carries one general `'Claude Code'` prompt. The per-platform sections below are legacy: only the `'Claude Code'` lane is written. Each prompt must be fully self-contained — the AI receiving it must be able to recreate the component from scratch without seeing the code.
 
 ## The golden rule
 
