@@ -1592,20 +1592,21 @@ export default function ComponentPageView({
           Only the card scrolls, so the close button in the bar stays put. */}
       <AnimatePresence>
         {fullscreen && (
-          <motion.div
-            key="fullscreen-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/75"
-            onClick={() => setFullscreen(false)}
-          >
+          <motion.div key="fullscreen" className="fixed inset-0 z-50" initial="enter" animate="open" exit="closed">
+            <motion.div
+              key="fullscreen-backdrop"
+              variants={{ enter: { opacity: 0 }, open: { opacity: 1 }, closed: { opacity: 0 } }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-0 bg-black/75"
+              onClick={() => setFullscreen(false)}
+            />
             <motion.div
               key="fullscreen-panel"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              variants={{
+                enter: { opacity: 1, scale: 0.96 },
+                open: { opacity: 1, scale: 1 },
+                closed: { opacity: 0, scale: 0.96 },
+              }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               ref={fullscreenPanelRef}
               role="dialog"
