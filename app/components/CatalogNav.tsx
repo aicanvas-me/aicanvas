@@ -205,6 +205,7 @@ const NEW_PRO_COMPONENTS = new Set([
 const NEW_COMPONENTS = new Set([
   'loading-skeleton', 'context-gauge', 'confidence-meter', 'memory-note', 'retry-card',
   'side-by-side', 'task-queue', 'artifact-card', 'sandbox-console',
+  'agent-handoff', 'branch-tree', 'model-switch', 'render-slot', 'result-grid',
 ])
 
 function CatalogRow({

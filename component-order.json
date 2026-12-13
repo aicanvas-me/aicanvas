@@ -94,12 +94,7 @@
   "source-rail",
   "change-review",
   "plan-runner",
-  "agent-handoff",
-  "model-switch",
-  "branch-tree",
   "code-panel",
-  "result-grid",
-  "render-slot",
   "agent-status",
   "permission-scope",
   "sandbox-console",
@@ -110,5 +105,10 @@
   "memory-note",
   "confidence-meter",
   "context-gauge",
-  "loading-skeleton"
+  "loading-skeleton",
+  "agent-handoff",
+  "model-switch",
+  "branch-tree",
+  "result-grid",
+  "render-slot"
 ]
