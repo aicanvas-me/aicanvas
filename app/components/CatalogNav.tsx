@@ -203,9 +203,9 @@ const NEW_PRO_COMPONENTS = new Set([
   'logo-cloud', 'marquee', 'navbar', 'payment-card', 'pricing-card', 'section-heading', 'stepper', 'tabs',
 ])
 const NEW_COMPONENTS = new Set([
-  'loading-skeleton', 'context-gauge', 'confidence-meter', 'memory-note', 'retry-card',
-  'side-by-side', 'task-queue', 'artifact-card', 'sandbox-console',
-  'agent-handoff', 'branch-tree', 'model-switch', 'render-slot', 'result-grid',
+  'ai-report', 'context-window-meter', 'confidence-score', 'saved-memory', 'error-state',
+  'comparison-table', 'task-queue', 'artifact-viewer', 'terminal',
+  'agent-orchestration', 'chat-branching', 'model-selector', 'image-generation', 'data-table',
 ])
 
 function CatalogRow({
