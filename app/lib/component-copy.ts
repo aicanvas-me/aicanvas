@@ -33,7 +33,7 @@ export const ACCURATE_STACKS: Record<string, string[]> = {
   'image-generation': ['Motion', 'Canvas', 'Tailwind CSS'],
   'comparison-table': ['Motion', 'Tailwind CSS'],
   'data-table': ['Motion', 'Tailwind CSS'],
-  'chat-branching': ['Motion', 'Tailwind CSS'],
+  'chat-message': ['Motion', 'Tailwind CSS'],
   'model-selector': ['Motion', 'Tailwind CSS'],
   'artifact-viewer': ['Motion', 'Tailwind CSS'],
   'agent-orchestration': ['Motion', 'Tailwind CSS'],
@@ -407,10 +407,10 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     about:
       'Model Selector is an AI model selector that lines up speed, cost and context for every model in one dropdown. Type to search, move with the arrow keys and pick with Enter. Hovering or focusing another model previews what switching would change, such as half the cost, faster or less context, and the current model carries an effort control from Low to Ultra that the arrow keys also adjust. A switch confirms in place and keeps the chat. Models, value, effort and change handlers are props, controlled or uncontrolled; leave them out and a short demo plays. Reduced motion is respected.',
   },
-  'chat-branching': {
+  'chat-message': {
     useCases: ['Chat assistants', 'AI writing tools', 'Support copilots'],
     about:
-      'Chat Message is one turn of an AI chat with real versions, the way people use Claude and ChatGPT every day. Retry streams a new reply in place and the arrows under it read 2 of 2; flip back and the rest of the chat follows that version. Edit your question inline to make a new question version with its own arrows, or Escape to cancel. Each reply carries Copy, a good or poor rating, Retry and Branch in new chat, and Stop sits in the header while a reply is writing. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
+      'Chat Message is an AI chat message component with real versions, the way people use ChatGPT and Claude. Each turn shows your question and one answer. Retry regenerates the answer in place and a 2/3 switcher appears under it; flip back and the rest of the chat follows that version. Edit the newest question inline to make a new question version with its own switcher, or press Escape to cancel. Every answer carries Copy, Read aloud, Branch in new chat and Retry, and the header shows a spinner while an answer is written. It shares the 720 px column of Agent Composer. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
   },
   'data-table': {
     useCases: ['AI data analysis', 'Monitoring dashboards', 'Agent tool output'],

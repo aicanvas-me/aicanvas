@@ -108,7 +108,7 @@
   "ai-report",
   "agent-orchestration",
   "model-selector",
-  "chat-branching",
+  "chat-message",
   "data-table",
   "image-generation"
 ]
