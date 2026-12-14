@@ -370,6 +370,7 @@ export default async function Page({
         previewHeight={entry.previewHeight}
         previewHeightMobile={entry.previewHeightMobile ?? entry.previewHeight}
         previewHeightTablet={entry.previewHeightTablet}
+        previewGrows={entry.previewGrows ?? false}
         isBlock={isBlockEntry(entry)}
         related={related}
         highlightedCode={withholdSource ? undefined : <HighlightedCode code={entry.code} />}

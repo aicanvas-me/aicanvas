@@ -96,6 +96,8 @@ interface ComponentPageViewProps {
   previewHeight?: number
   previewHeightMobile?: number
   previewHeightTablet?: number
+  // The preview box grows down past previewHeight when the live card gets taller.
+  previewGrows?: boolean
   // Label-only: names the type above the install section, "Premium block"
   // rather than "Premium component". The chip row by the title states the tier
   // alone, so the category chip beside it carries the type there instead.
@@ -155,6 +157,7 @@ export default function ComponentPageView({
   previewHeight,
   previewHeightMobile,
   previewHeightTablet,
+  previewGrows = false,
   isBlock = false,
   related,
   highlightedCode,
@@ -817,7 +820,11 @@ export default function ComponentPageView({
                 e.currentTarget.scrollLeft = 0
                 e.currentTarget.scrollTop = 0
               }}
-              className={`relative isolate mx-2 h-[var(--pv-h-m,320px)] overflow-hidden rounded-card border sm:h-[var(--pv-h-t,var(--pv-h,480px))] @min-[680px]:h-[var(--pv-h,480px)] ${
+              className={`relative isolate mx-2 overflow-hidden rounded-card border ${
+                previewGrows
+                  ? 'grid min-h-[var(--pv-h-m,320px)] sm:min-h-[var(--pv-h-t,var(--pv-h,480px))] @min-[680px]:min-h-[var(--pv-h,480px)]'
+                  : 'h-[var(--pv-h-m,320px)] sm:h-[var(--pv-h-t,var(--pv-h,480px))] @min-[680px]:h-[var(--pv-h,480px)]'
+              } ${
                 cardTheme === 'dark' ? 'dark border-sand-800 bg-sand-950' : 'border-sand-200 bg-sand-100'
               }`}
               style={
@@ -838,7 +845,7 @@ export default function ComponentPageView({
                 initial={false}
                 animate={{ opacity: activeTab === 'preview' ? 1 : 0 }}
                 transition={{ duration: 0.18 }}
-                className={`group/preview absolute inset-0 flex items-center justify-center ${
+                className={`group/preview flex items-center justify-center ${previewGrows ? 'relative' : 'absolute inset-0'} ${
                   cardTheme === 'light' && !previewHydrated ? 'invisible' : ''
                 }`}
                 style={{ zIndex: activeTab === 'preview' ? 1 : 0 }}

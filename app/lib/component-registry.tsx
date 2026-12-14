@@ -184,6 +184,8 @@ export interface ComponentEntry {
   previewHeightMobile?: number
   // Optional height for a narrow preview box on a tablet-width page; falls back to previewHeight.
   previewHeightTablet?: number
+  // The preview box grows down past previewHeight when the live card gets taller.
+  previewGrows?: boolean
   // Label-only: shows "Premium block" instead of "Premium component" on the
   // detail page. Does not change `badge` (other surfaces key off badge ===
   // 'Premium' for real classification logic) or the grid/registry treatment —
