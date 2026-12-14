@@ -408,9 +408,9 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
       'Model Selector is an AI model selector that lines up speed, cost and context for every model in one dropdown. Type to search, move with the arrow keys and pick with Enter. Hovering or focusing another model previews what switching would change, such as half the cost, faster or less context, and the current model carries an effort control from Low to Ultra that the arrow keys also adjust. A switch confirms in place and keeps the chat. Models, value, effort and change handlers are props, controlled or uncontrolled; leave them out and a short demo plays. Reduced motion is respected.',
   },
   'chat-branching': {
-    useCases: ['Chat assistants', 'AI writing tools', 'Prompt workbenches'],
+    useCases: ['Chat assistants', 'AI writing tools', 'Support copilots'],
     about:
-      'Chat Branching turns the regenerated versions of an AI reply into message branching you can step through. A stepper reads Version 2 of 3 and the arrow keys flip between versions, while a small map beside the reply draws where the chat forked, one tick per version. Hovering or focusing a tick shows how that version differs and how many replies followed it. Compare opens two versions side by side with the changed words highlighted, either column can switch to another version, and Continue from here picks the branch to carry on from. Escape closes the compare view, and a failed onSelect or onContinue rolls back with an error.',
+      'Chat Message is one turn of an AI chat with real versions, the way people use Claude and ChatGPT every day. Retry streams a new reply in place and the arrows under it read 2 of 2; flip back and the rest of the chat follows that version. Edit your question inline to make a new question version with its own arrows, or Escape to cancel. Each reply carries Copy, a good or poor rating, Retry and Branch in new chat, and Stop sits in the header while a reply is writing. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
   },
   'data-table': {
     useCases: ['AI data analysis', 'Monitoring dashboards', 'Agent tool output'],
@@ -430,7 +430,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'context-window-meter': {
     useCases: ['AI coding agents', 'Chat assistants', 'Developer tools'],
     about:
-      'Context Window Meter is a fuel gauge for an agent\'s context window. One bar shows what fills it, from system and tools to files, conversation and tool results, with a tick where the agent compacts and a forecast of the turns or tokens left before it does. Each part can carry the one action that frees it, such as dropping unused files, confirmed in place with Undo, and Compact now merges the history with its own Undo. A chip variant opens the context meter as a popover. Tokens, limit, parts, cost and handlers are props; leave them out and a sample session fills up. Reduced motion is respected.',
+      'Context Window Meter is a collapsible context panel for an AI agent. The header shows how full the context window is and the tokens used against the limit, and folds down to one line with a small bar. Open, one stacked bar shows what fills it, from system and tools to files, conversation and tool results, followed by the autocompact buffer. Auto-compact at sets where the agent compacts and moves that edge. Each row lists its tokens and share, and parts that can be trimmed carry the action that frees them, with Undo. Compact now and a turns-left forecast close the panel. Segments, limit and callbacks are props; reduced motion is respected.',
   },
   'agent-orchestration': {
     useCases: ['Multi-agent systems', 'Agent observability', 'Workflow automation'],
