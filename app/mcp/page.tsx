@@ -94,7 +94,7 @@ const CALL_ROWS = [
     'search_components("animated hero")',
     'get_system("andromeda-pro")',
     'get_icon_install("check")',
-    'get_component("plan-runner")',
+    'get_component("agent-plan")',
     'list_templates()',
     'list_categories()',
   ],

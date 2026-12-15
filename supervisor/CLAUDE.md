@@ -50,7 +50,7 @@ Shortcuts: description/tag-only → skip 7-9. Bug fix with no visual change → 
 
 AI Canvas is in the official shadcn registry directory; `aicanvas.me/r/*.json` is a public API used via `npx shadcn add @aicanvas/<slug>`.
 
-1. **Never rename the slug of an integrated component** — the slug is the URL; renames break every external install. Applies during refactors too.
+1. **Never rename the slug of an integrated component** — the slug is the URL; renames break every external install. Applies during refactors too. The only way to change one, on the maintainer's explicit word: add old → new to `app/lib/renamed-slugs.json`, which keeps the old page, install URL, saved rows and MCP lookups working.
 2. **Never delete an integrated component without explicit user authorization** — even a brief delete-and-replace 404s the slug.
 3. **JSON integrity**: regenerate after ANY source change (byte-for-byte parity is enforced); regenerate deps when imports change; never hand-edit `registry-data/*.json`; build failures block publication.
 4. **Screenshots**: cache-bust (`?v=N`) whenever visuals change; clear `.next/cache` before capturing; a real ImageKit URL is required before push — no placeholders.

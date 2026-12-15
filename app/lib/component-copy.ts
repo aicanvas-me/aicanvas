@@ -23,13 +23,13 @@ export type ComponentCopy = {
 // the `floating-cards` source.
 export const ACCURATE_STACKS: Record<string, string[]> = {
   'task-queue': ['Motion', 'Tailwind CSS'],
-  'permission-scope': ['Motion', 'Tailwind CSS'],
+  'permission-request': ['Motion', 'Tailwind CSS'],
   'confidence-score': ['Motion', 'Tailwind CSS'],
   'ai-report': ['Motion', 'Tailwind CSS'],
   'agent-status': ['Motion', 'Tailwind CSS'],
   'saved-memory': ['Motion', 'Tailwind CSS'],
   'error-state': ['Motion', 'Tailwind CSS'],
-  'code-panel': ['Motion', 'Tailwind CSS'],
+  'code-block': ['Motion', 'Tailwind CSS'],
   'image-generation': ['Motion', 'Canvas', 'Tailwind CSS'],
   'image-variations': ['Motion', 'Canvas', 'Tailwind CSS'],
   'comparison-table': ['Motion', 'Tailwind CSS'],
@@ -41,13 +41,13 @@ export const ACCURATE_STACKS: Record<string, string[]> = {
   'agent-timeline': ['Motion', 'Tailwind CSS'],
   'context-window-meter': ['Motion', 'Tailwind CSS'],
   'terminal': ['Motion', 'Tailwind CSS'],
-  'change-review': ['Motion', 'Tailwind CSS'],
-  'source-rail': ['Motion', 'Tailwind CSS'],
-  'plan-runner': ['Motion', 'Tailwind CSS'],
+  'diff-review': ['Motion', 'Tailwind CSS'],
+  'cited-answer': ['Motion', 'Tailwind CSS'],
+  'agent-plan': ['Motion', 'Tailwind CSS'],
   'agent-composer': ['Motion', 'Tailwind CSS'],
-  'tool-ledger': ['Motion', 'Tailwind CSS'],
-  'token-stream': ['Motion', 'Tailwind CSS'],
-  'reasoning-trace': ['Motion', 'Tailwind CSS'],
+  'agent-activity': ['Motion', 'Tailwind CSS'],
+  'streaming-answer': ['Motion', 'Tailwind CSS'],
+  'thinking-trace': ['Motion', 'Tailwind CSS'],
   'agent-checkpoint': ['Motion', 'Tailwind CSS'],
   '3d-gem-pricing-section': ['Three.js', 'Canvas', 'Tailwind CSS'],
   '3d-product-card': ['Three.js', 'Tailwind CSS'],
@@ -369,7 +369,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     about:
       'Confidence Score turns AI confidence into something a reader can act on. Instead of a bare percentage, the card reads Unsure, Likely right or Solid and counts how many claims are confirmed. The weakest claim is named and underlined in the answer, and an evidence list marks each claim as holding, weak or failing. Check it runs your check, shows its steps while working, then updates the level and the evidence; when a figure was wrong, it strikes the old value and writes the correction into the sentence, ready to copy. When the claim does not hold, the card turns red and offers another check. The phase, result and steps can also be controlled from props, and reduced motion is respected.',
   },
-  'permission-scope': {
+  'permission-request': {
     useCases: ['AI coding agents', 'Browser agents', 'Enterprise assistants'],
     about:
       'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is off for secrets by default. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there.',
@@ -394,7 +394,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     about:
       'Image Variations shows two or four AI image variations of one prompt in a single frame. They sharpen together from a sketch through a detail pass to the final images, and Stop or Escape halts the run. Picking one grows it to fill the frame with the others as thumbnails below; a thumbnail swaps it in, and Back or Escape returns to the grid. Download saves the picked image and Vary asks for new variations of it. Pass image URLs and a stage to drive it; the demo paints its own scenes.',
   },
-  'code-panel': {
+  'code-block': {
     useCases: ['AI coding agents', 'Code review tools', 'Developer docs'],
     about:
       'Code Block shows code an agent wrote inside the conversation. The lines stream in with numbers and syntax colors, then numbered markers tie each note to the exact lines it talks about. The header names the file and language, Copy takes the full code, and Apply hands it to your app, with Undo when you pass a handler for it. Wide code scrolls inside the panel, never the page.',
@@ -424,7 +424,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     about:
       'Data Table is a typed data table for results an agent hands back. Each column has a type: numbers and durations align right, durations carry a small latency bar, deltas show an arrow toned better or worse, and statuses read as tags. Clicking a header sorts by it, a second click reverses it and a third restores the original order. Click rows to select them, Shift click for a range, and a bar offers Ask about these, Copy rows and CSV export; Escape clears the selection. Long results page in with Show more, and on narrow cards the table becomes a stacked list with a sort menu.',
   },
-  'change-review': {
+  'diff-review': {
     useCases: ['AI coding agents', 'Code review tools', 'Pull request assistants'],
     about:
       'Diff Review shows the code changes an agent proposes, file by file. Every change starts with the reason for it, changed words are marked inside the line, and unchanged stretches fold away. Keep or discard each one by mouse or with the keyboard: J and K move between changes, Y keeps, N discards and U clears the choice. Apply sends only the changes you kept, then the card folds into a receipt with Undo when you pass a handler for it.',
@@ -449,7 +449,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     about:
       'Agent Timeline shows a multi-agent run on one time axis, with a lane for each AI agent. Bars grow live while agents work, so overlapping bars show parallel work at a glance, and lines between lanes mark each handoff. Moving along the timeline looks back at any moment and says who was working then. Clicking a step shows its result, its time and its tool calls, failed steps turn red, and a finished run names its slowest step and the time saved in parallel. Pause holds the run where it is and Resume carries on. Run from here starts the run again from any step, and a failed step offers Try again. Agents, steps, handoffs and status are props, from a few seconds to hours. Arrow keys move between steps and along the timeline, light and dark themes are built in and reduced motion is respected.',
   },
-  'tool-ledger': {
+  'agent-activity': {
     useCases: ['AI coding agents', 'Agent observability', 'Automation dashboards'],
     about:
       'Agent Activity lists every action in one AI agent run: reads, searches, edits, commands and fetches on a rail of icons, one line each, ending in the result and the time it took. The header shows a live clock, the number of actions and a Stop button, says when the agent is waiting for you, and folds the list away. Click an action to see its input and the first lines of its output. Grouped actions open to show each one, actions that ran together share a bracket, and a failed action opens on its own with its error. When the run ends, the header totals the lines added and removed and a last row gives the result. Arrow keys move between actions. Actions, status, time and summary are props; without them a sample run plays. Light and dark themes are built in and reduced motion is respected.',
@@ -459,22 +459,22 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     about:
       'Agent Composer is the message input for an agent. The field grows to six rows, a slash opens the command list, an at sign opens files, and images and files can be dropped or pasted in. The model picker shows each provider with its logo, speed and cost. While the agent works the send button turns into Stop, and a message sent in the meantime waits its turn. Commands, files and models are your own lists, and the whole thing works from the keyboard.',
   },
-  'plan-runner': {
+  'agent-plan': {
     useCases: ['AI coding agents', 'Workflow automation', 'Onboarding flows'],
     about:
       'Agent Plan shows the plan an agent proposes and then runs it step by step. Before it starts, steps can be edited, reordered, removed or added, and the plan handed to your code is the one the person shaped. While it runs, a segmented bar shows progress, the current step lists what the agent is doing, and steps the agent adds on the way say why. Pause, Resume, Stop and Skip appear when you pass their handlers, and the card can close with a short summary.',
   },
-  'source-rail': {
+  'cited-answer': {
     useCases: ['Research assistants', 'AI search', 'Documentation bots'],
     about:
       'Cited Answer puts the evidence next to an agent answer. Sentences carry numbered citations; pick a number or a source to read the quoted passage, with the important words marked. Each citation can say whether the source supports the sentence, supports it in part or contradicts it, and a sentence with no source is flagged. Open takes the reader to the original, and the bracket keys step through the citations.',
   },
-  'reasoning-trace': {
+  'thinking-trace': {
     useCases: ['AI coding agents', 'Research assistants', 'Chat assistants'],
     about:
       'Thinking Trace keeps one steady line on screen with what the agent is thinking right now. When the answer starts, the line settles into how long it thought, and every step is one click away with its explanation and sources. Stop appears when you pass a handler for it, and Escape does the same. The answer itself can sit inside the card, under the trace.',
   },
-  'token-stream': {
+  'streaming-answer': {
     useCases: ['Chat assistants', 'AI writing tools', 'Documentation bots'],
     about:
       'Streaming Answer renders an answer as it arrives: headings, lists, bold text, inline code and code blocks are formatted from the first word, and new words fade in at a steady pace. Stop keeps what is already there and Continue picks it up again. A finished answer gets copy, retry and rating buttons. Feed it a growing Markdown string and a status; without props it plays a sample answer.',
@@ -482,7 +482,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'agent-checkpoint': {
     useCases: ['AI coding agents', 'Chat assistants', 'Automation approvals'],
     about:
-      'Checkpoint is the card an agent shows when it has to stop and ask before it continues: answer a short question, allow a shell command, or confirm a plan. The command can be edited in place before it is allowed, plan steps can be struck out, and the callback receives exactly what the person agreed to. A risk grade marks the command as read, writes or destructive, and a destructive one needs a second press. An optional auto-approve ring runs around the button and waits while the pointer or focus is on the card. After the decision the card folds into a one-line receipt, with Undo when you pass a handler for it.',
+      'Agent Checkpoint is the card an agent shows when it has to stop and ask before it continues: answer a short question, allow a shell command, or confirm a plan. The command can be edited in place before it is allowed, plan steps can be struck out, and the callback receives exactly what the person agreed to. A risk grade marks the command as read, writes or destructive, and a destructive one needs a second press. An optional auto-approve ring runs around the button and waits while the pointer or focus is on the card. After the decision the card folds into a one-line receipt, with Undo when you pass a handler for it.',
   },
   'traveldeck': {
     useCases: ['Image gallery', 'Portfolio', 'E-commerce'],

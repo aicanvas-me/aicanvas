@@ -59,10 +59,10 @@ export default async function SavedPage() {
   // are in neither and fall through to the bare slug.
   const bySlug = new Map(COMPONENTS.map((c) => [c.slug, c]))
   const rows: SavedRow[] = raw.map((r) => {
-    const entry = bySlug.get(r.slug)
     // Each system resolves in its own metadata: Legacy and Pro share the
     // `andromeda-` namespace but not their component lists.
     const resolved = resolveRetiredSlug(r)
+    const entry = bySlug.get(resolved.slug)
     const andromedaEntry = entry
       ? undefined
       : resolved.system === 'andromeda'

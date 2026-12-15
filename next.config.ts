@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { execSync } from "node:child_process";
 import path from "node:path";
+import renamedSlugs from "./app/lib/renamed-slugs.json";
 
 function currentGitBranch(): string {
   try {
@@ -198,6 +199,12 @@ const nextConfig: NextConfig = {
         destination: "/r/andromeda-button-system.json",
         permanent: true,
       },
+      // Components whose link changed: the page, its markdown twin and the install URL.
+      ...Object.entries(renamedSlugs).flatMap(([from, to]) => [
+        { source: `/components/${from}/:path*`, destination: `/components/${to}/:path*`, permanent: true },
+        { source: `/components/${from}.md`, destination: `/components/${to}.md`, permanent: true },
+        { source: `/r/${from}.json`, destination: `/r/${to}.json`, permanent: true },
+      ]),
       // The standalone Wild Morph was retired; its page lands on the component catalog.
       {
         source: "/components/wild-morph",

@@ -1,5 +1,6 @@
 import { andromedaPageSlug } from '../../_lib/andromeda/andromeda-meta'
 import { andromedaPageSlug as andromedaProPageSlug } from '../../_lib/andromeda-pro/andromeda-meta'
+import { currentSlug } from '../../lib/renamed-slugs'
 
 // Free standalones that were retired into a design-system component. Rows saved
 // or installed before the retirement still hold the old slug with no system, so
@@ -10,7 +11,8 @@ const RETIRED_STANDALONES: Record<string, { system: string; slug: string }> = {
 }
 
 export function resolveRetiredSlug(row: { system: string | null; slug: string }): { system: string | null; slug: string } {
-  return (!row.system && RETIRED_STANDALONES[row.slug]) || row
+  if (row.system) return row
+  return RETIRED_STANDALONES[row.slug] ?? { system: row.system, slug: currentSlug(row.slug) }
 }
 
 // Each design system maps its OWN registry slug back to its own page slug, and
