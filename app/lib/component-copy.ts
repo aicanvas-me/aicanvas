@@ -22,32 +22,32 @@ export type ComponentCopy = {
 // `meet-the-crew` aliases the `avatar-picker` source; `traveldeck` aliases
 // the `floating-cards` source.
 export const ACCURATE_STACKS: Record<string, string[]> = {
-  'task-queue': ['Motion', 'Tailwind CSS'],
+  'task-queue': ['Motion', 'WebGL', 'Tailwind CSS'],
   'permission-request': ['Motion', 'Tailwind CSS'],
-  'confidence-score': ['Motion', 'Tailwind CSS'],
-  'ai-report': ['Motion', 'Tailwind CSS'],
-  'agent-status': ['Motion', 'Tailwind CSS'],
-  'saved-memory': ['Motion', 'Tailwind CSS'],
-  'error-state': ['Motion', 'Tailwind CSS'],
-  'code-block': ['Motion', 'Tailwind CSS'],
-  'image-generation': ['Motion', 'Canvas', 'Tailwind CSS'],
-  'image-variations': ['Motion', 'Canvas', 'Tailwind CSS'],
-  'comparison-table': ['Motion', 'Tailwind CSS'],
-  'data-table': ['Motion', 'Tailwind CSS'],
-  'chat-message': ['Motion', 'Tailwind CSS'],
+  'confidence-score': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'ai-report': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'agent-status': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'saved-memory': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'error-state': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'code-block': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'image-generation': ['Motion', 'WebGL', 'Canvas', 'Tailwind CSS'],
+  'image-variations': ['Motion', 'WebGL', 'Canvas', 'Tailwind CSS'],
+  'comparison-table': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'data-table': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'chat-message': ['Motion', 'WebGL', 'Tailwind CSS'],
   'model-selector': ['Motion', 'Tailwind CSS'],
   'artifact-viewer': ['Motion', 'Tailwind CSS'],
-  'agent-orchestration': ['Motion', 'Tailwind CSS'],
-  'agent-timeline': ['Motion', 'Tailwind CSS'],
-  'context-window-meter': ['Motion', 'Tailwind CSS'],
-  'terminal': ['Motion', 'Tailwind CSS'],
+  'agent-orchestration': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'agent-timeline': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'context-window-meter': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'terminal': ['Motion', 'WebGL', 'Tailwind CSS'],
   'diff-review': ['Motion', 'Tailwind CSS'],
-  'cited-answer': ['Motion', 'Tailwind CSS'],
-  'agent-plan': ['Motion', 'Tailwind CSS'],
+  'cited-answer': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'agent-plan': ['Motion', 'WebGL', 'Tailwind CSS'],
   'agent-composer': ['Motion', 'Tailwind CSS'],
-  'agent-activity': ['Motion', 'Tailwind CSS'],
-  'streaming-answer': ['Motion', 'Tailwind CSS'],
-  'thinking-trace': ['Motion', 'Tailwind CSS'],
+  'agent-activity': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'streaming-answer': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'thinking-trace': ['Motion', 'WebGL', 'Tailwind CSS'],
   'agent-checkpoint': ['Motion', 'Tailwind CSS'],
   '3d-gem-pricing-section': ['Three.js', 'Canvas', 'Tailwind CSS'],
   '3d-product-card': ['Three.js', 'Tailwind CSS'],
@@ -372,17 +372,17 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'permission-request': {
     useCases: ['AI coding agents', 'Browser agents', 'Enterprise assistants'],
     about:
-      'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is off for secrets by default. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there.',
+      'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is never offered for secrets. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there.',
   },
   'task-queue': {
     useCases: ['AI coding agents', 'Batch processing', 'Automation dashboards'],
     about:
-      'Task Queue is an agent task queue for background tasks, sorted by who has to act: Needs you, Running, Queued and Finished, with failures first among the finished. The header sums it up, such as 2 need you, 1 running. Questions carry answer pills, running tasks step through their status lines beside a clock, failed tasks offer Retry and finished ones show their result. Rows re-sort live as tasks change but hold still while your pointer or focus is in the list. Arrow keys move between rows, Enter opens one, Delete cancels it with a short undo, and Escape folds the card into a one line dock pill.',
+      'Task Queue is an agent task queue for background tasks, sorted by who has to act: Needs you, Running, Queued and Finished, with failures first among the finished. The header sums it up, such as 2 need you, 1 running. Questions carry answer pills, running tasks step through their status lines beside a clock, failed tasks offer Retry and finished ones show their result. Rows re-sort live as tasks change but hold still while your pointer or focus is in the list. Arrow keys move between rows, Enter opens one when you pass a handler for it, Delete cancels it with a short undo, and Escape folds the card into a one line dock pill.',
   },
   'comparison-table': {
     useCases: ['Shopping assistants', 'AI research tools', 'Decision support apps'],
     about:
-      'Comparison Table lays a few options side by side and recommends one. The verdict sits at the top with what the pick gives up, and every row that differs marks its winner with a check and a short reason, weighted from one to three. Rows that match across every option fold into one same-in-all line that expands on demand. A Use button confirms the pick in place with Undo, and a failed host call reverts it with an error line. Pass options, rows and an optional pick or verdict; without a verdict one is written from the rows. Narrow screens get stacked cards, and reduced motion is respected.',
+      'Comparison Table lays a few options side by side and recommends one. The verdict sits at the top with what the pick gives up, and every row that differs marks its winner with a check and a short reason, weighted from one to three. Rows that match across every option fold into one same-in-all line that expands on demand. A Use button confirms the pick in place, with Undo when you pass a handler for it, and a failed host call reverts the pick with an error line. Pass options, rows and an optional pick or verdict; without a verdict one is written from the rows. Narrow screens get stacked cards, and reduced motion is respected.',
   },
   'image-generation': {
     useCases: ['AI image tools', 'Chat assistants', 'Creative apps'],
@@ -392,17 +392,17 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'image-variations': {
     useCases: ['AI image tools', 'Design assistants', 'Creative apps'],
     about:
-      'Image Variations shows two or four AI image variations of one prompt in a single frame. They sharpen together from a sketch through a detail pass to the final images, and Stop or Escape halts the run. Picking one grows it to fill the frame with the others as thumbnails below; a thumbnail swaps it in, and Back or Escape returns to the grid. Download saves the picked image and Vary asks for new variations of it. Pass image URLs and a stage to drive it; the demo paints its own scenes.',
+      'Image Variations shows two or four AI image variations of one prompt in a single frame. They sharpen together from a sketch through a detail pass to the final images, and Stop or Escape halts the run. Picking one grows it to fill the frame with the others as thumbnails below; a thumbnail swaps it in, and All four, Both or Escape returns to the grid. Download saves the picked image and Vary asks for new variations of it. Pass image URLs and a stage to drive it; the demo paints its own scenes.',
   },
   'code-block': {
     useCases: ['AI coding agents', 'Code review tools', 'Developer docs'],
     about:
-      'Code Block shows code an agent wrote inside the conversation. The lines stream in with numbers and syntax colors, then numbered markers tie each note to the exact lines it talks about. The header names the file and language, Copy takes the full code, and Apply hands it to your app, with Undo when you pass a handler for it. Wide code scrolls inside the panel, never the page.',
+      'Code Block shows code an agent wrote inside the conversation. The lines stream in with numbers and syntax colors, then numbered markers tie each note to the exact lines it talks about. The header names the file and language, Copy takes the full code, and Apply calls your own function, with Undo when you pass a handler for it. Wide code scrolls inside the panel, never the page.',
   },
   'error-state': {
     useCases: ['AI coding agents', 'Automation tools', 'Agent run logs'],
     about:
-      'Error State is the error state UI for an agent step that fails. It retries on its own with a retry countdown, attempt dots and a Stop button, and Escape stops it too. Once automatic retries run out, the card says what went wrong, shows the command it tried and the one change it proposes, with the changed part highlighted, and explains why it should work. Try runs the fix, Tell it what to do sends your own instruction, and a menu offers Skip, Restore last working state and Report a problem. A fixed, skipped or restored step folds into a receipt with Undo. The phase prop drives every state.',
+      'Error State is the error state UI for an agent step that fails. It retries on its own with a retry countdown, attempt bars and a Stop button, and Escape stops it too. Once automatic retries run out, the card says what went wrong, shows the command it tried and the one change it proposes, with the changed part highlighted, and explains why it should work. Try runs the fix, Tell it what to do sends your own instruction, and a menu offers Skip, Restore last working state and Report a problem. A fixed, skipped or restored step folds into a receipt with Undo. The phase prop drives every state.',
   },
   'artifact-viewer': {
     useCases: ['AI coding agents', 'Document assistants', 'AI app builders'],
@@ -417,7 +417,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'chat-message': {
     useCases: ['Chat assistants', 'AI writing tools', 'Support copilots'],
     about:
-      'Chat Message is an AI chat message component with real versions, the way people use ChatGPT and Claude. Each turn shows your question and one answer. Retry regenerates the answer in place and a 2/3 switcher appears under it; flip back and the rest of the chat follows that version. Edit the newest question inline to make a new question version with its own switcher, or press Escape to cancel. Every answer carries Copy, Read aloud and Branch in new chat, the newest also has Retry, and the header shows a spinner while an answer is written. It shares the 720 px column of Agent Composer. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
+      'Chat Message is an AI chat message component with real versions, the way people use ChatGPT and Claude. Each turn shows your question and one answer. Retry regenerates the answer in place and a 2/3 switcher appears under it; flip back and the rest of the chat follows that version. Edit the newest question inline to make a new question version with its own switcher, or press Escape to cancel. Every answer has Copy and Read aloud; Branch in new chat, and Retry on the newest, appear when you pass their handlers. A small globe turns in the header while an answer is written. It shares the 720 px column of Agent Composer. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
   },
   'data-table': {
     useCases: ['AI data analysis', 'Monitoring dashboards', 'Agent tool output'],
@@ -432,7 +432,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'terminal': {
     useCases: ['AI coding agents', 'CI assistants', 'Developer tools'],
     about:
-      'Terminal is a terminal component for one command an agent ran. The header shows the command, a live timer and a copy menu for the command or its output, and clicking the header folds the output away. Lines stream into a live tail that follows new output; scroll up and it stops following and offers Jump to latest. When the run ends, a verdict line opens with the pass and fail counts and the duration, plus the exit code on a failure, and a failed run glides to its first error, with First error and Run again buttons. This terminal UI takes command, lines, status and counts as props.',
+      'Terminal is a terminal component for one command an agent ran. The header shows the command, a live timer and a copy menu for the command or its output, and clicking the header folds the output away. Lines stream into a live tail that follows new output; scroll up and it stops following and offers Jump to latest. When the run ends, the header shows the duration, plus the exit code on a failure, and a verdict line opens with the pass and fail counts. A failed run glides to its first error, with First error and Run again buttons. This terminal UI takes command, lines, status and counts as props.',
   },
   'context-window-meter': {
     useCases: ['AI coding agents', 'Chat assistants', 'Developer tools'],
@@ -447,7 +447,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'agent-timeline': {
     useCases: ['Agent run history', 'Agent observability', 'Multi-agent systems'],
     about:
-      'Agent Timeline shows a multi-agent run on one time axis, with a lane for each AI agent. Bars grow live while agents work, so overlapping bars show parallel work at a glance, and lines between lanes mark each handoff. Moving along the timeline looks back at any moment and says who was working then. Clicking a step shows its result, its time and its tool calls, failed steps turn red, and a finished run names its slowest step and the time saved in parallel. Pause holds the run where it is and Resume carries on. Run from here starts the run again from any step, and a failed step offers Try again. Agents, steps, handoffs and status are props, from a few seconds to hours. Arrow keys move between steps and along the timeline, light and dark themes are built in and reduced motion is respected.',
+      'Agent Timeline shows a multi-agent run on one time axis, with a lane for each AI agent. Bars grow live while agents work, so overlapping bars show parallel work at a glance, and lines between lanes mark each handoff. Moving along the timeline looks back at any moment and says who was working then. Clicking a step shows its result, its time and its tool calls, failed steps turn red, and a finished run points to its slowest step and shows the time saved in parallel. Pause holds the run where it is and Resume carries on. Once the run has ended, Run from here starts it again from any step, and a failed step offers Try again. Agents, steps, handoffs and status are props, from a few seconds to hours. Arrow keys move between steps and along the timeline, light and dark themes are built in and reduced motion is respected.',
   },
   'agent-activity': {
     useCases: ['AI coding agents', 'Agent observability', 'Automation dashboards'],
@@ -472,12 +472,12 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'thinking-trace': {
     useCases: ['AI coding agents', 'Research assistants', 'Chat assistants'],
     about:
-      'Thinking Trace keeps one steady line on screen with what the agent is thinking right now. When the answer starts, the line settles into how long it thought, and every step is one click away with its explanation and sources. Stop appears when you pass a handler for it, and Escape does the same. The answer itself can sit inside the card, under the trace.',
+      'Thinking Trace keeps one steady line on screen with what the agent is thinking right now. When the answer starts, the line settles into how long it thought, and every step is one click away with its explanation and sources. While the agent thinks, Stop appears when you pass a handler for it. Escape closes the open steps first, then stops. The answer itself can sit inside the card, under the trace.',
   },
   'streaming-answer': {
     useCases: ['Chat assistants', 'AI writing tools', 'Documentation bots'],
     about:
-      'Streaming Answer renders an answer as it arrives: headings, lists, bold text, inline code and code blocks are formatted from the first word, and new words fade in at a steady pace. Stop keeps what is already there and Continue picks it up again. A finished answer gets copy, retry and rating buttons. Feed it a growing Markdown string and a status; without props it plays a sample answer.',
+      'Streaming Answer renders an answer as it arrives: headings, lists, bold text, inline code and code blocks are formatted from the first word, and new words fade in at a natural pace. Stop keeps what is already there and Continue picks it up again. A finished answer gets copy, retry and rating buttons. Feed it a growing Markdown string and a status; without props it plays a sample answer.',
   },
   'agent-checkpoint': {
     useCases: ['AI coding agents', 'Chat assistants', 'Automation approvals'],
