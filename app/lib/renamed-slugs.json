@@ -1,0 +1,10 @@
+{
+  "tool-ledger": "agent-activity",
+  "change-review": "diff-review",
+  "code-panel": "code-block",
+  "permission-scope": "permission-request",
+  "plan-runner": "agent-plan",
+  "reasoning-trace": "thinking-trace",
+  "source-rail": "cited-answer",
+  "token-stream": "streaming-answer"
+}

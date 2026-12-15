@@ -22,30 +22,32 @@ export type ComponentCopy = {
 // `meet-the-crew` aliases the `avatar-picker` source; `traveldeck` aliases
 // the `floating-cards` source.
 export const ACCURATE_STACKS: Record<string, string[]> = {
-  'task-queue': ['Motion', 'Tailwind CSS'],
-  'permission-scope': ['Motion', 'Tailwind CSS'],
-  'confidence-meter': ['Motion', 'Tailwind CSS'],
-  'loading-skeleton': ['Motion', 'Tailwind CSS'],
-  'agent-status': ['Motion', 'Tailwind CSS'],
-  'memory-note': ['Motion', 'Tailwind CSS'],
-  'retry-card': ['Motion', 'Tailwind CSS'],
-  'code-panel': ['Motion', 'Tailwind CSS'],
-  'render-slot': ['Motion', 'Canvas', 'Tailwind CSS'],
-  'side-by-side': ['Motion', 'Tailwind CSS'],
-  'result-grid': ['Motion', 'Tailwind CSS'],
-  'branch-tree': ['Motion', 'Tailwind CSS'],
-  'model-switch': ['Motion', 'Tailwind CSS'],
-  'artifact-card': ['Motion', 'Tailwind CSS'],
-  'agent-handoff': ['Motion', 'Tailwind CSS'],
-  'context-gauge': ['Motion', 'Tailwind CSS'],
-  'sandbox-console': ['Motion', 'Tailwind CSS'],
-  'change-review': ['Motion', 'Tailwind CSS'],
-  'source-rail': ['Motion', 'Tailwind CSS'],
-  'plan-runner': ['Motion', 'Tailwind CSS'],
+  'task-queue': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'permission-request': ['Motion', 'Tailwind CSS'],
+  'confidence-score': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'ai-report': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'agent-status': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'saved-memory': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'error-state': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'code-block': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'image-generation': ['Motion', 'WebGL', 'Canvas', 'Tailwind CSS'],
+  'image-variations': ['Motion', 'WebGL', 'Canvas', 'Tailwind CSS'],
+  'comparison-table': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'data-table': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'chat-message': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'model-selector': ['Motion', 'Tailwind CSS'],
+  'artifact-viewer': ['Motion', 'Tailwind CSS'],
+  'agent-orchestration': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'agent-timeline': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'context-window-meter': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'terminal': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'diff-review': ['Motion', 'Tailwind CSS'],
+  'cited-answer': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'agent-plan': ['Motion', 'WebGL', 'Tailwind CSS'],
   'agent-composer': ['Motion', 'Tailwind CSS'],
-  'tool-ledger': ['Motion', 'Tailwind CSS'],
-  'token-stream': ['Motion', 'Tailwind CSS'],
-  'reasoning-trace': ['Motion', 'Tailwind CSS'],
+  'agent-activity': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'streaming-answer': ['Motion', 'WebGL', 'Tailwind CSS'],
+  'thinking-trace': ['Motion', 'WebGL', 'Tailwind CSS'],
   'agent-checkpoint': ['Motion', 'Tailwind CSS'],
   '3d-gem-pricing-section': ['Three.js', 'Canvas', 'Tailwind CSS'],
   '3d-product-card': ['Three.js', 'Tailwind CSS'],
@@ -347,130 +349,140 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   },
 
   // ─── Cards & Modals ──────────────────────────────────────────────────────
-  'memory-note': {
-    useCases: ['AI coding agents', 'Personal assistants', 'Chat assistants'],
+  'saved-memory': {
+    useCases: ['Personal assistants', 'AI coding agents', 'Chat assistants'],
     about:
-      'Memory Note shows exactly what an agent saved to memory and lets the user keep control of it. The note is editable in place with a save flash, a scope chip switches between this chat, this project and everywhere, a why line explains what triggered the save, and Forget folds the card into a receipt with a five second undo. Recent notes stack behind the newest as a small deck that fans into a list, and when a new note contradicts an older one the old text shows struck through with a Keep both control.',
+      'Saved Memory shows what an agent just remembered, so users can check it the moment memory is updated. The receipt opens to the saved sentence, the sentence it replaces struck through, and a line on why it was saved. A pencil in the field edits it inline, a scope switch moves it between this chat, this project and everywhere, and one Save button lights up as soon as something changed. Forget confirms in place and leaves a five second Undo that waits while hovered or focused. A second receipt lists the memories used in the answer, each with Don\'t use. A failed host call restores the previous state, and reduced motion is respected.',
   },
-  'loading-skeleton': {
-    useCases: ['AI coding agents', 'Chat assistants', 'Content feeds'],
+  'ai-report': {
+    useCases: ['AI analytics tools', 'Reporting dashboards', 'Data assistants'],
     about:
-      'Loading Skeleton draws the wait as the shape of the answer that is coming: an agent header, three lines of a reply, two tool rows and the actions, in the exact boxes the real content will occupy, so nothing moves when it arrives. One calm light crosses the whole card from a single shared motion value, which means a block on the right lights up after a block on the left the way a real reflection would, instead of every placeholder blinking on its own loop. The skeleton and the loaded state are the same DOM, so the swap is a fade in place with no reflow. Reduced motion drops the light and swaps instantly, and the card announces the answer once rather than on every frame.',
+      'AI Report turns report generation into something users can watch: a report an agent builds section by section. The whole report is laid out from the start, with sources, totals, a table and a written summary, each captioned with what the agent is working on. As a section becomes ready its content fills that space in place, totals count up with their change, and the summary fades in word by word. Pass a count per section to hold its space while it loads. Pass the shape, the data and a status per section to drive it; leave them out and a sample sales report plays. Screen readers hear each section land, and reduced motion is respected.',
   },
   'agent-status': {
     useCases: ['AI coding agents', 'Chat assistants', 'App headers'],
     about:
-      'Agent Status is one line that always says what the agent is doing: idle, thinking, running a named tool, waiting for the user, done or failed, with elapsed time and cost that only updates when a turn completes. It reads like a sentence with the object in mono, hovering expands a short history with durations, the waiting state pulses and adds a needs you chip that scrolls to the decision, and it ships as a 28px pill for headers or a 40px bar with the history inline. State changes are announced once to screen readers.',
+      'Agent Status is one line that says what the agent is doing, whose move it is, how long it has taken and what it has cost. It opens into the run details: every step with its result and time, then the tokens used and their price. When the agent waits for a person the pill changes color and can offer Review, a run that goes quiet is marked as stalled, and Stop appears when you pass a handler for it.',
   },
-  'confidence-meter': {
-    useCases: ['AI research assistants', 'AI search', 'Decision support'],
+  'confidence-score': {
+    useCases: ['AI research tools', 'Fact checking', 'Enterprise assistants'],
     about:
-      'Confidence Meter shows how sure an agent is and why. A five segment meter carries a word from low to verified and, right under it, the one sentence that limits the answer. Expanding lists the factors with a plus or minus glyph and a note, positive in cyan and negative in ember, so the mix is visible. Verify calls back to your code, shimmers while checking and fills the meter segment by segment when the new level arrives, and the meter never shows verified unless the caller says so. A sources chip links to the citations.',
+      'Confidence Score turns AI confidence into something a reader can act on. Instead of a bare percentage, the card reads Unsure, Likely right or Solid and counts how many claims are confirmed. The weakest claim is named and underlined in the answer, and an evidence list marks each claim as holding, weak or failing. Check it runs your check, shows its steps while working, then updates the level and the evidence; when a figure was wrong, it strikes the old value and writes the correction into the sentence, ready to copy. When the claim does not hold, the card turns red and offers another check. The phase, result and steps can also be controlled from props, and reduced motion is respected.',
   },
-  'permission-scope': {
+  'permission-request': {
     useCases: ['AI coding agents', 'Browser agents', 'Enterprise assistants'],
     about:
-      'Permission Scope is the card an agent shows when it needs a capability: read a folder, use the network, run a command class, access a secret. The scope is the decision, a segmented control for once, this session or always with the Allow label following it. Details expand to the exact paths or hosts in mono with checkboxes, so unchecking narrows the grant and the callback carries only what stayed checked. Write and secret tiers show a chip and disable always by default, secrets are masked with a reveal, and the decision folds into a receipt with undo and a Revoke link.',
+      'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is never offered for secrets. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there.',
   },
   'task-queue': {
     useCases: ['AI coding agents', 'Batch processing', 'Automation dashboards'],
     about:
-      'Task Queue shows the background work an agent is running as lanes: running, queued, done and failed, as chips that filter one list. Running tasks carry a thin progress bar and the latest status line with an estimate only after enough samples, queued tasks can be dragged or moved with the keyboard to change priority and jumped to the front with Run next, failed tasks show the first error line with Retry and Dismiss, and finished tasks fold to one line with their duration. Tasks and every action are props; without them a scripted workload plays on a loop.',
+      'Task Queue is an agent task queue for background tasks, sorted by who has to act: Needs you, Running, Queued and Finished, with failures first among the finished. The header sums it up, such as 2 need you, 1 running. Questions carry answer pills, running tasks step through their status lines beside a clock, failed tasks offer Retry and finished ones show their result. Rows re-sort live as tasks change but hold still while your pointer or focus is in the list. Arrow keys move between rows, Enter opens one when you pass a handler for it, Delete cancels it with a short undo, and Escape folds the card into a one line dock pill.',
   },
-  'side-by-side': {
-    useCases: ['AI research assistants', 'Decision tools', 'Product comparison'],
+  'comparison-table': {
+    useCases: ['Shopping assistants', 'AI research tools', 'Decision support apps'],
     about:
-      'Side by Side is the table an agent uses to compare options across criteria and say which wins where. Every row marks the winning cell, every cell can carry a one line reason shown on hover, the leading option gets a rail and a win count, and criteria weights are dots the reader can click to test the ranking with their own priorities while the scores recount live. A verdict sentence sits under the table with a Pick button per option, and under 480px the table becomes stacked cards with the wins still marked.',
+      'Comparison Table lays a few options side by side and recommends one. The verdict sits at the top with what the pick gives up, and every row that differs marks its winner with a check and a short reason, weighted from one to three. Rows that match across every option fold into one same-in-all line that expands on demand. A Use button confirms the pick in place, with Undo when you pass a handler for it, and a failed host call reverts the pick with an error line. Pass options, rows and an optional pick or verdict; without a verdict one is written from the rows. Narrow screens get stacked cards, and reduced motion is respected.',
   },
-  'render-slot': {
+  'image-generation': {
+    useCases: ['AI image tools', 'Chat assistants', 'Creative apps'],
+    about:
+      'Image Generation is an AI image generation UI for one image at a time. The picture comes into focus through moving light, from a sketch through a detail pass to the final image, with Sketch, Detail and Final marked as it goes, and Stop or Escape halts the run. A stopped run offers Try again. When the image is ready, Download saves it and Make another starts a new one, while the earlier versions stay one click away. Pass an image URL and a stage to drive it; the demo paints its own scenes.',
+  },
+  'image-variations': {
     useCases: ['AI image tools', 'Design assistants', 'Creative apps'],
     about:
-      'Render Slot is the place an agent generated image appears. The reveal follows real progress, a blurred version sharpening in steps while a thin bar and an elapsed counter track the run, variations land as thumbnails under the slot with a ring on the selected one, and holding a thumbnail swaps it into the slot for a quick comparison. The prompt and seed sit under the image with Edit and copy, and Download, Upscale and Regenerate live in the footer. The demo paints its own generative image on a canvas, so the preview is honest without a stock photo.',
+      'Image Variations shows two or four AI image variations of one prompt in a single frame. They sharpen together from a sketch through a detail pass to the final images, and Stop or Escape halts the run. Picking one grows it to fill the frame with the others as thumbnails below; a thumbnail swaps it in, and All four, Both or Escape returns to the grid. Download saves the picked image and Vary asks for new variations of it. Pass image URLs and a stage to drive it; the demo paints its own scenes.',
   },
-  'code-panel': {
+  'code-block': {
     useCases: ['AI coding agents', 'Code review tools', 'Developer docs'],
     about:
-      'Code Panel shows code an agent wrote inside the conversation, with a file header, line numbers, syntax coloring drawn from the palette, and Copy, Apply and Run. While streaming, the panel reserves the announced number of lines so it does not grow line by line, highlighted ranges carry a gutter note and a Jump link cycles through them, Apply names the target file and line, Run shows a spinner and then an exit chip, and long blocks fold with a wrap toggle. Wide code scrolls inside the panel, never the page.',
+      'Code Block shows code an agent wrote inside the conversation. The lines stream in with numbers and syntax colors, then numbered markers tie each note to the exact lines it talks about. The header names the file and language, Copy takes the full code, and Apply calls your own function, with Undo when you pass a handler for it. Wide code scrolls inside the panel, never the page.',
   },
-  'retry-card': {
-    useCases: ['AI coding agents', 'Automation tools', 'Chat assistants'],
+  'error-state': {
+    useCases: ['AI coding agents', 'Automation tools', 'Agent run logs'],
     about:
-      'Retry Card is how an agent reports a failure: three lines that matter, what it tried, what it got and what it will try next, with the full trace one click away. Retry can run on a countdown drawn as a thin ring that pauses on hover, attempt dots keep the history, and after repeated failures the card promotes Change approach, which opens the alternative strategies as chips. Report copies a plain text bundle for a bug report. When an attempt works the card folds into a one line receipt with the attempt count and time.',
+      'Error State is the error state UI for an agent step that fails. It retries on its own with a retry countdown, attempt bars and a Stop button, and Escape stops it too. Once automatic retries run out, the card says what went wrong, shows the command it tried and the one change it proposes, with the changed part highlighted, and explains why it should work. Try runs the fix, Tell it what to do sends your own instruction, and a menu offers Skip, Restore last working state and Report a problem. A fixed, skipped or restored step folds into a receipt with Undo. The phase prop drives every state.',
   },
-  'artifact-card': {
-    useCases: ['AI coding agents', 'Document assistants', 'Data tools'],
+  'artifact-viewer': {
+    useCases: ['AI coding agents', 'Document assistants', 'AI app builders'],
     about:
-      'Artifact Card presents something an agent produced as a file. The preview adapts to the kind of content: code shows its first lines in mono, markdown renders, images show a contained thumbnail and data shows a mini table. While the agent writes, the preview fills line by line under a shimmering title with a live line count. Versions sit as a row of dots with the current one filled, hovering shows when and how big, clicking crossfades the preview, and Diff calls back to your code. Open, Copy and Download live in the footer with feedback, and a pin marks the card with a thin rail so it stands out in a transcript.',
+      'Artifact Viewer shows the artifacts an agent makes as a card with a live miniature, the file kind, its version and when it landed. While the agent writes, the card shows a running line count, and a new version ticks the label over and pulses the miniature once. Clicking opens it in place: the miniature grows into a full preview, and a Code tab adds line numbers and syntax highlighting. A version menu lists every version with what it changed, and a More menu offers Copy code, Download and Open in new tab. Escape closes a menu or the open view. Any React node can be the preview.',
   },
-  'model-switch': {
-    useCases: ['AI coding agents', 'Chat assistants', 'Internal AI tools'],
+  'model-selector': {
+    useCases: ['AI chat apps', 'AI coding agents', 'Multi-model platforms'],
     about:
-      'Model Switch is a compact picker for the model an agent runs on. Each option carries two micro bars for speed and cost and a row of capability chips, one option can be marked best for this task with a one line reason, and models with an effort setting show a segmented control inline that moves the cost bar live. Hovering an option shows its delta against the current one, typing filters the list, arrows move, Enter picks. The trigger shows the model and effort in mono and crossfades on change. Models, the current value and the recommendation are props.',
+      'Model Selector is an AI model selector that lines up speed, cost and context for every model in one dropdown. Type to search, move with the arrow keys and pick with Enter. Hovering or focusing another model previews what switching would change, such as half the cost, faster or less context, and the current model carries an effort control from Low to Ultra that the arrow keys also adjust. A switch confirms in place, and the note about the chat is yours to set. Models, value, effort and change handlers are props, controlled or uncontrolled; leave them out and a short demo plays. Reduced motion is respected.',
   },
-  'branch-tree': {
-    useCases: ['Chat assistants', 'AI writing tools', 'Prompt workbenches'],
+  'chat-message': {
+    useCases: ['Chat assistants', 'AI writing tools', 'Support copilots'],
     about:
-      'Branch Tree shows a conversation that forked, as a vertical rail of message stubs rather than a graph. A fork shows its siblings side by side with a pager, the active path is olive and the rest muted, hovering a stub previews the full text, and any assistant stub can be regenerated into a new sibling that shimmers until content arrives. Selecting two siblings opens a compare pane with the differing words highlighted and a Keep button on each, and keeping one reflows the rail with a spring. Arrows move along the path and between siblings, Enter picks, C compares.',
+      'Chat Message is an AI chat message component with real versions, the way people use ChatGPT and Claude. Each turn shows your question and one answer. Retry regenerates the answer in place and a 2/3 switcher appears under it; flip back and the rest of the chat follows that version. Edit the newest question inline to make a new question version with its own switcher, or press Escape to cancel. Every answer has Copy and Read aloud; Branch in new chat, and Retry on the newest, appear when you pass their handlers. A small globe turns in the header while an answer is written. It shares the 720 px column of Agent Composer. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
   },
-  'result-grid': {
-    useCases: ['AI data analysis', 'Test dashboards', 'Agent tool output'],
+  'data-table': {
+    useCases: ['AI data analysis', 'Monitoring dashboards', 'Agent tool output'],
     about:
-      'Result Grid is a table for agent output that fits inside a conversation. Cells are typed: numbers right aligned in mono, dates relative with the exact value on hover, statuses as a dot and a word, links, booleans. Rows can stream in while the agent works and sorting stays stable as they arrive. Headers sort on click and stack a secondary sort with Shift, per column filters show as removable chips, selected rows raise a floating bar with the count, export and copy as markdown, and a compact switch tightens the rows. Wide tables scroll inside their own container, never the page.',
+      'Data Table is a typed data table for results an agent hands back. Each column has a type: numbers and durations align right, durations carry a small latency bar, deltas show an arrow toned better or worse, and statuses read as tags. Clicking a header sorts by it, a second click reverses it and a third restores the original order. Click rows to select them, Shift click for a range, and a bar offers Ask about these, Copy rows and CSV export; Escape clears the selection. Long results page in with Show more, and on narrow cards the table becomes a stacked list with a sort menu.',
   },
-  'change-review': {
+  'diff-review': {
     useCases: ['AI coding agents', 'Code review tools', 'Pull request assistants'],
     about:
-      'Change Review shows a code change the agent proposes as a diff per file, with Accept and Reject on every hunk and Apply once each hunk is decided. Changed words are highlighted inside changed lines so a one word edit is obvious, file tabs carry added and removed counts with a dot for undecided hunks, and long unchanged stretches fold away. J and K move between hunks, A and R decide them, arrows switch files. Apply collapses the panel into a one line receipt with a five second undo. Files, hunks and decisions are props; without them a demo reviews and applies its own change.',
+      'Diff Review shows the code changes an agent proposes, file by file. Every change starts with the reason for it, changed words are marked inside the line, and unchanged stretches fold away. Keep or discard each one by mouse or with the keyboard: J and K move between changes, Y keeps, N discards and U clears the choice. Apply sends only the changes you kept, then the card folds into a receipt with Undo when you pass a handler for it.',
   },
-  'sandbox-console': {
+  'terminal': {
     useCases: ['AI coding agents', 'CI assistants', 'Developer tools'],
     about:
-      'Sandbox Console shows the output of a command the agent ran: lines streaming in, stderr marked by a thin red rail instead of a color wash, an exit code chip, elapsed time, copy and collapse. Output past a few hundred lines folds its middle while the tail stays visible, an inline find highlights matches with a count, Copy takes the visible output and Alt copies stderr only, and Rerun calls back to your code. A non zero exit repeats the last error line in the header so the failure is readable at a glance.',
+      'Terminal is a terminal component for one command an agent ran. The header shows the command, a live timer and a copy menu for the command or its output, and clicking the header folds the output away. Lines stream into a live tail that follows new output; scroll up and it stops following and offers Jump to latest. When the run ends, the header shows the duration, plus the exit code on a failure, and a verdict line opens with the pass and fail counts. A failed run glides to its first error, with First error and Run again buttons. This terminal UI takes command, lines, status and counts as props.',
   },
-  'context-gauge': {
-    useCases: ['AI coding agents', 'Chat assistants', 'LLM cost dashboards'],
+  'context-window-meter': {
+    useCases: ['AI coding agents', 'Chat assistants', 'Developer tools'],
     about:
-      'Context Gauge is a small instrument showing how full an agent context window is and what fills it: one bar split into system, files, conversation and tool results, a tick where compaction triggers, cost so far with a burn rate once enough turns exist, and a sparkline of context size per turn. Crossing the compaction tick pulses it once and warns, compaction shrinks the bar with a spring and leaves a short receipt, and Compact now and Clear tool results call back to your code with a confirm on the destructive one.',
+      'Context Window Meter is a collapsible context panel for an AI agent. The header shows how full the context window is and the tokens used against the limit, and folds down to one line with a small bar. Open, one stacked bar shows what fills it, from system and tools to files, conversation and tool results, followed by the autocompact buffer. Auto-compact at sets where the agent compacts and moves that edge. Each row lists its tokens and share, and parts that can be trimmed carry the action that frees them, with Undo. Compact now and a turns-left forecast close the panel. Segments, limit and callbacks are props; reduced motion is respected.',
   },
-  'agent-handoff': {
-    useCases: ['Multi-agent systems', 'Agent observability', 'Workflow automation'],
+  'agent-orchestration': {
+    useCases: ['Multi-agent systems', 'AI coding agents', 'Research assistants'],
     about:
-      'Agent Handoff makes a multi agent run legible: agents as round badges on a line, an olive baton that travels to whoever has the task, a ring on the current agent and a live header with their name and elapsed time. Each handoff writes a one line note with a timestamp, parallel stretches split the line into lanes and merge back, and clicking a badge opens a card with that agent role, tool call count and last message. Arrows move between agents and Enter opens the card. Agents and events are props; without them a scripted run plays on a loop.',
+      'Agent Orchestration shows a lead agent and its team working on one task. The lead splits the work, light travels out along a line to each agent, and the agents work at the same time as living spheres with their current action underneath. When one finishes, its light travels back and fills its part of the ring around the lead, who then puts the answer together. Clicking an agent shows its task, its result, its tool calls and its time, and a failed agent turns red with the reason. Lead, agents, goal and answer are props; without them a sample run plays. Light and dark themes are built in and reduced motion is respected.',
   },
-  'tool-ledger': {
+  'agent-timeline': {
+    useCases: ['Agent run history', 'Agent observability', 'Multi-agent systems'],
+    about:
+      'Agent Timeline shows a multi-agent run on one time axis, with a lane for each AI agent. Bars grow live while agents work, so overlapping bars show parallel work at a glance, and lines between lanes mark each handoff. Moving along the timeline looks back at any moment and says who was working then. Clicking a step shows its result, its time and its tool calls, failed steps turn red, and a finished run points to its slowest step and shows the time saved in parallel. Pause holds the run where it is and Resume carries on. Once the run has ended, Run from here starts it again from any step, and a failed step offers Try again. Agents, steps, handoffs and status are props, from a few seconds to hours. Arrow keys move between steps and along the timeline, light and dark themes are built in and reduced motion is respected.',
+  },
+  'agent-activity': {
     useCases: ['AI coding agents', 'Agent observability', 'Automation dashboards'],
     about:
-      'Tool Ledger is a timeline of the tool calls an agent makes: the name, the arguments it passed, how long each took and its status, with the result one click away. Every row carries a thin duration bar against the slowest call, running calls grow live, concurrent calls share a bracket, and a failed call shows its error line with a Retry control. Arguments render as a compact mono line that expands to pretty printed args and the result with Copy. Arrow keys move between rows, Enter expands, and a sticky footer totals calls, time and failures.',
+      'Agent Activity lists every action in one AI agent run: reads, searches, edits, commands and fetches on a rail of icons, one line each, ending in the result and the time it took. The header shows a live clock, the number of actions and a Stop button, says when the agent is waiting for you, and folds the list away. Click an action to see its input and the first lines of its output. Grouped actions open to show each one, actions that ran together share a bracket, and a failed action opens on its own with its error. When the run ends, the header totals the lines added and removed and a last row gives the result. Arrow keys move between actions. Actions, status, time and summary are props; without them a sample run plays. Light and dark themes are built in and reduced motion is respected.',
   },
   'agent-composer': {
     useCases: ['AI coding agents', 'Chat assistants', 'Internal tools'],
     about:
-      'Agent Composer is the message input for an agent: a growing textarea with slash commands, file mentions, attachments and a model chip, and a send button that turns into stop while the agent works. Typing a slash opens an inline command list that becomes a chip, an at sign opens recent files and the footer counts the context they add, dropped files sit in a row above the input, and Escape stops a running turn while queued text waits with a chip. Every list is a real listbox with full keyboard control, and the whole thing is typed props with sensible defaults.',
+      'Agent Composer is the message input for an agent. The field grows to six rows, a slash opens the command list, an at sign opens files, and images and files can be dropped or pasted in. The model picker shows each provider with its logo, speed and cost. While the agent works the send button turns into Stop, and a message sent in the meantime waits its turn. Commands, files and models are your own lists, and the whole thing works from the keyboard.',
   },
-  'plan-runner': {
+  'agent-plan': {
     useCases: ['AI coding agents', 'Workflow automation', 'Onboarding flows'],
     about:
-      'Plan Runner shows a plan the agent proposed and runs it step by step. Before it starts, steps can be edited, reordered, removed or added, and the plan handed to your code is the one the user shaped. While running, the current step carries a live progress bar and the latest status line, finished steps fold their outcome into one line with a duration, and a failed step offers Retry or Skip. The header keeps an honest elapsed time and only estimates what is left once real steps have finished. Pause freezes everything, Resume continues, and the keyboard drives it all.',
+      'Agent Plan shows the plan an agent proposes and then runs it step by step. Before it starts, steps can be edited, reordered, removed or added, and the plan handed to your code is the one the person shaped. While it runs, a segmented bar shows progress, the current step lists what the agent is doing, and steps the agent adds on the way say why. Pause, Resume, Stop and Skip appear when you pass their handlers, and the card can close with a short summary.',
   },
-  'source-rail': {
+  'cited-answer': {
     useCases: ['Research assistants', 'AI search', 'Documentation bots'],
     about:
-      'Source Rail puts citations next to an agent answer: numbered markers inside the text, a rail of sources beside it, and hover cards with the exact quoted passage. Hovering a marker highlights its source and hovering a source lights every marker that cites it, each marker can show how directly its source supports the claim, and on narrow screens the rail folds into a strip of chips that open the quote as a sheet. Markers sit in the tab order, Enter opens a card, arrows move through the rail. Sources and text are props; without them a demo walks through its own citations.',
+      'Cited Answer puts the evidence next to an agent answer. Sentences carry numbered citations; pick a number or a source to read the quoted passage, with the important words marked. Each citation can say whether the source supports the sentence, supports it in part or contradicts it, and a sentence with no source is flagged. Open takes the reader to the original, and the bracket keys step through the citations.',
   },
-  'reasoning-trace': {
+  'thinking-trace': {
     useCases: ['AI coding agents', 'Research assistants', 'Chat assistants'],
     about:
-      'Reasoning Trace shows what an agent is thinking while it works. Thoughts stream in under phase headers such as Understand, Explore, Decide and Verify, the current phase shimmers and finished phases settle, and an honest timer ticks only while the agent thinks. Collapsed, it keeps the freshest thought visible on one line; expanded, long phases fold to their first lines. When the answer starts it becomes a one-line summary that stays expandable. Skip calls back to your code, keyboard toggles it, and it runs its own demo loop when rendered without props.',
+      'Thinking Trace keeps one steady line on screen with what the agent is thinking right now. When the answer starts, the line settles into how long it thought, and every step is one click away with its explanation and sources. While the agent thinks, Stop appears when you pass a handler for it. Escape closes the open steps first, then stops. The answer itself can sit inside the card, under the trace.',
   },
-  'token-stream': {
+  'streaming-answer': {
     useCases: ['Chat assistants', 'AI writing tools', 'Documentation bots'],
     about:
-      'Token Stream renders an answer as it arrives: inline markdown, lists, headings and fenced code, with a steady word by word reveal that smooths bursty delivery. An open code fence renders as code from its first character, so nothing reflows when it closes. The cursor blinks only while waiting, Stop freezes what you have and Continue resumes, and if the reader scrolls up a small Jump to latest pill appears instead of dragging them down. Feed it chunks or a controlled content string; without props it streams a scripted answer on a loop.',
+      'Streaming Answer renders an answer as it arrives: headings, lists, bold text, inline code and code blocks are formatted from the first word, and new words fade in at a natural pace. Stop keeps what is already there and Continue picks it up again. A finished answer gets copy, retry and rating buttons. Feed it a growing Markdown string and a status; without props it plays a sample answer.',
   },
   'agent-checkpoint': {
     useCases: ['AI coding agents', 'Chat assistants', 'Automation approvals'],
     about:
-      'Checkpoint is the card an agent shows when it has to stop and ask before it continues: answer a short question, allow a shell command, or confirm a plan. The command can be edited in place before it is allowed, plan steps can be struck out, and the callback receives exactly what the user agreed to. A risk chip grades the command as read, writes or destructive, and a destructive command turns the button red and asks for a second press. An optional auto-allow ring runs around the button and pauses while the pointer or focus is inside the card. After the decision the card folds into a one-line receipt with a five second undo, so the conversation stays readable. Every prop is optional and the defaults reproduce the preview, with full keyboard control, reduced motion support and a matching light theme.',
+      'Agent Checkpoint is the card an agent shows when it has to stop and ask before it continues: answer a short question, allow a shell command, or confirm a plan. The command can be edited in place before it is allowed, plan steps can be struck out, and the callback receives exactly what the person agreed to. A risk grade marks the command as read, writes or destructive, and a destructive one needs a second press. An optional auto-approve ring runs around the button and waits while the pointer or focus is on the card. After the decision the card folds into a one-line receipt, with Undo when you pass a handler for it.',
   },
   'traveldeck': {
     useCases: ['Image gallery', 'Portfolio', 'E-commerce'],

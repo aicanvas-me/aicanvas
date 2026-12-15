@@ -213,6 +213,7 @@ interface MetaPayload {
   systems?: SystemMeta[]
   templates?: TemplateMeta[]
   systemComponents?: SystemComponentMeta[]
+  renamed?: Record<string, string>
 }
 
 interface ShadcnRegistryItem {
@@ -468,6 +469,11 @@ function scoreIcon(query: string, icon: IconMeta): number {
     { text: normalize(icon.tags.join(' ')), weight: 2 },
     { text: normalize(icon.category ?? ''), weight: 1 },
   ])
+}
+
+// A component whose link changed still answers to its old slug.
+function currentSlug(meta: MetaPayload, slug: string): string {
+  return meta.renamed && Object.hasOwn(meta.renamed, slug) ? meta.renamed[slug] : slug
 }
 
 function findAnyComponent(
@@ -745,7 +751,7 @@ function resolveTags(
   for (const b of scanImports(code)) {
     if (index.has(b.local)) continue
     const segs = b.path.replace(/\.(tsx|ts|jsx|js)$/, '').split('/')
-    const base = segs[segs.length - 1] === 'index' ? segs[segs.length - 2] : segs[segs.length - 1]
+    const base = currentSlug(meta, segs[segs.length - 1] === 'index' ? segs[segs.length - 2] : segs[segs.length - 1])
     const name = b.imported === 'default' ? base : b.imported
 
     // 1. Path ends in a registry slug: a standalone or a per-slug install.
@@ -1067,9 +1073,10 @@ export function createServer(
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
     },
-    async ({ slug }) => {
+    async ({ slug: asked }) => {
       try {
         const meta = await fetchMeta(ctx)
+        const slug = currentSlug(meta, asked)
         const component = meta.components.find((c) => c.slug === slug)
         // Fall back to design-system components (kept out of components[]).
         const systemComponent = component
@@ -1174,9 +1181,10 @@ export function createServer(
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
     },
-    async ({ slug }) => {
+    async ({ slug: asked }) => {
       try {
         const meta = await fetchMeta(ctx)
+        const slug = currentSlug(meta, asked)
         const component =
           meta.components.find((c) => c.slug === slug) ??
           (meta.systemComponents ?? []).find((c) => c.slug === slug) ??
@@ -1685,9 +1693,10 @@ export function createServer(
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
     },
-    async ({ slug }) => {
+    async ({ slug: asked }) => {
       try {
         const meta = await fetchMeta(ctx)
+        const slug = currentSlug(meta, asked)
         const component = findAnyComponent(meta, slug)
         if (!component) {
           return errorResult(

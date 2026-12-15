@@ -202,6 +202,11 @@ const NEW_PRO_COMPONENTS = new Set([
   'popover', 'prompt-input', 'skeleton', 'suggestion', 'tool', 'accordion', 'bento-grid', 'footer',
   'logo-cloud', 'marquee', 'navbar', 'payment-card', 'pricing-card', 'section-heading', 'stepper', 'tabs',
 ])
+const NEW_COMPONENTS = new Set([
+  'ai-report', 'context-window-meter', 'confidence-score', 'saved-memory', 'error-state',
+  'comparison-table', 'task-queue', 'terminal',
+  'agent-orchestration', 'agent-timeline', 'chat-message', 'model-selector', 'image-generation', 'image-variations', 'data-table',
+])
 
 function CatalogRow({
   href,
@@ -672,7 +677,9 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
                         // would fetch pages nobody opens.
                         prefetch={false}
                         onNavigate={onNavigate}
-                      />
+                      >
+                        {NEW_COMPONENTS.has(c.slug) && <NewChip />}
+                      </CatalogRow>
                     ))
                   : null}
               </Section>

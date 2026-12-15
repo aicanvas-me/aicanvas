@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { allSlugsOf, currentSlug } from '../../lib/renamed-slugs'
 import { sessionUser, unauthenticated } from '../../lib/require-user'
 
 export async function GET() {
@@ -12,7 +13,7 @@ export async function GET() {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  return NextResponse.json({ slugs: (data ?? []).map((row: { slug: string }) => row.slug) })
+  return NextResponse.json({ slugs: [...new Set((data ?? []).map((row: { slug: string }) => currentSlug(row.slug)))] })
 }
 
 export async function POST(request: NextRequest) {
@@ -63,7 +64,7 @@ export async function PATCH(request: NextRequest) {
   const { error } = await supabase
     .from('saved_components')
     .update({ collection })
-    .eq('slug', body.slug)
+    .in('slug', allSlugsOf(body.slug))
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true })
@@ -79,7 +80,7 @@ export async function DELETE(request: NextRequest) {
   const { error } = await supabase
     .from('saved_components')
     .delete()
-    .eq('slug', body.slug)
+    .in('slug', allSlugsOf(body.slug))
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true })

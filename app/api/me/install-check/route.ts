@@ -3,6 +3,7 @@ import { getEntitlement } from '@/app/lib/entitlement'
 import { classifyContent } from '@/lib/registry/content-type'
 import { loadContentLookup } from '@/lib/registry/lookup'
 import { premiumEnabled } from '@/lib/flags'
+import { currentSlug } from '@/app/lib/renamed-slugs'
 
 export const runtime = 'nodejs'
 
@@ -17,7 +18,7 @@ const NO_STORE = { 'Cache-Control': 'private, no-store' }
  * (blocked:false) so a hiccup never blocks a copy.
  */
 export async function GET(req: NextRequest) {
-  const slug = new URL(req.url).searchParams.get('slug') ?? ''
+  const slug = currentSlug(new URL(req.url).searchParams.get('slug') ?? '')
   if (!/^[a-z0-9-]+$/.test(slug)) {
     return NextResponse.json({ error: 'bad slug' }, { status: 400, headers: NO_STORE })
   }

@@ -4,6 +4,7 @@ import { classifyContent } from '@/lib/registry/content-type'
 import { loadContentLookup } from '@/lib/registry/lookup'
 import { premiumEnabled } from '@/lib/flags'
 import { getComponentCode, type DesignSystem } from '@/app/lib/component-source'
+import { currentSlug } from '@/app/lib/renamed-slugs'
 import { codeToHtml } from 'shiki'
 
 export const runtime = 'nodejs'
@@ -37,7 +38,8 @@ function highlight(code: string) {
  */
 export async function GET(req: NextRequest) {
   const params = new URL(req.url).searchParams
-  const slug = params.get('slug') ?? ''
+  // Resolved before the gate, so a renamed slug is checked as the component it is now.
+  const slug = currentSlug(params.get('slug') ?? '')
   if (!/^[a-z0-9-]+$/.test(slug)) {
     return NextResponse.json({ error: 'bad slug' }, { status: 400, headers: NO_STORE })
   }

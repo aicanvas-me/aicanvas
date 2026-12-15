@@ -95,6 +95,9 @@ interface ComponentPageViewProps {
   // Taller live preview box for cards that do not fit the default 480 / 320.
   previewHeight?: number
   previewHeightMobile?: number
+  previewHeightTablet?: number
+  // The preview box grows down past previewHeight when the live card gets taller.
+  previewGrows?: boolean
   // Label-only: names the type above the install section, "Premium block"
   // rather than "Premium component". The chip row by the title states the tier
   // alone, so the category chip beside it carries the type there instead.
@@ -153,6 +156,8 @@ export default function ComponentPageView({
   framedPreview = false,
   previewHeight,
   previewHeightMobile,
+  previewHeightTablet,
+  previewGrows = false,
   isBlock = false,
   related,
   highlightedCode,
@@ -715,7 +720,7 @@ export default function ComponentPageView({
           </div>
 
           {/* Main card */}
-          <div ref={mainCardRef} className="overflow-hidden rounded-section border border-sand-200 bg-sand-100 shadow-sm dark:border-sand-800 dark:bg-sand-900 dark:shadow-none">
+          <div ref={mainCardRef} className="@container overflow-hidden rounded-section border border-sand-200 bg-sand-100 shadow-sm dark:border-sand-800 dark:bg-sand-900 dark:shadow-none">
 
             {/* Tab bar — tabs left, card theme toggle right */}
             <div className="flex items-center justify-between px-3 py-3 sm:px-5 sm:py-4">
@@ -815,13 +820,18 @@ export default function ComponentPageView({
                 e.currentTarget.scrollLeft = 0
                 e.currentTarget.scrollTop = 0
               }}
-              className={`relative isolate mx-2 h-[var(--pv-h-m,320px)] overflow-hidden rounded-card border sm:h-[var(--pv-h,480px)] ${
+              className={`relative isolate mx-2 overflow-hidden rounded-card border ${
+                previewGrows
+                  ? 'grid min-h-[var(--pv-h-m,320px)] sm:min-h-[var(--pv-h-t,var(--pv-h,480px))] @min-[680px]:min-h-[var(--pv-h,480px)]'
+                  : 'h-[var(--pv-h-m,320px)] sm:h-[var(--pv-h-t,var(--pv-h,480px))] @min-[680px]:h-[var(--pv-h,480px)]'
+              } ${
                 cardTheme === 'dark' ? 'dark border-sand-800 bg-sand-950' : 'border-sand-200 bg-sand-100'
               }`}
               style={
                 {
                   ...(previewHeight ? { '--pv-h': `${previewHeight}px` } : {}),
                   ...(previewHeightMobile ? { '--pv-h-m': `${previewHeightMobile}px` } : {}),
+                  ...(previewHeightTablet ? { '--pv-h-t': `${previewHeightTablet}px` } : {}),
                 } as CSSProperties
               }
             >
@@ -835,7 +845,7 @@ export default function ComponentPageView({
                 initial={false}
                 animate={{ opacity: activeTab === 'preview' ? 1 : 0 }}
                 transition={{ duration: 0.18 }}
-                className={`group/preview absolute inset-0 flex items-center justify-center ${
+                className={`group/preview flex items-center justify-center ${previewGrows ? 'relative min-w-0' : 'absolute inset-0'} ${
                   cardTheme === 'light' && !previewHydrated ? 'invisible' : ''
                 }`}
                 style={{ zIndex: activeTab === 'preview' ? 1 : 0 }}
@@ -1589,20 +1599,21 @@ export default function ComponentPageView({
           Only the card scrolls, so the close button in the bar stays put. */}
       <AnimatePresence>
         {fullscreen && (
-          <motion.div
-            key="fullscreen-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/75"
-            onClick={() => setFullscreen(false)}
-          >
+          <motion.div key="fullscreen" className="fixed inset-0 z-50" initial="enter" animate="open" exit="closed">
+            <motion.div
+              key="fullscreen-backdrop"
+              variants={{ enter: { opacity: 0 }, open: { opacity: 1 }, closed: { opacity: 0 } }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-0 bg-black/75"
+              onClick={() => setFullscreen(false)}
+            />
             <motion.div
               key="fullscreen-panel"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              variants={{
+                enter: { opacity: 1, scale: 0.96 },
+                open: { opacity: 1, scale: 1 },
+                closed: { opacity: 0, scale: 0.96 },
+              }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               ref={fullscreenPanelRef}
               role="dialog"

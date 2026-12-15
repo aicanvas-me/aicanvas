@@ -1433,6 +1433,10 @@ for (const ds of SYSTEMS) {
 // generated, and the route's filename guard (`^[a-z0-9-]+\.json$`,
 // app/r/[file]/route.ts:24) rejects the second dot anyway. Publish a real
 // schema before re-adding the field.
+const renamedSlugs = Object.fromEntries(
+  Object.entries(JSON.parse(readFileSync(new URL('../app/lib/renamed-slugs.json', import.meta.url), 'utf-8')))
+    .filter(([, to]) => mcpComponents.some((c) => c.slug === to)),
+)
 const mcpMeta = {
   name: 'aicanvas',
   homepage: 'https://aicanvas.me',
@@ -1451,6 +1455,8 @@ const mcpMeta = {
   systemComponents: mcpSystemComponents,
   // Design-system Brains (rules corpora, premium, installed as files).
   brains: mcpBrains,
+  // Old slug to new, for components whose link changed. Only targets this build has.
+  renamed: renamedSlugs,
 }
 
 // ── Integrity guard ──────────────────────────────────────────────────────────
@@ -1475,6 +1481,7 @@ const mcpMeta = {
   for (const t of mcpTemplates) claim(t.slug, 'templates')
   for (const sc of mcpSystemComponents) claim(sc.slug, 'systemComponents')
   for (const b of mcpBrains) claim(b.slug, 'brains')
+  for (const old of Object.keys(renamedSlugs)) claim(old, 'renamed')
 }
 
 writeFileSync(join(outDir, 'aicanvas-mcp.json'), JSON.stringify(mcpMeta, null, 2) + '\n')

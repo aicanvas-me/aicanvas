@@ -319,6 +319,20 @@ try {
     `got ${gicBSc?.installCommand}`,
   )
 
+  // A renamed slug still resolves, and answers as the component it is now. Only with
+  // the vault injected: a clone has none of the renamed components.
+  const { renamed = {} } = JSON.parse(readFileSync(join(REGISTRY_DATA_DIR, 'aicanvas-mcp.json'), 'utf8'))
+  for (const [from, to] of Object.entries(renamed)) {
+    const code = await call('get_component', { slug: from })
+    const install = await call('get_install_command', { slug: from })
+    const props = await call('get_component_props', { slug: from })
+    record(
+      `local: renamed slug ${from} answers as ${to}`,
+      sc(code)?.slug === to && sc(install)?.installCommand === `npx shadcn@latest add @aicanvas/${to}` && sc(props)?.slug === to && sc(props).tables.length > 0,
+      `get_component=${sc(code)?.slug}, install=${sc(install)?.installCommand}, props=${sc(props)?.slug}`,
+    )
+  }
+
   // get_install_command with AICANVAS_TOKEN set → the tokenized URL form (the
   // bare @aicanvas form would run anonymously in the user's shell and install
   // a placeholder).

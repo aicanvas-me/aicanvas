@@ -1495,6 +1495,8 @@ for (const { slug, meta, hasPrompts, hasExamples } of injected) {
       (meta.staticPreview ? '    staticPreview: true,\n' : '') +
       (Number.isFinite(meta.previewHeight) ? `    previewHeight: ${meta.previewHeight},\n` : '') +
       (Number.isFinite(meta.previewHeightMobile) ? `    previewHeightMobile: ${meta.previewHeightMobile},\n` : '') +
+      (Number.isFinite(meta.previewHeightTablet) ? `    previewHeightTablet: ${meta.previewHeightTablet},\n` : '') +
+      (meta.previewGrows ? '    previewGrows: true,\n' : '') +
       (meta.isBlock ? '    isBlock: true,\n' : '') +
       `    badge: 'Premium',\n` +
       `    PreviewComponent: ${v},\n` +

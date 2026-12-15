@@ -29,9 +29,9 @@ const TEMPLATE_TABS = [
 const WALL_SLUGS = [
   'fluid-simulation-hero', 'agent-cost-flow', 'perspective-showcase-hero', 'agent-feedback-loop',
   'crypto-swap', 'agent-composer', 'ai-knowledge-map', '3d-gem-pricing-section',
-  'tilted-coverflow', 'plan-runner', 'signature-pad', '3d-product-card',
-  'glass-ai-compose', 'ai-job-cards', 'change-review', 'radial-cards',
-  'sphere-lines', 'agent-checkpoint', 'tool-ledger', 'traveldeck',
+  'tilted-coverflow', 'agent-plan', 'signature-pad', '3d-product-card',
+  'glass-ai-compose', 'ai-job-cards', 'diff-review', 'radial-cards',
+  'sphere-lines', 'agent-checkpoint', 'agent-activity', 'traveldeck',
 ]
 
 // The hero board's Line card, in this order; names missing from the icon set
@@ -50,7 +50,7 @@ const SPECIMEN_ICON_NAMES = [
 ]
 
 // The hero board's standalone column, in this order; the agent pulls the first.
-const BOARD_SLUGS = ['plan-runner', 'glass-ai-compose', '3d-gem-pricing-section', 'charging-widget']
+const BOARD_SLUGS = ['agent-plan', 'glass-ai-compose', '3d-gem-pricing-section', 'charging-widget']
 
 // A build without the icon source writes empty data (or none at all), so this
 // never throws: no markup means an empty Line card and fallback glyphs in the

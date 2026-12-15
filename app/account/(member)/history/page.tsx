@@ -99,8 +99,8 @@ export default async function HistoryPage() {
 
       <ul className="space-y-2">
         {rows.map((row) => {
-          const entry = bySlug.get(row.slug)
           const resolved = resolveRetiredSlug(row)
+          const entry = bySlug.get(resolved.slug)
           const andromedaEntry = entry
             ? undefined
             : resolved.system === 'andromeda'

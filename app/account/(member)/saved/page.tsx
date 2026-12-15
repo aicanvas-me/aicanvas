@@ -6,6 +6,7 @@ import { COMPONENTS } from '../../../lib/component-registry'
 import { getAndromedaComponentMeta } from '../../../_lib/andromeda/andromeda-meta'
 import { getAndromedaComponentMeta as getAndromedaProComponentMeta } from '../../../_lib/andromeda-pro/andromeda-meta'
 import { resolveRetiredSlug } from '../itemHref'
+import { mergeRenamedRows } from '../../../lib/renamed-slugs'
 import { optimizeImageKitUrl } from '../../../lib/imagekit'
 import { buttonClasses } from '../../../components/buttonClasses'
 import { CARD } from '../../../components/PageKit'
@@ -58,11 +59,11 @@ export default async function SavedPage() {
   // in COMPONENTS; those are looked up in the Andromeda metadata instead. Design-system templates
   // are in neither and fall through to the bare slug.
   const bySlug = new Map(COMPONENTS.map((c) => [c.slug, c]))
-  const rows: SavedRow[] = raw.map((r) => {
-    const entry = bySlug.get(r.slug)
+  const rows: SavedRow[] = mergeRenamedRows(raw).map((r) => {
     // Each system resolves in its own metadata: Legacy and Pro share the
     // `andromeda-` namespace but not their component lists.
     const resolved = resolveRetiredSlug(r)
+    const entry = bySlug.get(resolved.slug)
     const andromedaEntry = entry
       ? undefined
       : resolved.system === 'andromeda'
