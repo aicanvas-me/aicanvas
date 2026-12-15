@@ -365,7 +365,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'confidence-score': {
     useCases: ['AI research tools', 'Fact checking', 'Enterprise assistants'],
     about:
-      'Confidence Score turns AI confidence into something a reader can act on. Instead of a bare percentage, a three bar meter reads Unsure, Likely right or Solid, the weakest claim is named and underlined in the answer, and an evidence list marks each claim as holding, weak or failing. Check it runs your check, shows its steps while working, then updates the level and the evidence; when a figure was wrong, it strikes the old value and writes the correction into the sentence. Undo puts the answer back. The phase, result and steps can also be controlled from props, and reduced motion is respected.',
+      'Confidence Score turns AI confidence into something a reader can act on. Instead of a bare percentage, the card reads Unsure, Likely right or Solid and counts how many claims are confirmed. The weakest claim is named and underlined in the answer, and an evidence list marks each claim as holding, weak or failing. Check it runs your check, shows its steps while working, then updates the level and the evidence; when a figure was wrong, it strikes the old value and writes the correction into the sentence, ready to copy. When the claim does not hold, the card turns red and offers another check. The phase, result and steps can also be controlled from props, and reduced motion is respected.',
   },
   'permission-scope': {
     useCases: ['AI coding agents', 'Browser agents', 'Enterprise assistants'],
