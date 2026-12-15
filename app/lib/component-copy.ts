@@ -433,9 +433,9 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
       'Context Window Meter is a collapsible context panel for an AI agent. The header shows how full the context window is and the tokens used against the limit, and folds down to one line with a small bar. Open, one stacked bar shows what fills it, from system and tools to files, conversation and tool results, followed by the autocompact buffer. Auto-compact at sets where the agent compacts and moves that edge. Each row lists its tokens and share, and parts that can be trimmed carry the action that frees them, with Undo. Compact now and a turns-left forecast close the panel. Segments, limit and callbacks are props; reduced motion is respected.',
   },
   'agent-orchestration': {
-    useCases: ['Multi-agent systems', 'Agent observability', 'Workflow automation'],
+    useCases: ['Multi-agent systems', 'AI coding agents', 'Research assistants'],
     about:
-      'Agent Orchestration makes a multi-agent workflow easy to follow. Each agent sits as a badge on one line, and a dot springs along it to whoever holds the task on every handoff. When two agents work at once the line splits into parallel lanes, and a scrolling log records each handoff with its time and note. Clicking a badge opens a card with that agent\'s role, tool calls, elapsed time and last message. Arrow keys move between badges, Enter opens the card and Escape closes it. Agents, events, the current holder and status are props; without them a sample run loops and pauses on keyboard focus. Reduced motion is respected.',
+      'Agent Orchestration shows a lead agent and its team working on one task. The lead splits the work, light travels out along a line to each agent, and the agents work at the same time as living spheres with their current action underneath. When one finishes, its light travels back and fills its part of the ring around the lead, who then puts the answer together. Clicking an agent shows its task, its result, its tool calls and its time, and a failed agent turns red with the reason. Lead, agents, goal and answer are props; without them a sample run plays. Light and dark themes are built in and reduced motion is respected.',
   },
   'tool-ledger': {
     useCases: ['AI coding agents', 'Agent observability', 'Automation dashboards'],
