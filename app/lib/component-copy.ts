@@ -357,7 +357,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'ai-report': {
     useCases: ['AI analytics tools', 'Reporting dashboards', 'Data assistants'],
     about:
-      'AI Report turns report generation into something users can watch: a report an agent builds section by section. The whole report is drawn at its final shape, with sources, totals, a table and a written summary, each captioned with what the agent is working on. As a section becomes ready its content fills that space in place, totals count up with their change, and the summary fades in word by word, so the layout never shifts. Pass the shape, the data and a status per section to drive it; leave them out and a sample sales report plays. Screen readers hear each section land, and reduced motion is respected.',
+      'AI Report turns report generation into something users can watch: a report an agent builds section by section. The whole report is laid out from the start, with sources, totals, a table and a written summary, each captioned with what the agent is working on. As a section becomes ready its content fills that space in place, totals count up with their change, and the summary fades in word by word. Pass a count per section to hold its space while it loads. Pass the shape, the data and a status per section to drive it; leave them out and a sample sales report plays. Screen readers hear each section land, and reduced motion is respected.',
   },
   'agent-status': {
     useCases: ['AI coding agents', 'Chat assistants', 'App headers'],
