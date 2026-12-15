@@ -205,7 +205,7 @@ const NEW_PRO_COMPONENTS = new Set([
 const NEW_COMPONENTS = new Set([
   'ai-report', 'context-window-meter', 'confidence-score', 'saved-memory', 'error-state',
   'comparison-table', 'task-queue', 'terminal',
-  'agent-orchestration', 'chat-message', 'model-selector', 'image-generation', 'data-table',
+  'agent-orchestration', 'agent-timeline', 'chat-message', 'model-selector', 'image-generation', 'data-table',
 ])
 
 function CatalogRow({

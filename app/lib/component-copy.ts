@@ -37,6 +37,7 @@ export const ACCURATE_STACKS: Record<string, string[]> = {
   'model-selector': ['Motion', 'Tailwind CSS'],
   'artifact-viewer': ['Motion', 'Tailwind CSS'],
   'agent-orchestration': ['Motion', 'Tailwind CSS'],
+  'agent-timeline': ['Motion', 'Tailwind CSS'],
   'context-window-meter': ['Motion', 'Tailwind CSS'],
   'terminal': ['Motion', 'Tailwind CSS'],
   'change-review': ['Motion', 'Tailwind CSS'],
@@ -436,6 +437,11 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
     useCases: ['Multi-agent systems', 'AI coding agents', 'Research assistants'],
     about:
       'Agent Orchestration shows a lead agent and its team working on one task. The lead splits the work, light travels out along a line to each agent, and the agents work at the same time as living spheres with their current action underneath. When one finishes, its light travels back and fills its part of the ring around the lead, who then puts the answer together. Clicking an agent shows its task, its result, its tool calls and its time, and a failed agent turns red with the reason. Lead, agents, goal and answer are props; without them a sample run plays. Light and dark themes are built in and reduced motion is respected.',
+  },
+  'agent-timeline': {
+    useCases: ['Agent run history', 'Agent observability', 'Multi-agent systems'],
+    about:
+      'Agent Timeline shows a multi-agent run on one time axis, with a lane for each AI agent. Bars grow live while agents work, so overlapping bars show parallel work at a glance, and lines between lanes mark each handoff. Moving along the timeline looks back at any moment and says who was working then. Clicking a step shows its result, its time and its tool calls, failed steps turn red, and a finished run names its slowest step and the time saved in parallel. Agents, steps, handoffs and status are props, from a few seconds to hours. Arrow keys move between steps, light and dark themes are built in and reduced motion is respected.',
   },
   'tool-ledger': {
     useCases: ['AI coding agents', 'Agent observability', 'Automation dashboards'],

@@ -106,6 +106,7 @@
   "context-window-meter",
   "ai-report",
   "agent-orchestration",
+  "agent-timeline",
   "model-selector",
   "chat-message",
   "data-table",
