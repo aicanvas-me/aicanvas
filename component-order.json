@@ -110,5 +110,6 @@
   "model-selector",
   "chat-message",
   "data-table",
-  "image-generation"
+  "image-generation",
+  "image-variations"
 ]

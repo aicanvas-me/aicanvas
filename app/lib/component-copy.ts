@@ -31,6 +31,7 @@ export const ACCURATE_STACKS: Record<string, string[]> = {
   'error-state': ['Motion', 'Tailwind CSS'],
   'code-panel': ['Motion', 'Tailwind CSS'],
   'image-generation': ['Motion', 'Canvas', 'Tailwind CSS'],
+  'image-variations': ['Motion', 'Canvas', 'Tailwind CSS'],
   'comparison-table': ['Motion', 'Tailwind CSS'],
   'data-table': ['Motion', 'Tailwind CSS'],
   'chat-message': ['Motion', 'Tailwind CSS'],
@@ -384,9 +385,14 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
       'Comparison Table lays a few options side by side and recommends one. The verdict sits at the top with what the pick gives up, and every row that differs marks its winner with a check and a short reason, weighted from one to three. Rows that match across every option fold into one same-in-all line that expands on demand. A Use button confirms the pick in place with Undo, and a failed host call reverts it with an error line. Pass options, rows and an optional pick or verdict; without a verdict one is written from the rows. Narrow screens get stacked cards, and reduced motion is respected.',
   },
   'image-generation': {
+    useCases: ['AI image tools', 'Chat assistants', 'Creative apps'],
+    about:
+      'Image Generation is an AI image generation UI for one image at a time. The picture comes into focus through moving light, from a sketch through a detail pass to the final image, with Sketch, Detail and Final marked as it goes, and Stop or Escape halts the run. A stopped run offers Try again. When the image is ready, Download saves it and Make another starts a new one, while the earlier versions stay one click away. Pass an image URL and a stage to drive it; the demo paints its own scenes.',
+  },
+  'image-variations': {
     useCases: ['AI image tools', 'Design assistants', 'Creative apps'],
     about:
-      'Image Generation is an AI image generation UI that shows four takes of one prompt in a single frame. Each take sharpens from a coarse sketch through a detail pass to the final image, with Sketch, Detail and Final marked as it goes, and Stop or Escape halts the run. Picking a take grows it to fill the frame with the other three as thumbnails below; tapping a thumbnail swaps it in, and Back to all four or Escape returns to the grid. Download saves the picked image and Vary asks for variations. Pass image URLs and a stage to drive it; the demo paints its own scenes.',
+      'Image Variations shows two or four AI image variations of one prompt in a single frame. They sharpen together from a sketch through a detail pass to the final images, and Stop or Escape halts the run. Picking one grows it to fill the frame with the others as thumbnails below; a thumbnail swaps it in, and Back or Escape returns to the grid. Download saves the picked image and Vary asks for new variations of it. Pass image URLs and a stage to drive it; the demo paints its own scenes.',
   },
   'code-panel': {
     useCases: ['AI coding agents', 'Code review tools', 'Developer docs'],
