@@ -845,7 +845,7 @@ export default function ComponentPageView({
                 initial={false}
                 animate={{ opacity: activeTab === 'preview' ? 1 : 0 }}
                 transition={{ duration: 0.18 }}
-                className={`group/preview flex items-center justify-center ${previewGrows ? 'relative' : 'absolute inset-0'} ${
+                className={`group/preview flex items-center justify-center ${previewGrows ? 'relative min-w-0' : 'absolute inset-0'} ${
                   cardTheme === 'light' && !previewHydrated ? 'invisible' : ''
                 }`}
                 style={{ zIndex: activeTab === 'preview' ? 1 : 0 }}
