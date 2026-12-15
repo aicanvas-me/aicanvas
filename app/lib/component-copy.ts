@@ -412,7 +412,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'model-selector': {
     useCases: ['AI chat apps', 'AI coding agents', 'Multi-model platforms'],
     about:
-      'Model Selector is an AI model selector that lines up speed, cost and context for every model in one dropdown. Type to search, move with the arrow keys and pick with Enter. Hovering or focusing another model previews what switching would change, such as half the cost, faster or less context, and the current model carries an effort control from Low to Ultra that the arrow keys also adjust. A switch confirms in place and keeps the chat. Models, value, effort and change handlers are props, controlled or uncontrolled; leave them out and a short demo plays. Reduced motion is respected.',
+      'Model Selector is an AI model selector that lines up speed, cost and context for every model in one dropdown. Type to search, move with the arrow keys and pick with Enter. Hovering or focusing another model previews what switching would change, such as half the cost, faster or less context, and the current model carries an effort control from Low to Ultra that the arrow keys also adjust. A switch confirms in place, and the note about the chat is yours to set. Models, value, effort and change handlers are props, controlled or uncontrolled; leave them out and a short demo plays. Reduced motion is respected.',
   },
   'chat-message': {
     useCases: ['Chat assistants', 'AI writing tools', 'Support copilots'],
