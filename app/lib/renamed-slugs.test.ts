@@ -3,7 +3,7 @@ import order from '../../component-order.json'
 import nextConfig from '../../next.config'
 import { resolveRetiredSlug } from '../account/(member)/itemHref'
 import renamed from './renamed-slugs.json'
-import { allSlugsOf, currentSlug } from './renamed-slugs'
+import { allSlugsOf, currentSlug, mergeRenamedRows } from './renamed-slugs'
 
 describe('renamed slugs', () => {
   it('point old to new in one hop, and the old one is gone from the catalog', () => {
@@ -23,6 +23,14 @@ describe('renamed slugs', () => {
     expect(allSlugsOf('halo-type')).toEqual(['halo-type'])
     expect(resolveRetiredSlug({ system: null, slug: 'tool-ledger' })).toEqual({ system: null, slug: 'agent-activity' })
     expect(resolveRetiredSlug({ system: null, slug: 'andromeda-button' }).system).toBe('andromeda')
+  })
+
+  it('show a component saved under both links once, in the folder it has', () => {
+    const row = (slug: string, collection: string | null = null) => ({ slug, collection })
+    expect(mergeRenamedRows([row('agent-activity'), row('halo-type'), row('tool-ledger', 'Work')])).toEqual([
+      row('agent-activity', 'Work'),
+      row('halo-type'),
+    ])
   })
 
   it('redirect the page, its markdown twin and the install URL permanently', async () => {
