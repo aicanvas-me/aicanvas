@@ -417,7 +417,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'chat-message': {
     useCases: ['Chat assistants', 'AI writing tools', 'Support copilots'],
     about:
-      'Chat Message is an AI chat message component with real versions, the way people use ChatGPT and Claude. Each turn shows your question and one answer. Retry regenerates the answer in place and a 2/3 switcher appears under it; flip back and the rest of the chat follows that version. Edit the newest question inline to make a new question version with its own switcher, or press Escape to cancel. Every answer carries Copy, Read aloud, Branch in new chat and Retry, and the header shows a spinner while an answer is written. It shares the 720 px column of Agent Composer. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
+      'Chat Message is an AI chat message component with real versions, the way people use ChatGPT and Claude. Each turn shows your question and one answer. Retry regenerates the answer in place and a 2/3 switcher appears under it; flip back and the rest of the chat follows that version. Edit the newest question inline to make a new question version with its own switcher, or press Escape to cancel. Every answer carries Copy, Read aloud and Branch in new chat, the newest also has Retry, and the header shows a spinner while an answer is written. It shares the 720 px column of Agent Composer. The thread, callbacks and streaming state are props; leave them out and a sample chat plays. Reduced motion is respected.',
   },
   'data-table': {
     useCases: ['AI data analysis', 'Monitoring dashboards', 'Agent tool output'],
