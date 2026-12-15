@@ -350,7 +350,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'saved-memory': {
     useCases: ['Personal assistants', 'AI coding agents', 'Chat assistants'],
     about:
-      'Saved Memory shows what an agent just remembered, so users can check it the moment memory is updated. The receipt opens to the saved sentence, the sentence it replaces struck through, and a line on why it was saved. Edit works inline, Enter saves and Escape cancels, and a scope switch moves it between this chat, this project and everywhere, by arrow keys too. Forget confirms in place and leaves a five second Undo that waits while hovered or focused. A second receipt lists the memories used in the answer, each with Don\'t use. A failed host call restores the previous state, and reduced motion is respected.',
+      'Saved Memory shows what an agent just remembered, so users can check it the moment memory is updated. The receipt opens to the saved sentence, the sentence it replaces struck through, and a line on why it was saved. A pencil in the field edits it inline, a scope switch moves it between this chat, this project and everywhere, and one Save button lights up as soon as something changed. Forget confirms in place and leaves a five second Undo that waits while hovered or focused. A second receipt lists the memories used in the answer, each with Don\'t use. A failed host call restores the previous state, and reduced motion is respected.',
   },
   'ai-report': {
     useCases: ['AI analytics tools', 'Reporting dashboards', 'Data assistants'],
