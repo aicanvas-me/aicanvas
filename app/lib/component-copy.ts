@@ -362,7 +362,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'agent-status': {
     useCases: ['AI coding agents', 'Chat assistants', 'App headers'],
     about:
-      'Agent Status is one line that always says what the agent is doing: idle, thinking, running a named tool, waiting for the user, done or failed, with elapsed time and cost that only updates when a turn completes. It reads like a sentence with the object in mono, hovering expands a short history with durations, the waiting state pulses and adds a needs you chip that scrolls to the decision, and it ships as a 28px pill for headers or a 40px bar with the history inline. State changes are announced once to screen readers.',
+      'Agent Status is one line that says what the agent is doing, whose move it is, how long it has taken and what it has cost. It opens into the run details: every step with its result and time, then the tokens used and their price. When the agent waits for a person the pill changes color and can offer Review, a run that goes quiet is marked as stalled, and Stop appears when you pass a handler for it.',
   },
   'confidence-score': {
     useCases: ['AI research tools', 'Fact checking', 'Enterprise assistants'],
@@ -372,7 +372,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'permission-scope': {
     useCases: ['AI coding agents', 'Browser agents', 'Enterprise assistants'],
     about:
-      'Permission Scope is the card an agent shows when it needs a capability: read a folder, use the network, run a command class, access a secret. The scope is the decision, a segmented control for once, this session or always with the Allow label following it. Details expand to the exact paths or hosts in mono with checkboxes, so unchecking narrows the grant and the callback carries only what stayed checked. Write and secret tiers show a chip and disable always by default, secrets are masked with a reveal, and the decision folds into a receipt with undo and a Revoke link.',
+      'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is off for secrets by default. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there.',
   },
   'task-queue': {
     useCases: ['AI coding agents', 'Batch processing', 'Automation dashboards'],
@@ -397,7 +397,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'code-panel': {
     useCases: ['AI coding agents', 'Code review tools', 'Developer docs'],
     about:
-      'Code Panel shows code an agent wrote inside the conversation, with a file header, line numbers, syntax coloring drawn from the palette, and Copy, Apply and Run. While streaming, the panel reserves the announced number of lines so it does not grow line by line, highlighted ranges carry a gutter note and a Jump link cycles through them, Apply names the target file and line, Run shows a spinner and then an exit chip, and long blocks fold with a wrap toggle. Wide code scrolls inside the panel, never the page.',
+      'Code Block shows code an agent wrote inside the conversation. The lines stream in with numbers and syntax colors, then numbered markers tie each note to the exact lines it talks about. The header names the file and language, Copy takes the full code, and Apply hands it to your app, with Undo when you pass a handler for it. Wide code scrolls inside the panel, never the page.',
   },
   'error-state': {
     useCases: ['AI coding agents', 'Automation tools', 'Agent run logs'],
@@ -427,7 +427,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'change-review': {
     useCases: ['AI coding agents', 'Code review tools', 'Pull request assistants'],
     about:
-      'Change Review shows a code change the agent proposes as a diff per file, with Accept and Reject on every hunk and Apply once each hunk is decided. Changed words are highlighted inside changed lines so a one word edit is obvious, file tabs carry added and removed counts with a dot for undecided hunks, and long unchanged stretches fold away. J and K move between hunks, A and R decide them, arrows switch files. Apply collapses the panel into a one line receipt with a five second undo. Files, hunks and decisions are props; without them a demo reviews and applies its own change.',
+      'Diff Review shows the code changes an agent proposes, file by file. Every change starts with the reason for it, changed words are marked inside the line, and unchanged stretches fold away. Keep or discard each one by mouse or with the keyboard: J and K move between changes, Y keeps, N discards and U clears the choice. Apply sends only the changes you kept, then the card folds into a receipt with Undo when you pass a handler for it.',
   },
   'terminal': {
     useCases: ['AI coding agents', 'CI assistants', 'Developer tools'],
@@ -457,32 +457,32 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'agent-composer': {
     useCases: ['AI coding agents', 'Chat assistants', 'Internal tools'],
     about:
-      'Agent Composer is the message input for an agent: a growing textarea with slash commands, file mentions, attachments and a model chip, and a send button that turns into stop while the agent works. Typing a slash opens an inline command list that becomes a chip, an at sign opens recent files and the footer counts the context they add, dropped files sit in a row above the input, and Escape stops a running turn while queued text waits with a chip. Every list is a real listbox with full keyboard control, and the whole thing is typed props with sensible defaults.',
+      'Agent Composer is the message input for an agent. The field grows to six rows, a slash opens the command list, an at sign opens files, and images and files can be dropped or pasted in. The model picker shows each provider with its logo, speed and cost. While the agent works the send button turns into Stop, and a message sent in the meantime waits its turn. Commands, files and models are your own lists, and the whole thing works from the keyboard.',
   },
   'plan-runner': {
     useCases: ['AI coding agents', 'Workflow automation', 'Onboarding flows'],
     about:
-      'Plan Runner shows a plan the agent proposed and runs it step by step. Before it starts, steps can be edited, reordered, removed or added, and the plan handed to your code is the one the user shaped. While running, the current step carries a live progress bar and the latest status line, finished steps fold their outcome into one line with a duration, and a failed step offers Retry or Skip. The header keeps an honest elapsed time and only estimates what is left once real steps have finished. Pause freezes everything, Resume continues, and the keyboard drives it all.',
+      'Agent Plan shows the plan an agent proposes and then runs it step by step. Before it starts, steps can be edited, reordered, removed or added, and the plan handed to your code is the one the person shaped. While it runs, a segmented bar shows progress, the current step lists what the agent is doing, and steps the agent adds on the way say why. Pause, Resume, Stop and Skip appear when you pass their handlers, and the card can close with a short summary.',
   },
   'source-rail': {
     useCases: ['Research assistants', 'AI search', 'Documentation bots'],
     about:
-      'Source Rail puts citations next to an agent answer: numbered markers inside the text, a rail of sources beside it, and hover cards with the exact quoted passage. Hovering a marker highlights its source and hovering a source lights every marker that cites it, each marker can show how directly its source supports the claim, and on narrow screens the rail folds into a strip of chips that open the quote as a sheet. Markers sit in the tab order, Enter opens a card, arrows move through the rail. Sources and text are props; without them a demo walks through its own citations.',
+      'Cited Answer puts the evidence next to an agent answer. Sentences carry numbered citations; pick a number or a source to read the quoted passage, with the important words marked. Each citation can say whether the source supports the sentence, supports it in part or contradicts it, and a sentence with no source is flagged. Open takes the reader to the original, and the bracket keys step through the citations.',
   },
   'reasoning-trace': {
     useCases: ['AI coding agents', 'Research assistants', 'Chat assistants'],
     about:
-      'Reasoning Trace shows what an agent is thinking while it works. Thoughts stream in under phase headers such as Understand, Explore, Decide and Verify, the current phase shimmers and finished phases settle, and an honest timer ticks only while the agent thinks. Collapsed, it keeps the freshest thought visible on one line; expanded, long phases fold to their first lines. When the answer starts it becomes a one-line summary that stays expandable. Skip calls back to your code, keyboard toggles it, and it runs its own demo loop when rendered without props.',
+      'Thinking Trace keeps one steady line on screen with what the agent is thinking right now. When the answer starts, the line settles into how long it thought, and every step is one click away with its explanation and sources. Stop appears when you pass a handler for it, and Escape does the same. The answer itself can sit inside the card, under the trace.',
   },
   'token-stream': {
     useCases: ['Chat assistants', 'AI writing tools', 'Documentation bots'],
     about:
-      'Token Stream renders an answer as it arrives: inline markdown, lists, headings and fenced code, with a steady word by word reveal that smooths bursty delivery. An open code fence renders as code from its first character, so nothing reflows when it closes. The cursor blinks only while waiting, Stop freezes what you have and Continue resumes, and if the reader scrolls up a small Jump to latest pill appears instead of dragging them down. Feed it chunks or a controlled content string; without props it streams a scripted answer on a loop.',
+      'Streaming Answer renders an answer as it arrives: headings, lists, bold text, inline code and code blocks are formatted from the first word, and new words fade in at a steady pace. Stop keeps what is already there and Continue picks it up again. A finished answer gets copy, retry and rating buttons. Feed it a growing Markdown string and a status; without props it plays a sample answer.',
   },
   'agent-checkpoint': {
     useCases: ['AI coding agents', 'Chat assistants', 'Automation approvals'],
     about:
-      'Checkpoint is the card an agent shows when it has to stop and ask before it continues: answer a short question, allow a shell command, or confirm a plan. The command can be edited in place before it is allowed, plan steps can be struck out, and the callback receives exactly what the user agreed to. A risk chip grades the command as read, writes or destructive, and a destructive command turns the button red and asks for a second press. An optional auto-allow ring runs around the button and pauses while the pointer or focus is inside the card. After the decision the card folds into a one-line receipt with a five second undo, so the conversation stays readable. Every prop is optional and the defaults reproduce the preview, with full keyboard control, reduced motion support and a matching light theme.',
+      'Checkpoint is the card an agent shows when it has to stop and ask before it continues: answer a short question, allow a shell command, or confirm a plan. The command can be edited in place before it is allowed, plan steps can be struck out, and the callback receives exactly what the person agreed to. A risk grade marks the command as read, writes or destructive, and a destructive one needs a second press. An optional auto-approve ring runs around the button and waits while the pointer or focus is on the card. After the decision the card folds into a one-line receipt, with Undo when you pass a handler for it.',
   },
   'traveldeck': {
     useCases: ['Image gallery', 'Portfolio', 'E-commerce'],
