@@ -452,7 +452,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'tool-ledger': {
     useCases: ['AI coding agents', 'Agent observability', 'Automation dashboards'],
     about:
-      'Tool Ledger is a timeline of the tool calls an agent makes: the name, the arguments it passed, how long each took and its status, with the result one click away. Every row carries a thin duration bar against the slowest call, running calls grow live, concurrent calls share a bracket, and a failed call shows its error line with a Retry control. Arguments render as a compact mono line that expands to pretty printed args and the result with Copy. Arrow keys move between rows, Enter expands, and a sticky footer totals calls, time and failures.',
+      'Agent Activity lists every action in one AI agent run: reads, searches, edits, commands and fetches on a rail of icons, one line each, ending in the result and the time it took. The header shows a live clock, the number of actions and a Stop button, says when the agent is waiting for you, and folds the list away. Click an action to see its input and the first lines of its output. Grouped actions open to show each one, actions that ran together share a bracket, and a failed action opens on its own with its error. When the run ends, the header totals the lines added and removed and a last row gives the result. Arrow keys move between actions. Actions, status, time and summary are props; without them a sample run plays. Light and dark themes are built in and reduced motion is respected.',
   },
   'agent-composer': {
     useCases: ['AI coding agents', 'Chat assistants', 'Internal tools'],
