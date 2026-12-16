@@ -1239,7 +1239,7 @@ for (const m of premiumMetas) {
     tags: psub,
     image: m.image || undefined,
     badge: 'Premium',
-    dualTheme: false,
+    dualTheme: m.dualTheme,
     dependencies: m.dependencies || [],
     homepageUrl: `https://aicanvas.me/components/${m.slug}`,
     sourceUrl: `https://aicanvas.me/r/${m.slug}.json`,
