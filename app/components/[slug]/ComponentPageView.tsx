@@ -173,6 +173,11 @@ export default function ComponentPageView({
   collections,
 }: ComponentPageViewProps) {
   const systemMeta = designSystem ? getDesignSystemMeta(designSystem) : undefined
+  const previewHeights = {
+    ...(previewHeight ? { '--pv-h': `${previewHeight}px` } : {}),
+    ...(previewHeightMobile ? { '--pv-h-m': `${previewHeightMobile}px` } : {}),
+    ...(previewHeightTablet ? { '--pv-h-t': `${previewHeightTablet}px` } : {}),
+  } as CSSProperties
   // Plan 0 stub paywall — DEV-ONLY preview tooling. The stub returns a fixed
   // entitlement (see useEntitlement) so premium UI states can be eyeballed in
   // development; in production this branch is always null. Per-install metering
@@ -827,13 +832,7 @@ export default function ComponentPageView({
               } ${
                 cardTheme === 'dark' ? 'dark border-sand-800 bg-sand-950' : 'border-sand-200 bg-sand-100'
               }`}
-              style={
-                {
-                  ...(previewHeight ? { '--pv-h': `${previewHeight}px` } : {}),
-                  ...(previewHeightMobile ? { '--pv-h-m': `${previewHeightMobile}px` } : {}),
-                  ...(previewHeightTablet ? { '--pv-h-t': `${previewHeightTablet}px` } : {}),
-                } as CSSProperties
-              }
+              style={previewHeights}
             >
               {/* Both tabs stay mounted so the syntax-highlighted code is in the
                   server-rendered HTML — Google indexes it even while the Preview
@@ -1658,7 +1657,11 @@ export default function ComponentPageView({
                   // component overflows the card by the bar and insets and
                   // drifts under the wheel while visibly fitting.
                   data-preview-fullscreen
+                  // A growing preview is pinned to the top so it never jumps;
+                  // its full height says where that top centers the card.
+                  data-preview-center={previewGrows && previewHeight ? '' : undefined}
                   className="h-full overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  style={previewHeights}
                 >
                   <Fragment key={previewKey}>{children}</Fragment>
                 </div>
