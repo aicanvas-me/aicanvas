@@ -193,7 +193,7 @@ function CountChip({ count }: { count: number }) {
 
 // The rail's NEW mark on a single row.
 function NewChip() {
-  return <SystemTierChip tier="new" className="!px-1" />
+  return <SystemTierChip tier="new" className="!py-0.5 !pr-[5.5px] !text-[9px] !leading-[12px]" />
 }
 
 const NEW_PRO_TEMPLATES = new Set(['city-operations', 'ai-chat', 'fintech-landing'])
