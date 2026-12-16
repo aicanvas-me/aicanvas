@@ -37,7 +37,8 @@ describe('renamed slugs', () => {
     const redirects = await nextConfig.redirects!()
     for (const [from, to] of Object.entries(renamed)) {
       for (const [source, destination] of [
-        [`/components/${from}/:path*`, `/components/${to}/:path*`],
+        [`/components/${from}`, `/components/${to}`],
+        [`/components/${from}/:path+`, `/components/${to}/:path+`],
         [`/components/${from}.md`, `/components/${to}.md`],
         [`/r/${from}.json`, `/r/${to}.json`],
       ]) {

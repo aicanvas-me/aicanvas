@@ -331,6 +331,19 @@ try {
       sc(code)?.slug === to && sc(install)?.installCommand === `npx shadcn@latest add @aicanvas/${to}` && sc(props)?.slug === to && sc(props).tables.length > 0,
       `get_component=${sc(code)?.slug}, install=${sc(install)?.installCommand}, props=${sc(props)?.slug}`,
     )
+    const found = await call('search_components', { query: from.replace(/-/g, ' '), limit: 3 })
+    const pascal = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')
+    const byTag = await call('validate_usage', { code: `<${pascal(from)} nope />`, tags: { [pascal(from)]: from } })
+    const byImport = await call('validate_usage', { code: `import ${pascal(from)} from '@/components/aicanvas/${from}'\n<${pascal(from)} nope />` })
+    const own = await call('validate_usage', { code: `import Mine from './${from}'\n<Mine nope />` })
+    if (from !== 'token-stream') {
+      record(`local: the user's own ./${from} file is not checked as ${to}`, sc(own)?.checked.length === 0, JSON.stringify(sc(own)))
+    }
+    record(
+      `local: searching and validating by the old name ${from} reaches ${to}`,
+      sc(found)?.components[0]?.slug === to && [byTag, byImport].every((r) => sc(r)?.issues.length === 1 && sc(r).unresolved.length === 0 && JSON.stringify(sc(r).checked).includes(`"${to}"`)),
+      `search=${sc(found)?.components.map((c) => c.slug)}, tag=${JSON.stringify(sc(byTag))}, import=${JSON.stringify(sc(byImport))}`,
+    )
   }
 
   // get_install_command with AICANVAS_TOKEN set → the tokenized URL form (the

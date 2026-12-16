@@ -742,8 +742,11 @@ function resolveTags(
     return tables.find((t) => t.table === name) ?? (tables.length === 1 ? tables[0] : undefined)
   }
 
-  for (const [tag, slug] of Object.entries(forced)) {
-    const table = tableFor(slug, tag)
+  const mainTable = (slug: string) => slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('')
+
+  for (const [tag, asked] of Object.entries(forced)) {
+    const slug = currentSlug(meta, asked)
+    const table = tableFor(slug, tag) ?? tableFor(slug, mainTable(slug))
     if (table) index.set(tag, { slug, table })
     else unresolved.push(`<${tag}> (forced to "${slug}", which has no documented API)`)
   }
@@ -756,7 +759,8 @@ function resolveTags(
 
     // 1. Path ends in a registry slug: a standalone or a per-slug install.
     if (props.props[base]) {
-      const table = tableFor(base, name) ?? tableFor(base, b.local)
+      const ours = b.imported === 'default' && segs.includes('aicanvas')
+      const table = tableFor(base, name) ?? tableFor(base, b.local) ?? (ours ? tableFor(base, mainTable(base)) : undefined)
       if (table) index.set(b.local, { slug: base, table })
       continue
     }
@@ -988,13 +992,15 @@ export function createServer(
     async ({ query, limit = 10 }) => {
       try {
         const meta = await fetchMeta(ctx)
+        const asked = query.trim().toLowerCase().replace(/\s+/g, '-')
+        const renamedTo = meta.renamed && Object.hasOwn(meta.renamed, asked) ? meta.renamed[asked] : null
         // Rank standalones AND design-system components together so DS slugs
         // (e.g. "andromeda-heat-grid") surface in search. Each result object stays
         // usable: standalones keep their full shape; DS components carry their
         // metadata (slug, name, description, system, install command, …).
         const standaloneRanked = meta.components.map((c) => ({
           item: c as SearchHit,
-          score: scoreMatch(query, c),
+          score: c.slug === renamedTo ? Infinity : scoreMatch(query, c),
         }))
         const systemRanked = (meta.systemComponents ?? []).map((c) => ({
           item: c as SearchHit,

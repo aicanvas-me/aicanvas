@@ -201,7 +201,8 @@ const nextConfig: NextConfig = {
       },
       // Components whose link changed: the page, its markdown twin and the install URL.
       ...Object.entries(renamedSlugs).flatMap(([from, to]) => [
-        { source: `/components/${from}/:path*`, destination: `/components/${to}/:path*`, permanent: true },
+        { source: `/components/${from}`, destination: `/components/${to}`, permanent: true },
+        { source: `/components/${from}/:path+`, destination: `/components/${to}/:path+`, permanent: true },
         { source: `/components/${from}.md`, destination: `/components/${to}.md`, permanent: true },
         { source: `/r/${from}.json`, destination: `/r/${to}.json`, permanent: true },
       ]),
