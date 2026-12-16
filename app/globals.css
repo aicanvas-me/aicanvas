@@ -403,6 +403,28 @@ html[data-frame][data-frame-light] {
   min-height: 100%;
 }
 
+/* A growing preview keeps its top fixed. The spacer puts that top where the
+   card sits centered at its full height (--pv), so nothing moves as it grows. */
+[data-preview-center] {
+  --pv: var(--pv-h-m, var(--pv-h));
+  container-type: size;
+}
+@media (min-width: 640px) {
+  [data-preview-center] {
+    --pv: var(--pv-h-t, var(--pv-h));
+  }
+}
+@media (min-width: 780px) {
+  [data-preview-center] {
+    --pv: var(--pv-h);
+  }
+}
+[data-preview-center] > *::before {
+  content: '';
+  flex: none;
+  height: max(0px, (100cqh - var(--pv)) / 2);
+}
+
 /* ── Scrollbars: thin everywhere INSIDE, native for the page itself ──
    Two different jobs, so two different answers.
 

@@ -193,7 +193,7 @@ function CountChip({ count }: { count: number }) {
 
 // The rail's NEW mark on a single row.
 function NewChip() {
-  return <SystemTierChip tier="new" className="!px-1" />
+  return <SystemTierChip tier="new" className="!py-0.5 !pr-[5.5px] !text-[9px] !leading-[12px]" />
 }
 
 const NEW_PRO_TEMPLATES = new Set(['city-operations', 'ai-chat', 'fintech-landing'])
@@ -207,6 +207,28 @@ const NEW_COMPONENTS = new Set([
   'comparison-table', 'task-queue', 'terminal',
   'agent-orchestration', 'agent-timeline', 'chat-message', 'model-selector', 'image-generation', 'image-variations', 'data-table',
 ])
+
+// Rail only: each row moves to sit right after the one it names, so older
+// components mix in with the new ones. The grid keeps its newest-first order.
+export const ROW_AFTER: Record<string, string> = {
+  'agent-composer': 'chat-message',
+  'thinking-trace': 'model-selector',
+  'diff-review': 'agent-orchestration',
+  'streaming-answer': 'ai-report',
+  'permission-request': 'confidence-score',
+  'agent-plan': 'error-state',
+}
+
+function placeRows<T extends { slug: string }>(rows: T[]): T[] {
+  const out = [...rows]
+  for (const [slug, after] of Object.entries(ROW_AFTER)) {
+    const from = out.findIndex((r) => r.slug === slug)
+    if (from < 0 || !out.some((r) => r.slug === after)) continue
+    const [row] = out.splice(from, 1)
+    out.splice(out.findIndex((r) => r.slug === after) + 1, 0, row)
+  }
+  return out
+}
 
 function CatalogRow({
   href,
@@ -647,7 +669,7 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
               category page. No count: rows listed elsewhere would make it look short. */}
           {CATEGORIES.map((cat, ci) => {
             const all = CATEGORY_COMPONENTS[cat.label] ?? []
-            const rows = all.filter((c) => firstCategoryIndex(c.slug) === ci)
+            const rows = placeRows(all.filter((c) => firstCategoryIndex(c.slug) === ci))
             const current = cat.label === activeCategory
             return (
               <Section
