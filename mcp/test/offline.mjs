@@ -333,11 +333,15 @@ try {
     )
     const found = await call('search_components', { query: from.replace(/-/g, ' '), limit: 3 })
     const pascal = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('')
-    const byTag = await call('validate_usage', { code: `<${pascal(to)} nope />`, tags: { [pascal(to)]: from } })
+    const byTag = await call('validate_usage', { code: `<${pascal(from)} nope />`, tags: { [pascal(from)]: from } })
     const byImport = await call('validate_usage', { code: `import ${pascal(from)} from '@/components/aicanvas/${from}'\n<${pascal(from)} nope />` })
+    const own = await call('validate_usage', { code: `import Mine from './${from}'\n<Mine nope />` })
+    if (from !== 'token-stream') {
+      record(`local: the user's own ./${from} file is not checked as ${to}`, sc(own)?.checked.length === 0, JSON.stringify(sc(own)))
+    }
     record(
       `local: searching and validating by the old name ${from} reaches ${to}`,
-      sc(found)?.components[0]?.slug === to && [byTag, byImport].every((r) => sc(r)?.issues.length === 1 && JSON.stringify(sc(r).checked).includes(`"${to}"`)),
+      sc(found)?.components[0]?.slug === to && [byTag, byImport].every((r) => sc(r)?.issues.length === 1 && sc(r).unresolved.length === 0 && JSON.stringify(sc(r).checked).includes(`"${to}"`)),
       `search=${sc(found)?.components.map((c) => c.slug)}, tag=${JSON.stringify(sc(byTag))}, import=${JSON.stringify(sc(byImport))}`,
     )
   }

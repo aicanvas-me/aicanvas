@@ -742,9 +742,11 @@ function resolveTags(
     return tables.find((t) => t.table === name) ?? (tables.length === 1 ? tables[0] : undefined)
   }
 
+  const mainTable = (slug: string) => slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('')
+
   for (const [tag, asked] of Object.entries(forced)) {
     const slug = currentSlug(meta, asked)
-    const table = tableFor(slug, tag)
+    const table = tableFor(slug, tag) ?? tableFor(slug, mainTable(slug))
     if (table) index.set(tag, { slug, table })
     else unresolved.push(`<${tag}> (forced to "${slug}", which has no documented API)`)
   }
@@ -757,8 +759,8 @@ function resolveTags(
 
     // 1. Path ends in a registry slug: a standalone or a per-slug install.
     if (props.props[base]) {
-      const own = base.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('')
-      const table = tableFor(base, name) ?? tableFor(base, b.local) ?? (b.imported === 'default' ? tableFor(base, own) : undefined)
+      const ours = b.imported === 'default' && segs.includes('aicanvas')
+      const table = tableFor(base, name) ?? tableFor(base, b.local) ?? (ours ? tableFor(base, mainTable(base)) : undefined)
       if (table) index.set(b.local, { slug: base, table })
       continue
     }
@@ -991,19 +993,18 @@ export function createServer(
       try {
         const meta = await fetchMeta(ctx)
         const asked = query.trim().toLowerCase().replace(/\s+/g, '-')
-        const now = currentSlug(meta, asked)
-        const terms = now === asked ? query : now
+        const renamedTo = meta.renamed && Object.hasOwn(meta.renamed, asked) ? meta.renamed[asked] : null
         // Rank standalones AND design-system components together so DS slugs
         // (e.g. "andromeda-heat-grid") surface in search. Each result object stays
         // usable: standalones keep their full shape; DS components carry their
         // metadata (slug, name, description, system, install command, …).
         const standaloneRanked = meta.components.map((c) => ({
           item: c as SearchHit,
-          score: scoreMatch(terms, c),
+          score: c.slug === renamedTo ? Infinity : scoreMatch(query, c),
         }))
         const systemRanked = (meta.systemComponents ?? []).map((c) => ({
           item: c as SearchHit,
-          score: scoreSystemComponent(terms, c),
+          score: scoreSystemComponent(query, c),
         }))
         // Templates rank in the same list, otherwise the most natural query for a
         // whole screen ("dashboard", "mission control") matches nothing at all.
@@ -1012,7 +1013,7 @@ export function createServer(
         // searchable, which is what an agent asking for a dashboard types.
         const templateRanked = (meta.templates ?? []).map((t) => ({
           item: { ...t, kind: 'template' as const } as SearchHit,
-          score: scoreSystemComponent(terms, {
+          score: scoreSystemComponent(query, {
             ...t,
             system: t.category ? `${t.system} ${t.category}` : t.system,
           }),
