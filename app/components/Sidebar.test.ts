@@ -11,7 +11,7 @@ import { CATEGORY_COMPONENTS, CATEGORY_COUNTS, TOTAL_COMPONENTS } from '../lib/c
 import { ANDROMEDA_COMPONENT_META as PRO_COMPONENT_META } from '../_lib/andromeda-pro/andromeda-meta'
 import { ANDROMEDA_COMPONENT_META as LEGACY_COMPONENT_META } from '../_lib/andromeda/andromeda-meta'
 import { Sidebar } from './Sidebar'
-import { segmentForPath } from './CatalogNav'
+import { ROW_AFTER, segmentForPath } from './CatalogNav'
 import {
   ICON_CATEGORIES,
   ICON_CATEGORY_COUNTS,
@@ -286,12 +286,18 @@ describe('the catalog rail', () => {
       const all = CATEGORY_COMPONENTS[cat.label] ?? []
       expect(heading.textContent, cat.label).toBe(cat.label)
       expect(all.length, cat.label).toBe(CATEGORY_COUNTS[cat.label] ?? 0)
-      // Its rows are the components it owns, in its own order.
+      // Its rows are the components it owns, in its own order, except the ones
+      // ROW_AFTER places right after another row.
       const rows = all.filter((r) => owner.get(r.slug) === cat.label)
-      expect(
-        [...g.querySelectorAll('li a')].map((a) => [a.textContent?.replace(/New$/, ''), a.getAttribute('href')]),
-        cat.label,
-      ).toEqual(rows.map((r) => [r.name, `/components/${r.slug}`]))
+      const slugs = new Set(rows.map((r) => r.slug))
+      const placed = (slug: string) => slug in ROW_AFTER && slugs.has(ROW_AFTER[slug])
+      const shown = [...g.querySelectorAll('li a')].map((a) => [a.textContent?.replace(/New$/, ''), a.getAttribute('href')])
+      const want = rows.map((r) => [r.name, `/components/${r.slug}`])
+      expect([...shown].sort(), cat.label).toEqual([...want].sort())
+      const unplaced = (list: (string | null | undefined)[][]) => list.filter(([, href]) => !placed(href!.split('/').pop()!))
+      expect(unplaced(shown), cat.label).toEqual(unplaced(want))
+      const order = shown.map(([, href]) => href!.split('/').pop()!)
+      for (const slug of order.filter(placed)) expect(order[order.indexOf(slug) - 1], slug).toBe(ROW_AFTER[slug])
     })
     // Every released component is reachable by name, exactly once.
     const hrefs = [...panel.querySelectorAll('li a')]
