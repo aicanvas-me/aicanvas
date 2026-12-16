@@ -46,6 +46,11 @@ export default function InstallationPage() {
         Starting from nothing? Follow the{' '}
         <A href="https://ui.shadcn.com/docs/installation">shadcn installation guide</A> for your framework first, then come back.
       </P>
+      <P>
+        Made your app with <C>create-next-app</C>? If its text turns serif after this step, set the <C>--font-sans</C> line in{' '}
+        <C>app/globals.css</C> back to your app&apos;s font:
+      </P>
+      <CopyBlock title="app/globals.css" code="--font-sans: var(--font-geist-sans);" label="font line" />
 
       <H2 id="connect-your-account">Connect your account</H2>
       <P>
