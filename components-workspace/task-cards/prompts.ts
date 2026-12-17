@@ -270,6 +270,7 @@ const fillBg     = darkText ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.85)'
           <AnimatedProgress progress={task.progress} isActive={isFront} darkText={task.darkOnAccent} />
   <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
     <motion.button  [map ([{ dir: 'left' as const, icon: <ChevronLeft size={16} />, label: 'Previous' }, { dir: 'right' as const, icon: <ChevronRight size={16} />, label: 'Next' }] as const).map(({ dir, icon, label }) => ...)]
+      type="button"
       key={dir}
       onClick={() => dir === 'left' ? showPrevious() : dismiss(dir)}
       aria-label={label}

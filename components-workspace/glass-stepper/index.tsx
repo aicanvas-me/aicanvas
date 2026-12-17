@@ -102,6 +102,7 @@ function GlassStepperField({
 
         <div className="relative z-10 flex items-stretch justify-between p-2">
           <motion.button
+            type="button"
             onClick={decrement}
             whileHover={atMin || prefersReduced ? undefined : { scale: 1.08 }}
             whileTap={atMin || prefersReduced ? undefined : { scale: 0.88 }}
@@ -162,6 +163,7 @@ function GlassStepperField({
           </div>
 
           <motion.button
+            type="button"
             onClick={increment}
             whileHover={atMax || prefersReduced ? undefined : { scale: 1.08 }}
             whileTap={atMax || prefersReduced ? undefined : { scale: 0.88 }}

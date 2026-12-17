@@ -178,6 +178,7 @@ export default function RadialToolbar() {
       </AnimatePresence>
 
       <motion.button
+        type="button"
         style={{
           position: 'relative',
           zIndex: 10,

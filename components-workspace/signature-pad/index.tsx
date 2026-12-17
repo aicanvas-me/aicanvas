@@ -2,7 +2,7 @@
 // npm install framer-motion
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { X } from '@/app/_icons/icons/x'
 import { Check } from '@/app/_icons/icons/check'
 import { Eraser } from '@/app/_icons/icons/eraser'
@@ -56,6 +56,20 @@ const MODAL_PALETTE = {
   inkColor: '#1a1a18',
   baselineColor: 'rgba(26,26,24,0.14)',
 } as const
+
+// Keeps Tab inside the open dialog, also when focus has landed outside it.
+function trapTab(e: KeyboardEvent, dialog: HTMLElement | null) {
+  if (e.key !== 'Tab' || !dialog) return
+  const items = dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
+  const first = items[0]
+  const last = items[items.length - 1]
+  const at = document.activeElement
+  if (!first) return
+  if (!dialog.contains(at) || at === dialog || at === (e.shiftKey ? first : last)) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+  }
+}
 
 function SignaturePreview({ signature }: { signature: SavedSignature }) {
   return (
@@ -144,6 +158,7 @@ export default function SignaturePad() {
       setCloseRect({ x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h })
     }
     setOpen(false)
+    button?.focus({ preventScroll: true })
   }
 
   return (
@@ -153,8 +168,10 @@ export default function SignaturePad() {
       style={{ backgroundColor: isDark ? '#1A1A19' : '#E8E8DF' }}
     >
       <motion.button
+        type="button"
         ref={buttonRef}
         onClick={handleOpen}
+        tabIndex={open ? -1 : 0}
         animate={{
           opacity: open ? 0 : 1,
           scale: open ? 0.85 : 1,
@@ -243,6 +260,8 @@ function ModalCard({
   const currentRef = useRef<Stroke>([])
   const drawingRef = useRef(false)
   const sizeRef = useRef({ w: 0, h: 0 })
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const isPresent = useIsPresent()
 
   const [hasInk, setHasInk] = useState(initialStrokes.some(stroke => stroke.length > 0))
   const [confirming, setConfirming] = useState(false)
@@ -259,16 +278,23 @@ function ModalCard({
   }, [])
 
   useEffect(() => {
+    if (isPresent) setConfirming(false)
+    else clearTimeout(closeTimer.current)
+  }, [isPresent])
+
+  useEffect(() => {
+    if (!isPresent) return
     surfaceRef.current?.focus()
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()
       }
+      trapTab(e, surfaceRef.current)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [onClose, isPresent])
 
   const drawSegment = useCallback(
     (stroke: Stroke) => {
@@ -425,7 +451,7 @@ function ModalCard({
       strokesRef.current.map(stroke => stroke.map(point => ({ ...point }))),
       { ...sizeRef.current },
     )
-    setTimeout(() => onClose(), 1100)
+    closeTimer.current = setTimeout(() => onClose(), 1100)
   }
 
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024
@@ -442,6 +468,7 @@ function ModalCard({
     >
       <motion.div
         ref={surfaceRef}
+        inert={!isPresent}
         role="dialog"
         aria-modal="true"
         aria-labelledby="signature-pad-title"
@@ -534,6 +561,7 @@ function ModalCard({
               </div>
             </div>
             <motion.button
+              type="button"
               onClick={onClose}
               aria-label="Close"
               whileTap={{ scale: 0.88 }}
@@ -600,6 +628,7 @@ function ModalCard({
               <AnimatePresence>
                 {hasInk && !confirming && (
                   <motion.button
+                    type="button"
                     key="clear"
                     initial={{ opacity: 0, x: 6 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -627,6 +656,7 @@ function ModalCard({
             className="flex items-center justify-end gap-2"
           >
             <motion.button
+              type="button"
               onClick={onClose}
               disabled={confirming}
               whileHover={confirming ? {} : { scale: 1.04, backgroundColor: palette.fieldHover }}
@@ -671,6 +701,7 @@ function SaveButton({
   const enabled = hasInk && !confirming
   return (
     <motion.button
+      type="button"
       onClick={onSave}
       disabled={!enabled}
       animate={{

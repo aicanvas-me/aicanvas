@@ -198,6 +198,7 @@ function NewChip() {
 
 const NEW_PRO_TEMPLATES = new Set(['city-operations', 'ai-chat', 'fintech-landing'])
 const NEW_PRO_COMPONENTS = new Set([
+  'select',
   'orb', 'strength-meter', 'artifact', 'collapsible', 'combobox', 'cube', 'item', 'message',
   'popover', 'prompt-input', 'skeleton', 'suggestion', 'tool', 'accordion', 'bento-grid', 'footer',
   'logo-cloud', 'marquee', 'navbar', 'payment-card', 'pricing-card', 'section-heading', 'stepper', 'tabs',

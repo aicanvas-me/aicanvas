@@ -73,6 +73,7 @@ import { Sidebar } from '../../lib/andromeda-pro.generated'
 import { PanelHeader } from '../../lib/andromeda-pro.generated'
 import { PanelMenu } from '../../lib/andromeda-pro.generated'
 import { SegmentedControl } from '../../lib/andromeda-pro.generated'
+import { Select } from '../../lib/andromeda-pro.generated'
 import { ProgressBar } from '../../lib/andromeda-pro.generated'
 import { HeatGrid } from '../../lib/andromeda-pro.generated'
 import { RadarChart } from '../../lib/andromeda-pro.generated'
@@ -116,6 +117,7 @@ import { MetricChart, Gauge, Waveform, MediaCard, DataTable, FunnelChart, Orb, N
 import { MusicPlayerDemo as WiredMusicPlayer } from './matrix/music-player'
 import { LiveArtifact, downloadRiskCsv } from './matrix/artifact'
 import { PickerCombobox } from './matrix/combobox'
+import { SELECT_OPTIONS } from './matrix/select'
 import { AssistantTurn, UserTurn } from './matrix/message'
 import { ModelPicker } from './matrix/popover'
 import { LiveComposer } from './matrix/prompt-input'
@@ -494,6 +496,34 @@ function InputDemo() {
         <Input label="Search" icon={Search} placeholder="Search" />
         <Input label="Email" icon={Mail} placeholder="you@company.com" />
         <Input label="Validation" defaultValue="INVALID" error="Field cannot be empty" />
+      </div>
+    </div>
+  )
+}
+
+function SelectDemo() {
+  return (
+    <div style={{ width: '100%', maxWidth: 720 }}>
+      <Row label="Sizes">
+        <SizeRamp
+          direction="column"
+          render={(s) => (
+            <div style={{ width: 260 }}>
+              <Select size={s} aria-label="Region" placeholder="Select a region" options={SELECT_OPTIONS} />
+            </div>
+          )}
+        />
+      </Row>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gap: tokens.spacing[5],
+          width: '100%',
+        }}
+      >
+        <Select label="Region" defaultValue="fra" hint="Data stays in this region." options={SELECT_OPTIONS} />
+        <Select label="Backup region" placeholder="Select a region" error="Select a region to continue" options={SELECT_OPTIONS} />
       </div>
     </div>
   )
@@ -2528,6 +2558,7 @@ const DEMOS: Record<string, () => React.ReactElement> = {
   sidebar: SidebarDemo,
   skeleton: SkeletonDemo,
   'segmented-control': SegmentedControlDemo,
+  select: SelectDemo,
   'progress-bar': ProgressBarDemo,
   'prompt-input': PromptInputDemo,
   'chart-metric': MetricChartDemo,

@@ -276,6 +276,7 @@ export default function AvatarPicker() {
       <div style={{ height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {selectedId !== null ? (
           <motion.button
+            type="button"
             key="confirmed"
             initial={{ opacity: 0, scale: 0.88, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

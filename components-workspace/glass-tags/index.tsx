@@ -32,6 +32,7 @@ function GlassTag({ label, color, index }: { label: string; color: string; index
 
   return (
     <motion.button
+      type="button"
       // No opacity in initial: below 1 it hides the blur until the fade ends.
       initial={{ scale: 0.8, y: 12 }}
       animate={{ scale: 1, y: 0 }}

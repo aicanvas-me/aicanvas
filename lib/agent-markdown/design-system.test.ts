@@ -157,7 +157,7 @@ describe('site twins', () => {
       siteUrl: SITE,
       standaloneCount: 88,
       systems: [
-        { slug: 'andromeda-pro', name: 'Andromeda Pro', paid: true, componentCount: 69, templateCount: 9, installTier: 'Premium, requires an AI Canvas token' },
+        { slug: 'andromeda-pro', name: 'Andromeda Pro', paid: true, componentCount: 70, templateCount: 9, installTier: 'Premium, requires an AI Canvas token' },
         { slug: 'andromeda', name: 'Andromeda Legacy', paid: false, componentCount: 39, templateCount: 4, installTier: 'free account' },
       ],
     })

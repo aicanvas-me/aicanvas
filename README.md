@@ -88,7 +88,7 @@ is the default target, not a requirement.
 | | Free | Premium, proprietary |
 | --- | --- | --- |
 | **Standalone components and blocks** | 78, MIT, in this repo | 20 |
-| **Design systems** | Andromeda Legacy: 39 components, 4 templates, MIT, in this repo | Andromeda Pro: 69 components, 9 templates |
+| **Design systems** | Andromeda Legacy: 39 components, 4 templates, MIT, in this repo | Andromeda Pro: 70 components, 9 templates |
 | **Icons** | Line style, 820 icons, free with a credit line | Duotone, Solid, Solid duotone |
 | **Remix prompts** | On many free components | The setup is public, the rest needs Premium |
 | **AI Brain**, the rules an agent reads before it builds | Andromeda Legacy's own rules file, in this repo | The installable Brain, for both systems |
@@ -159,7 +159,7 @@ files you then have to delete, so sign in first.
 **Andromeda Legacy** is MIT and lives in
 [`design-systems/andromeda/`](./design-systems/andromeda): tokens, components,
 utilities, and four templates under `examples/` (which holds a fifth that is not
-published). **Andromeda Pro** is the Premium rebuild with 69
+published). **Andromeda Pro** is the Premium rebuild with 70
 components, nine templates, light and dark.
 
 Each system has an **AI Brain**: the written rules an agent reads before it

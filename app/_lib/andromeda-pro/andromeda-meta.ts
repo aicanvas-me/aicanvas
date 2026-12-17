@@ -454,6 +454,15 @@ export const ANDROMEDA_COMPONENT_META: AndromedaComponentMeta[] = [
     imageLight: heroShot('segmented-control', 'light'),
   },
   {
+    slug: 'select',
+    name: 'Select',
+    description:
+      'Picks one value from a list, as a form field that submits and resets like a native one.',
+    sourceFile: 'Select.tsx',
+    image: heroShot('select', 'dark'),
+    imageLight: heroShot('select', 'light'),
+  },
+  {
     slug: 'sidebar',
     name: 'Sidebar',
     description:

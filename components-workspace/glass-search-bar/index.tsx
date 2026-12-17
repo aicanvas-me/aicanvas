@@ -83,6 +83,7 @@ function SuggestionRow({
       }}
     >
       <motion.button
+        type="button"
         onClick={() => onSelect(suggestion.label)}
         animate={
           reducedMotion
@@ -121,6 +122,7 @@ function SuggestionRow({
       </motion.button>
 
       <button
+        type="button"
         onClick={(e) => { e.stopPropagation(); onClear(suggestion.label) }}
         className="shrink-0 cursor-pointer rounded-full px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white/40 font-sans"
         style={{ background: 'rgba(255, 255, 255, 0.06)' }}
@@ -277,6 +279,7 @@ export default function GlassSearchBar() {
           <AnimatePresence>
             {query.length > 0 && (
               <motion.button
+                type="button"
                 key="clear"
                 initial={
                   reducedMotion

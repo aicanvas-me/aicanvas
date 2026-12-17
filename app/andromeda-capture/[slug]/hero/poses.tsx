@@ -15,11 +15,13 @@ import {
   Gauge,
   IconButton,
   Input,
+  Select,
   Slider,
   Toggle,
   Tooltip,
 } from '../../../lib/andromeda-pro.generated'
 import { PickerCombobox } from '../../../_lib/andromeda-pro/matrix/combobox'
+import { SELECT_OPTIONS } from '../../../_lib/andromeda-pro/matrix/select'
 import { MatrixSolo } from '../../../_lib/andromeda-pro/matrix/Matrix'
 import { SPEC_BY_SLUG } from '../../../_lib/andromeda-pro/matrix'
 
@@ -38,6 +40,12 @@ export const POSES: Record<string, ReactNode> = {
     // Height = field + the three results "a" finds, so the open pair is centered.
     <div style={{ width: 360, height: 162 }}>
       <PickerCombobox />
+    </div>
+  ),
+  select: (
+    // Height = field + the four rows of its open list, so the pair is centered.
+    <div style={{ width: 280, height: 232 }}>
+      <Select aria-label="Region" defaultValue="fra" options={SELECT_OPTIONS.slice(0, 4)} />
     </div>
   ),
   toggle: <Toggle size="lg" label="Auto-scale" defaultChecked />,

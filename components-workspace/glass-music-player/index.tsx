@@ -135,6 +135,7 @@ export default function GlassMusicPlayer() {
             </span>
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.15 }}
               whileTap={{ scale: 0.85 }}
               onClick={() => setLiked(l => !l)}
@@ -215,6 +216,7 @@ export default function GlassMusicPlayer() {
           <div className="mb-5 flex items-center gap-[7px]">
             {TRACKS.map((_, i) => (
               <motion.button
+                type="button"
                 key={i}
                 onClick={() => {
                   setPlaying(false)
@@ -261,6 +263,7 @@ export default function GlassMusicPlayer() {
           <div className="flex w-full items-center justify-between">
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.15, color: shuffled ? track.color : 'rgba(255,255,255,0.75)' }}
               whileTap={{ scale: 0.85 }}
               onClick={() => setShuffled(s => !s)}
@@ -272,6 +275,7 @@ export default function GlassMusicPlayer() {
             </motion.button>
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.12, color: 'rgba(255,255,255,0.95)' }}
               whileTap={{ scale: 0.9 }}
               onClick={() => skipTo(-1)}
@@ -282,6 +286,7 @@ export default function GlassMusicPlayer() {
             </motion.button>
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.07 }}
               whileTap={{ scale: 0.92 }}
               onClick={() => setPlaying(p => !p)}
@@ -318,6 +323,7 @@ export default function GlassMusicPlayer() {
             </motion.button>
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.12, color: 'rgba(255,255,255,0.95)' }}
               whileTap={{ scale: 0.9 }}
               onClick={() => skipTo(1)}

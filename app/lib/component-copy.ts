@@ -372,7 +372,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'permission-request': {
     useCases: ['AI coding agents', 'Browser agents', 'Enterprise assistants'],
     about:
-      'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is never offered for secrets. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there.',
+      'Permission Request is the card an agent shows when it needs access: to a folder, a website, a command or a secret. It says what the agent wants and why, and the person picks how long the answer lasts: once, this chat or always. Always comes with an editable pattern and a plain line on what that pattern covers, and it is never offered for secrets. Deny can carry a reason back to the agent. Each answer folds into a one-line receipt, and lasting access can be revoked from there. If your app reports that an answer or a revoke did not go through, the card says so and lets you try again.',
   },
   'task-queue': {
     useCases: ['AI coding agents', 'Batch processing', 'Automation dashboards'],
@@ -427,7 +427,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'diff-review': {
     useCases: ['AI coding agents', 'Code review tools', 'Pull request assistants'],
     about:
-      'Diff Review shows the code changes an agent proposes, file by file. Every change starts with the reason for it, changed words are marked inside the line, and unchanged stretches fold away. Keep or discard each one by mouse or with the keyboard: J and K move between changes, Y keeps, N discards and U clears the choice. Apply sends only the changes you kept, then the card folds into a receipt with Undo when you pass a handler for it.',
+      'Diff Review shows the code changes an agent proposes, file by file. Every change starts with the reason for it, changed words are marked inside the line, and unchanged stretches fold away. Keep or discard each one by mouse or with the keyboard: J and K move between changes, Y keeps, N discards and U clears the choice. Apply sends only the changes you kept, then the card folds into a receipt with Undo when you pass a handler for it. If your app reports that applying failed, the card says so, keeps your choices and lets you try again.',
   },
   'terminal': {
     useCases: ['AI coding agents', 'CI assistants', 'Developer tools'],
@@ -457,7 +457,7 @@ export const COMPONENT_COPY: Record<string, ComponentCopy> = {
   'agent-composer': {
     useCases: ['AI coding agents', 'Chat assistants', 'Internal tools'],
     about:
-      'Agent Composer is the message input for an agent. The field grows to six rows, a slash opens the command list, an at sign opens files, and images and files can be dropped or pasted in. The model picker shows each provider with its logo, speed and cost. While the agent works the send button turns into Stop, and a message sent in the meantime waits its turn. Commands, files and models are your own lists, and the whole thing works from the keyboard.',
+      'Agent Composer is the message input for an agent. The field grows to six rows, a slash opens the command list, an at sign opens files, and images and files can be dropped or pasted in. The model picker shows each provider with its logo, speed and cost. While the agent works the send button turns into Stop, and a message sent in the meantime waits its turn. If a message cannot be sent, it comes back with its files so you can try again. Pass a chat id and each chat keeps its own draft, files and waiting message. Commands, files and models are your own lists, and the whole thing works from the keyboard.',
   },
   'agent-plan': {
     useCases: ['AI coding agents', 'Workflow automation', 'Onboarding flows'],

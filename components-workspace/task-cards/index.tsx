@@ -427,6 +427,7 @@ export default function TaskCards() {
           { dir: 'right' as const, icon: <ChevronRight size={16} />, label: 'Next' },
         ] as const).map(({ dir, icon, label }) => (
           <motion.button
+            type="button"
             key={dir}
             onClick={() => dir === 'left' ? showPrevious() : dismiss(dir)}
             aria-label={label}

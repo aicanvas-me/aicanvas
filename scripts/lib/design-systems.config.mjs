@@ -231,6 +231,7 @@ export const DESIGN_SYSTEMS = [
       'components/SearchField.tsx',
       'components/SectionHeading.tsx',
       'components/SegmentedControl.tsx',
+      'components/Select.tsx',
       'components/Sidebar.tsx',
       'components/Skeleton.tsx',
       'components/Slider.tsx',

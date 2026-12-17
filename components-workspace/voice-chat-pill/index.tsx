@@ -81,6 +81,7 @@ export default function VoiceChatPill() {
     <div className="flex min-h-screen w-full items-center justify-center bg-[#E8E8DF] dark:bg-[#1A1A19]">
 
       <motion.button
+        type="button"
         ref={pillRef}
         onClick={handleOpen}
         aria-label="Open live session"
@@ -229,6 +230,7 @@ function ModalCard({
           >
             <span className="font-sans text-[18px] font-bold text-[#1a1a18]">Live Session</span>
             <motion.button
+              type="button"
               onClick={onClose}
               aria-label="Close live session"
               whileTap={{ scale: 0.88 }}
@@ -289,6 +291,7 @@ function ModalCard({
           </motion.div>
 
           <motion.button
+            type="button"
             variants={{
               hidden: { opacity: 0, y: 8 },
               show: { opacity: 1, y: 0, transition: { duration: 0.2 } },

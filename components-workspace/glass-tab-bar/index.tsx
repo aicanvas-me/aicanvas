@@ -54,6 +54,7 @@ export default function GlassTabBar() {
 
           return (
             <motion.button
+              type="button"
               key={tab.label}
               onClick={() => setActive(i)}
               onHoverStart={() => setHovered(i)}

@@ -90,6 +90,10 @@ export const SECTION_COPY: Record<string, SectionCopy> = {
     title: "Segmented Control",
     description: "Switches between a few mutually exclusive views or modes.",
   },
+  'select': {
+    title: "Select",
+    description: "Picks one value from a list, as a form field that submits and resets like a native one.",
+  },
   'date-range-picker': {
     title: "Date Range Picker",
     description: "Selects a start and an end date from a calendar popover.",

@@ -84,6 +84,11 @@ const INTERACTIONS = {
     await page.keyboard.type('a')
     await page.waitForTimeout(450)
   },
+  // Closed, a select is a plain field. Open it so the card shows its list.
+  select: async (frame, page) => {
+    await frame.locator('button').first().click()
+    await page.waitForTimeout(450)
+  },
   // Closed, a popover is a trigger. Open it so the card shows the panel.
   popover: async (frame, page) => {
     await frame.locator('button').first().click()

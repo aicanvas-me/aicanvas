@@ -78,6 +78,7 @@ function MenuItem({
       style={{ minHeight: 44, background: 'transparent' }}
     >
       <motion.button
+        type="button"
         onClick={() => {}}
         animate={{
           x: hovered ? 3 : 0,
@@ -144,6 +145,7 @@ export default function GlassUserMenu() {
       <div ref={ref} className="relative flex flex-col items-center" style={{ marginTop: -150 }}>
 
         <motion.button
+          type="button"
           onClick={() => setOpen(v => !v)}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
@@ -218,6 +220,7 @@ function LogOutItem({ index }: { index: number }) {
       style={{ minHeight: 44, background: 'transparent' }}
     >
       <motion.button
+        type="button"
         onClick={() => {}}
         animate={{
           x: hovered ? 3 : 0,

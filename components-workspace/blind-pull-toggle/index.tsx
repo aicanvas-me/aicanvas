@@ -107,6 +107,7 @@ export default function BlindPullToggle() {
         className="flex select-none flex-col items-center"
       >
         <motion.button
+          type="button"
           onClick={handleToggle}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.97 }}

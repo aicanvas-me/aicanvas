@@ -125,6 +125,7 @@ export default function GlitchButton() {
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         <motion.button
+          type="button"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           className="relative cursor-pointer px-8 py-4 font-mono text-lg font-semibold tracking-widest"
