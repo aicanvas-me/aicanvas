@@ -145,6 +145,7 @@ export default function UploadProgress() {
               className="flex justify-center"
             >
               <motion.button
+                type="button"
                 onClick={startUpload}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -434,6 +435,7 @@ function IconBtn({
 }) {
   return (
     <motion.button
+      type="button"
       onClick={onClick}
       whileHover={{ scale: 1.12 }}
       whileTap={{ scale: 0.88 }}

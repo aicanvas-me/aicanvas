@@ -71,6 +71,7 @@ export default function GlassNavbar() {
           <div className="hidden items-center gap-1 @min-[640px]:flex">
             {NAV_ITEMS.map((item, i) => (
               <motion.button
+                type="button"
                 key={item}
                 onClick={() => setActive(i)}
                 onHoverStart={() => setHovered(i)}
@@ -92,6 +93,7 @@ export default function GlassNavbar() {
             ))}
 
             <motion.button
+              type="button"
               whileHover={{ scale: 1.04, ...ctaHoverStyle }}
               whileTap={{ scale: 0.96 }}
               className="ml-2 cursor-pointer whitespace-nowrap rounded-full px-5 py-2 text-sm font-semibold text-white"
@@ -103,6 +105,7 @@ export default function GlassNavbar() {
           </div>
 
           <motion.button
+            type="button"
             className="mr-2 flex cursor-pointer items-center justify-center rounded-full p-2 text-white/70 @min-[640px]:hidden"
             onClick={() => setMenuOpen(v => !v)}
             whileTap={{ scale: 0.9 }}
@@ -137,6 +140,7 @@ export default function GlassNavbar() {
                 <div className="pointer-events-none absolute inset-0 z-[-1] rounded-2xl" style={glassBlur} />
                 {NAV_ITEMS.map((item, i) => (
                   <button
+                    type="button"
                     key={item}
                     onClick={() => { setActive(i); setMenuOpen(false) }}
                     className="cursor-pointer rounded-full px-5 py-2.5 text-left text-sm font-medium transition-colors"
@@ -149,6 +153,7 @@ export default function GlassNavbar() {
                   </button>
                 ))}
                 <button
+                  type="button"
                   onClick={() => setMenuOpen(false)}
                   className="mt-1 cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold text-white"
                   style={ctaStyle}

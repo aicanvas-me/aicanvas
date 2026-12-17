@@ -18,6 +18,7 @@ export const CATEGORY: Record<string, string> = {
   'segmented-control': 'Forms',
   'date-range-picker': 'Forms',
   combobox: 'Forms',
+  select: 'Forms',
 
   // Data display
   'table-basic': 'Data display',

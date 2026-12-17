@@ -2,7 +2,7 @@
 
 // npm install framer-motion
 import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { Plus } from '@/app/_icons/icons/plus'
 import { X } from '@/app/_icons/icons/x'
 import { Check } from '@/app/_icons/icons/check'
@@ -20,6 +20,20 @@ const COLORS = [
 
 type ButtonRect = { x: number; y: number; w: number; h: number } | null
 
+// Keeps Tab inside the open dialog, also when focus has landed outside it.
+function trapTab(e: KeyboardEvent, dialog: HTMLElement | null) {
+  if (e.key !== 'Tab' || !dialog) return
+  const items = dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
+  const first = items[0]
+  const last = items[items.length - 1]
+  const at = document.activeElement
+  if (!first) return
+  if (!dialog.contains(at) || at === dialog || at === (e.shiftKey ? first : last)) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+  }
+}
+
 export default function NewProjectModal() {
   const [open, setOpen] = useState(false)
   const [origin, setOrigin] = useState<ButtonRect>(null)
@@ -30,6 +44,7 @@ export default function NewProjectModal() {
   const [color, setColor] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   function close() {
     setOpen(false)
@@ -38,6 +53,7 @@ export default function NewProjectModal() {
     setIsPrivate(false)
     setTitleError(false)
     setColor(null)
+    buttonRef.current?.focus({ preventScroll: true })
   }
 
   useEffect(() => {
@@ -51,6 +67,7 @@ export default function NewProjectModal() {
     if (!open) return
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') close()
+      trapTab(e, dialogRef.current)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -67,8 +84,10 @@ export default function NewProjectModal() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#E8E8DF] dark:bg-[#1A1A19]">
       <motion.button
+        type="button"
         ref={buttonRef}
         onClick={handleOpen}
+        tabIndex={open ? -1 : 0}
         animate={{ opacity: open ? 0 : 1, scale: open ? 0.85 : 1 }}
         transition={open ? { duration: 0.18 } : { type: 'spring', stiffness: 400, damping: 28 }}
         whileHover={open ? {} : { scale: 1.04 }}
@@ -111,6 +130,7 @@ export default function NewProjectModal() {
             setIsPrivate={setIsPrivate}
             titleError={titleError}
             titleRef={titleRef}
+            dialogRef={dialogRef}
             onValidate={() => { if (!title.trim()) { setTitleError(true); return false } return true }}
             color={color}
             setColor={setColor}
@@ -123,7 +143,7 @@ export default function NewProjectModal() {
 
 function ModalCard({
   origin, onClose, title, setTitle, description, setDescription,
-  isPrivate, setIsPrivate, titleError, titleRef, onValidate, color, setColor,
+  isPrivate, setIsPrivate, titleError, titleRef, dialogRef, onValidate, color, setColor,
 }: {
   origin: { x: number; y: number; w: number; h: number }
   onClose: () => void
@@ -135,10 +155,12 @@ function ModalCard({
   setIsPrivate: (fn: (p: boolean) => boolean) => void
   titleError: boolean
   titleRef: React.RefObject<HTMLInputElement | null>
+  dialogRef: React.RefObject<HTMLDivElement | null>
   onValidate: () => boolean
   color: string | null
   setColor: (c: string | null) => void
 }) {
+  const isPresent = useIsPresent()
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024
   const vh = typeof window !== 'undefined' ? window.innerHeight : 768
   const targetW = Math.min(480, vw - 32)
@@ -177,6 +199,8 @@ function ModalCard({
         }}
         style={{ borderRadius: 28, willChange: 'transform, border-radius' }}
         onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        inert={!isPresent}
         role="dialog"
         aria-modal="true"
         aria-label="New Project"
@@ -201,7 +225,9 @@ function ModalCard({
           >
             <span className="font-sans text-[18px] font-bold text-[#1a1a18]">New Project</span>
             <motion.button
+              type="button"
               onClick={onClose}
+              aria-label="Close"
               whileTap={{ scale: 0.88 }}
               whileHover={{ scale: 1.1, backgroundColor: '#ececec' }}
               transition={{ type: 'spring', stiffness: 400, damping: 26 }}
@@ -294,6 +320,7 @@ function ModalCard({
             className="mt-4 flex items-center justify-between"
           >
             <button
+              type="button"
               onClick={() => setIsPrivate((p) => !p)}
               className="flex items-center gap-2.5"
             >
@@ -356,6 +383,7 @@ function Swatch({
       </AnimatePresence>
 
       <motion.button
+        type="button"
         onClick={onClick}
         aria-label={label}
         onHoverStart={() => setHovered(true)}
@@ -378,15 +406,23 @@ function Swatch({
 
 function CreateButton({ onValidate, onConfirm }: { onValidate: () => boolean; onConfirm: () => void }) {
   const [confirming, setConfirming] = useState(false)
+  const confirmTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const isPresent = useIsPresent()
+
+  useEffect(() => {
+    if (isPresent) setConfirming(false)
+    else clearTimeout(confirmTimer.current)
+  }, [isPresent])
 
   function handleClick() {
     if (!onValidate()) return
     setConfirming(true)
-    setTimeout(() => { setConfirming(false); onConfirm() }, 600)
+    confirmTimer.current = setTimeout(() => { setConfirming(false); onConfirm() }, 600)
   }
 
   return (
     <motion.button
+      type="button"
       onClick={handleClick}
       disabled={confirming}
       animate={{ scale: confirming ? 0.96 : 1, backgroundColor: confirming ? '#3a3a38' : '#1a1a18' }}

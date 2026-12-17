@@ -54,6 +54,7 @@ import { searchField } from './search-field'
 import { sectionHeading } from './section-heading'
 import { strengthMeter } from './strength-meter'
 import { segmentedControl } from './segmented-control'
+import { select } from './select'
 import { sidebar } from './sidebar'
 import { skeleton } from './skeleton'
 import { slider } from './slider'
@@ -79,7 +80,7 @@ export const SPECS: readonly MatrixSpec[] = [
   cornerMarkers, cube, dataTable, table_, dateRangePicker, drawer, emptyState, footer, funnelChart,
   gauge, heatGrid, iconButton, input, item, logoCloud, marquee, mediaCard, message,
   metricChart, musicPlayer, navItem, navbar, nodes, orb, panelHeader, panelMenu, paymentCard, planet, popover,
-  pricingCard, progressBar, promptInput, radarChart, radio, searchField, sectionHeading, segmentedControl, sidebar, skeleton, slider, spinner,
+  pricingCard, progressBar, promptInput, radarChart, radio, searchField, sectionHeading, segmentedControl, select, sidebar, skeleton, slider, spinner,
   statTile, stepper, strengthMeter, suggestion, tabs, tag, textarea, toggle, tool, tooltip, topBar, trendChart, userCard,
   userMenu, waveform,
 ]

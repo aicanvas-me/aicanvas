@@ -237,6 +237,7 @@ function SingleCard({ card, stack, isDark, isFront, frontIndex, onCycle }: Singl
           {card.rate}
         </span>
         <motion.button
+          type="button"
           onClick={(e) => { e.stopPropagation(); setBookmarked(b => !b) }}
           whileTap={{ scale: 1.3 }}
           transition={{ type: 'spring', stiffness: 400, damping: 18 }}
@@ -263,6 +264,7 @@ function SingleCard({ card, stack, isDark, isFront, frontIndex, onCycle }: Singl
           {card.title}
         </h3>
         <motion.button
+          type="button"
           onClick={(e) => { e.stopPropagation(); if (isFront) onCycle() }}
           whileTap={isFront ? { scale: 0.9 } : {}}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
@@ -306,6 +308,7 @@ function SingleCard({ card, stack, isDark, isFront, frontIndex, onCycle }: Singl
           </div>
         </div>
         <motion.button
+          type="button"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}

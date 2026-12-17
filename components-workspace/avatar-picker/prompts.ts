@@ -159,7 +159,7 @@ div ref={containerRef} className="relative flex min-h-screen w-full select-none 
       style={{ height: 5, borderRadius: 3 }}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
   div style={{ height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-    [if selectedId !== null] motion.button key="confirmed" initial={{ opacity: 0, scale: 0.88, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} onClick={() => setSelectedId(null)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#2DD4BF', borderRadius: 20, padding: '7px 18px', border: 'none', cursor: 'pointer' }}
+    [if selectedId !== null] motion.button type="button" key="confirmed" initial={{ opacity: 0, scale: 0.88, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} onClick={() => setSelectedId(null)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#2DD4BF', borderRadius: 20, padding: '7px 18px', border: 'none', cursor: 'pointer' }}
       Check size={13} weight="bold" color="#0f2e2b"
       span style={{ fontSize: 11, fontWeight: 700, color: '#0f2e2b', letterSpacing: '0.07em', textTransform: 'uppercase', fontFamily: 'var(--font-sans, sans-serif)' }}   → {PHOTOS.find(p => p.id === selectedId)?.name} Selected
     [else] motion.p key="hint" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="text-[#21211F] dark:text-white/35" style={{ margin: 0, fontSize: 11, fontFamily: 'var(--font-sans, sans-serif)', letterSpacing: '0.05em' }}   → swipe to browse

@@ -56,6 +56,7 @@ export const COMPONENT_COUNTS: Record<string, { variants: number; states: number
   'pricing-card': { variants: 3, states: 0 },
   'strength-meter': { variants: 3, states: 0 },
   'segmented-control': { variants: 5, states: 0 },
+  'select': { variants: 5, states: 3 },
   'sidebar': { variants: 5, states: 0 },
   'skeleton': { variants: 2, states: 0 },
   'slider': { variants: 5, states: 3 },

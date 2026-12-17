@@ -206,6 +206,7 @@ export default function GlassProgress() {
         </motion.div>
 
         <motion.button
+          type="button"
           onClick={replay}
           whileHover={{ scale: 1.12, background: 'rgba(255,255,255,0.12)' }}
           whileTap={{ scale: 0.9, rotate: -90 }}

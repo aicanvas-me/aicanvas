@@ -83,6 +83,7 @@ function NavItemRow({
       </AnimatePresence>
 
       <motion.button
+        type="button"
         onClick={onActivate}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -190,6 +191,7 @@ export default function GlassSidebar() {
 
           <div className={`flex w-full items-center ${isOpen ? 'justify-start px-1' : 'justify-center'}`}>
             <motion.button
+              type="button"
               onClick={toggle}
               onMouseEnter={() => setToggleHovered(true)}
               onMouseLeave={() => setToggleHovered(false)}

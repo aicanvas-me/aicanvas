@@ -8,9 +8,11 @@ const SPEC = `Create \`components-workspace/signature-pad/index.tsx\`. Export a 
 
 ## Pattern
 
-This is a **button-morphs-into-modal** pattern (same family as new-project-modal / voice-chat-pill). User clicks the trigger pill → pill scales to 0 + opacity 0 while a fixed-position card morphs from the pill's bounding rect into a centered 480px-wide modal. On Save: button morphs to a check, then the whole modal collapses back to the pill.
+This is a **button-morphs-into-modal** pattern (same family as new-project-modal / voice-chat-pill). User clicks the trigger pill → pill scales to 0.85 + opacity 0 while a fixed-position card morphs from the pill's bounding rect into a centered 480px-wide modal. On Save: button morphs to a check, then the whole modal collapses back to the pill.
 
 State at the top level: \`open\` (bool), \`origin\` (\`{x, y, w, h} | null\`, the captured \`getBoundingClientRect()\` of the pill on click), \`closeRect\` (\`ButtonRect | null\`, default \`null\`, with \`type ButtonRect = { x: number; y: number; w: number; h: number }\`, the pill's current rect re-measured in \`close()\`), \`isDark\` (bool), \`savedSignature\` (\`SavedSignature | null\`, default \`null\`, with \`type SavedSignature = { strokes: Stroke[]; size: { w: number; h: number } }\`). Modal is a child component that unmounts on close. It is rendered inside \`<AnimatePresence custom={closeRect}>\` as \`<ModalCard key="modal" origin={origin} initialStrokes={savedSignature?.strokes ?? []} onSave={(strokes, size) => setSavedSignature({ strokes, size })} onClose={close} />\` and seeds its own state from the saved strokes: \`strokesRef = useRef<Stroke[]>(initialStrokes.map(stroke => stroke.map(point => ({ ...point }))))\` (a deep copy, so drawing or Clear never touches the saved signature until Save) and \`hasInk = useState(initialStrokes.some(stroke => stroke.length > 0))\`. A reopened modal therefore shows the saved signature, ready to edit or clear; closing without Save keeps the last saved signature.
+
+Every button in the component carries \`type="button"\`, so none of them submits a form around it.
 
 ---
 
@@ -24,7 +26,7 @@ State at the top level: \`open\` (bool), \`origin\` (\`{x, y, w, h} | null\`, th
 
 **Box shadow:** \`0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1)\`.
 
-**Animation:** \`animate={{ opacity: open ? 0 : 1, scale: open ? 0.85 : 1, backgroundColor }}\`. When open: \`transition={{ duration: 0.18 }}\` and \`pointerEvents: 'none'\`. When closed: spring stiffness 400 damping 28. \`whileHover={{ scale: 1.03, backgroundColor: hover }}\`, \`whileTap={{ scale: 0.97 }}\`.
+**Animation:** \`animate={{ opacity: open ? 0 : 1, scale: open ? 0.85 : 1, backgroundColor }}\`. When open: \`transition={{ duration: 0.18 }}\` and \`pointerEvents: 'none'\`, and \`tabIndex={open ? -1 : 0}\` takes the hidden pill out of the tab order. When closed: spring stiffness 400 damping 28. \`whileHover={{ scale: 1.03, backgroundColor: hover }}\`, \`whileTap={{ scale: 0.97 }}\`.
 
 **Layout:** \`flex items-center gap-3 py-2 pl-2 pr-5 font-sans text-[15px] font-semibold\`. Children:
 1. Icon tile: \`flex size-9 shrink-0 items-center justify-center rounded-full\`. \`<Signature size={18} />\` inside, an AI Canvas icon (\`@/components/icons/signature\`), Line style, Regular weight. Install each icon with \`npx shadcn@latest add https://aicanvas.me/r/icon-<name>.json\`.
@@ -73,7 +75,7 @@ function SignaturePreview({ signature }: { signature: SavedSignature }) {
 
 **On click:** capture \`buttonRef.getBoundingClientRect()\` into \`origin\`, then \`setOpen(true)\`.
 
-**On close:** \`close()\` re-measures the pill into \`closeRect\` before \`setOpen(false)\`. The pill can change width while the modal is open (the first Save swaps the long label for the narrow preview), so \`origin\` is stale by then. The pill sits at \`scale: 0.85\` while open, so \`getBoundingClientRect()\` is the scaled box; \`offsetWidth\`/\`offsetHeight\` give the unscaled size, centred on that box, which is the rect the pill returns to:
+**On close:** \`close()\` re-measures the pill into \`closeRect\` before \`setOpen(false)\`. The pill can change width while the modal is open (the first Save swaps the long label for the narrow preview), so \`origin\` is stale by then. The pill sits at \`scale: 0.85\` while open, so \`getBoundingClientRect()\` is the scaled box; \`offsetWidth\`/\`offsetHeight\` give the unscaled size, centred on that box, which is the rect the pill returns to. It ends by giving focus back to the pill, with \`preventScroll\` so the page does not jump:
 \`\`\`tsx
 function close() {
   const button = buttonRef.current
@@ -84,6 +86,7 @@ function close() {
     setCloseRect({ x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h })
   }
   setOpen(false)
+  button?.focus({ preventScroll: true })
 }
 \`\`\`
 
@@ -132,6 +135,48 @@ variants={{
 - \`transition\`: \`default: MORPH\` (\`{ type:'spring', stiffness:320, damping:30, mass:1 }\`); \`borderRadius: { duration: 0.32, ease: [0.32, 0.72, 0.34, 1] }\`; \`opacity: { duration: 0.18 }\`.
 - Style: \`borderRadius: 28\`, \`willChange: 'transform, border-radius'\`, \`backgroundColor: surfaceBg\`, \`boxShadow: '0px 16px 56px rgba(0,0,0,0.18)'\`.
 - Class: \`w-full max-w-[480px] px-6 pb-6 pt-6\`.
+- Dialog semantics: \`ref={surfaceRef}\`, \`inert={!isPresent}\` (Tab never enters the card while it animates out), \`role="dialog"\`, \`aria-modal="true"\`, \`aria-labelledby="signature-pad-title"\`, \`tabIndex={-1}\`.
+
+**Keyboard**: the card takes focus when it opens. While it is open, Tab and Shift+Tab loop through its enabled buttons and never reach the page behind it, and Escape closes. The buttons are looked up on every Tab press because Clear comes and goes and Save is disabled until there is ink. Module-level helper:
+\`\`\`ts
+// Keeps Tab inside the open dialog, also when focus has landed outside it.
+function trapTab(e: KeyboardEvent, dialog: HTMLElement | null) {
+  if (e.key !== 'Tab' || !dialog) return
+  const items = dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
+  const first = items[0]
+  const last = items[items.length - 1]
+  const at = document.activeElement
+  if (!first) return
+  if (!dialog.contains(at) || at === dialog || at === (e.shiftKey ? first : last)) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+  }
+}
+\`\`\`
+In \`ModalCard\`:
+\`\`\`ts
+const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+const isPresent = useIsPresent() // false while the card animates out
+
+useEffect(() => {
+  if (isPresent) setConfirming(false)
+  else clearTimeout(closeTimer.current)
+}, [isPresent])
+
+useEffect(() => {
+  if (!isPresent) return
+  surfaceRef.current?.focus()
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onClose()
+    }
+    trapTab(e, surfaceRef.current)
+  }
+  window.addEventListener('keydown', onKeyDown)
+  return () => window.removeEventListener('keydown', onKeyDown)
+}, [onClose, isPresent])
+\`\`\`
 
 **Inner stagger**: wrap header + canvas + footer in a \`motion.div\` with variants \`{ hidden: { opacity:0 }, show: { opacity:1, transition: { delay:0.18, staggerChildren:0.055 } }, exit: { opacity:0, transition: { duration:0.08 } } }\`, \`initial="hidden" animate="show" exit="exit"\`.
 
@@ -144,10 +189,10 @@ variants={{
 **Left** (\`flex items-start gap-3\`):
 - Icon tile: \`flex size-10 shrink-0 items-center justify-center rounded-full\`, \`backgroundColor: fieldBg\`, \`color: titleColor\`. \`<Signature size={20} />\`.
 - Title block (\`flex flex-col gap-0.5\`):
-  - "Create your digital signature": \`font-sans text-[17px] font-bold leading-tight\`, color \`titleColor\`.
+  - "Create your digital signature", \`id="signature-pad-title"\`: \`font-sans text-[17px] font-bold leading-tight\`, color \`titleColor\`.
   - "Draw using your mouse or finger": \`font-sans text-[13px] font-medium\`, color \`labelColor\`.
 
-**Right**: close button (\`flex size-9 shrink-0 items-center justify-center rounded-full\`), \`backgroundColor: fieldBg\`, \`color: labelColor\`. \`whileHover={{ scale:1.1, backgroundColor: fieldHover }}\`, \`whileTap={{ scale:0.88 }}\`, spring 400/26. \`<X size={16} weight="bold" />\`. \`onClick={onClose}\`.
+**Right**: close button, \`aria-label="Close"\` (\`flex size-9 shrink-0 items-center justify-center rounded-full\`), \`backgroundColor: fieldBg\`, \`color: labelColor\`. \`whileHover={{ scale:1.1, backgroundColor: fieldHover }}\`, \`whileTap={{ scale:0.88 }}\`, spring 400/26. \`<X size={16} weight="bold" />\`. \`onClick={onClose}\`.
 
 ---
 
@@ -223,7 +268,7 @@ A full \`redrawAll\` (replays all strokes from the array) runs after \`setupCanv
 **Save flow:**
 1. \`onClick\` → \`setConfirming(true)\`, then \`onSave(strokesRef.current.map(stroke => stroke.map(point => ({ ...point }))), { ...sizeRef.current })\` hands a copy of the strokes and the canvas size to the parent.
 2. Button label is replaced via \`<AnimatePresence mode="wait">\` with a centered \`<Check size={16} weight="bold" />\` (initial \`{opacity:0,scale:0.5}\`, animate \`{opacity:1,scale:1}\`, exit \`{opacity:0,scale:0.5}\`, spring 400/22). The button itself animates \`scale: 0.96\`.
-3. After ~1100ms, call \`onClose()\`. The modal exit-animates back to the pill, the pill fades back in showing the saved signature preview. \`ModalCard\` unmounts, so the next open starts from \`initialStrokes\`, the saved strokes; Cancel, the X and the backdrop never call \`onSave\`, so they keep the last saved signature.
+3. \`closeTimer.current = setTimeout(() => onClose(), 1100)\`. Closing earlier cancels it, so it can never shut a modal the user has just reopened, and a card reopened before it has faded out gets its buttons back. The modal exit-animates back to the pill, the pill fades back in showing the saved signature preview. \`ModalCard\` unmounts once it has faded out, so the next open starts from \`initialStrokes\`, the saved strokes; Cancel, the X and the backdrop never call \`onSave\`, so they keep the last saved signature.
 
 ---
 
@@ -236,7 +281,7 @@ npm install framer-motion
 Imports:
 \`\`\`ts
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { X } from '@/components/icons/x'
 import { Check } from '@/components/icons/check'
 import { Eraser } from '@/components/icons/eraser'
@@ -256,7 +301,7 @@ const MAX_W = 2.6
 \`\`\`
 
 ## Notes
-- Single root element (no Fragment) so the registry root-detector can read its attributes.
+- Single root element (no Fragment).
 - Hardcoded hex colors throughout. Do NOT import design tokens or a theme provider; the component must be self-contained for copy-paste install.
 - Mobile-friendly: pointer events cover mouse + touch + pen; no fixed widths/heights.`
 

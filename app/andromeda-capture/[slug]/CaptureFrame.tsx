@@ -30,7 +30,7 @@ const ZOOM_OVERRIDES: Record<string, number> = {
       'avatar', 'planet', 'radio', 'spinner', 'tag', 'toggle',
       'artifact', 'burst', 'chart-funnel', 'choice-card', 'collapsible', 'combobox',
       'cube', 'item', 'message', 'nodes', 'orb', 'popover', 'prompt-input',
-      'skeleton', 'strength-meter', 'suggestion', 'tool',
+      'select', 'skeleton', 'strength-meter', 'suggestion', 'tool',
     ].map((slug) => [slug, 1.5]),
   ),
   // A logo band runs off both sides anyway, so it is zoomed further until the

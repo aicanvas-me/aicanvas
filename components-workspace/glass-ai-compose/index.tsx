@@ -56,6 +56,7 @@ function ModelSwitcher({
         const isActive = model.label === activeModel.label
         return (
           <button
+            type="button"
             key={model.label}
             onClick={() => onSelect(model)}
             className="relative z-10 flex cursor-pointer flex-col items-center rounded-lg px-3 py-1.5"
@@ -113,6 +114,7 @@ function ImageThumbnail({
         className="h-full w-full object-cover"
       />
       <motion.button
+        type="button"
         onClick={onRemove}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.85 }}
@@ -298,6 +300,7 @@ export default function GlassAiCompose() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <motion.button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
                   whileHover={reducedMotion ? undefined : { scale: 1.08, background: 'rgba(255, 255, 255, 0.14)' }}
                   whileTap={reducedMotion ? undefined : { scale: 0.88 }}
@@ -328,6 +331,7 @@ export default function GlassAiCompose() {
                 />
 
                 <motion.button
+                  type="button"
                   onClick={() => setWebSearch((v) => !v)}
                   whileHover={reducedMotion ? undefined : { scale: 1.08, background: webSearch ? `${activeModel.color}28` : 'rgba(255, 255, 255, 0.14)' }}
                   whileTap={reducedMotion ? undefined : { scale: 0.88 }}
@@ -367,6 +371,7 @@ export default function GlassAiCompose() {
               </div>
 
               <motion.button
+                type="button"
                 onClick={handleSend}
                 disabled={!canSend}
                 animate={{

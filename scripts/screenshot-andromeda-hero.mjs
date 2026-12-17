@@ -60,6 +60,7 @@ const SCALE = {
   // Shown as a framed screen (HeroFrame), so its scale is set, never fitted.
   drawer: 1.5,
   combobox: 2.6,
+  select: 2.2,
   'date-range-picker': 1.8,
 }
 const LEGACY_SCALE = {
@@ -113,6 +114,10 @@ const INTERACTIONS = LEGACY ? {
   combobox: async (page) => {
     await page.locator('[data-capture-frame] input').first().click()
     await page.keyboard.type('a')
+    await page.waitForTimeout(450)
+  },
+  select: async (page) => {
+    await page.locator('[data-capture-frame] button').first().click()
     await page.waitForTimeout(450)
   },
   tooltip: async (page) => {

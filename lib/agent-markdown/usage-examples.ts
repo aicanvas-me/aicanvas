@@ -609,6 +609,15 @@ const [period, setPeriod] = useState('week');
   onChange={setPeriod}
   options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]}
 />`,
+  'andromeda-pro/select': `import { Select } from '@/components/aicanvas/andromeda-pro/components/Select'
+
+<Select
+  name="region"
+  label="Region"
+  placeholder="Select a region"
+  options={[{ value: 'fra', label: 'Frankfurt' }, { value: 'nrt', label: 'Tokyo' }]}
+  required
+/>`,
   'andromeda-pro/sidebar': `import { useState } from 'react'
 import { Sidebar } from '@/components/aicanvas/andromeda-pro/components/Sidebar'
 import { Compass } from '@/components/icons/compass'

@@ -243,6 +243,7 @@ function TriggerButton({
 
   return (
     <motion.button
+      type="button"
       onClick={onTrigger}
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.90 }}

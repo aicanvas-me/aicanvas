@@ -255,6 +255,7 @@ export default function SlideDeck() {
       <div style={{ display: 'flex', gap: 6, marginTop: 32 }}>
         {SLIDES.map((s, i) => (
           <motion.button
+            type="button"
             key={s.id}
             onClick={() => { if (i !== current) goTo(i, i > current ? 1 : -1) }}
             style={{

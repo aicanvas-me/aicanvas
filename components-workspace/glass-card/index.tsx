@@ -95,6 +95,7 @@ function GlassCardItem({
         <p className="mb-5 text-sm leading-relaxed text-white/40">{subtitle}</p>
 
         <motion.button
+          type="button"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-4 py-3"

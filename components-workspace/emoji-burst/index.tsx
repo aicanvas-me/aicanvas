@@ -140,6 +140,7 @@ export default function EmojiBurst() {
         </AnimatePresence>
 
         <motion.button
+          type="button"
           onClick={explode}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.88 }}

@@ -129,6 +129,7 @@ function NotificationCard({
 
       <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
         <motion.button
+          type="button"
           whileHover={{ scale: 1.2, backgroundColor: 'rgba(255,255,255,0.15)' }}
           whileTap={{ scale: 0.85 }}
           onClick={() => onDismiss(notification.id)}
@@ -193,6 +194,7 @@ export default function GlassNotification() {
           </div>
           {notifications.length < INITIAL_NOTIFICATIONS.length && (
             <motion.button
+              type="button"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               whileHover={{ scale: 1.05 }}
