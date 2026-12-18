@@ -514,9 +514,12 @@ export default function PremiumLicensePage() {
             under a payment that is refunded in full or withdrawn (Sections 7.2
             and 7.4), and named the court for business customers (Section 14).
             Version 1.1 applies to Subscriptions and Lifetime bought from
-            2026-11-10; a Subscription started
-            earlier stays under version 1.0 until we have told its holder about
-            version 1.1 by email with 30 days&apos; notice. The version in
+            2026-11-10 to 2026-12-18; a Subscription started earlier stays
+            under version 1.0 until we have told its holder about version 1.1
+            by email with 30 days&apos; notice. Version 1.2 applies to
+            Subscriptions and Lifetime bought from 2026-12-19; one bought
+            earlier stays under the version it had until we have told its
+            holder about version 1.2 by email with 30 days&apos; notice. The version in
             force for a given Installed Component is the version that applied
             to your Subscription when you installed it. A later
             version will not retroactively reduce the perpetual licence you

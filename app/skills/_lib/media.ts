@@ -1,4 +1,4 @@
-// One base for every film and poster on R2; v1 is immutable, a changed file means a v2 prefix.
+// whoosh films and posters on R2; v1 is immutable, a changed file means a v2 prefix.
 export const SKILLS_MEDIA_BASE = 'https://pub-110c83a6ed20459da515832c8bdb50c7.r2.dev/skills/whoosh/v1'
 
 const at = (file: string) => `${SKILLS_MEDIA_BASE}/${file}`

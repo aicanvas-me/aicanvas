@@ -84,7 +84,7 @@ export const MEMORYHD: SkillEntry = {
   worksWith: ['Claude Code'],
 }
 
-// Its own page at /skills/icons; not in ENTRIES until the skills index lists both skills.
+// Its own page at /skills/icons, not /skills/<slug>.
 export const ICONS: SkillEntry = {
   slug: 'aicanvas-icons',
   path: '/skills/icons',
