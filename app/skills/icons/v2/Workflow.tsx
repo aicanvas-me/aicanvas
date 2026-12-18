@@ -10,6 +10,7 @@ import { File } from '@/app/_icons/icons/file'
 import { PenTool } from '@/app/_icons/icons/pen-tool'
 import { Search } from '@/app/_icons/icons/search'
 import { SectionHead } from '../../../components/PageKit'
+import { Reveal } from '../../../home/Reveal'
 import { FileClock } from '../FileClock'
 import { DIM, EASE, INK, MONO, SURFACE, Tile, gridBackground, useStage } from './kit'
 
@@ -143,38 +144,40 @@ export function Workflow() {
                   lit ? 'border-sand-300 opacity-100 dark:border-sand-700' : 'border-transparent opacity-50'
                 }`}
               >
-                <p className={`px-1 pb-2 ${MONO} ${DIM}`}>Case {n + 1}</p>
-                <div className={`grid ${ROW}`}>
-                  <div className={CELL}>
-                    <Label i={0} />
-                    <p className={`rounded-card rounded-bl-sm bg-sand-100 px-3 py-2 text-[14px] leading-snug dark:bg-sand-900 ${INK}`}>
-                      {c.ask}
-                    </p>
+                <Reveal delay={n * 0.1}>
+                  <p className={`px-1 pb-2 ${MONO} ${DIM}`}>Case {n + 1}</p>
+                  <div className={`grid ${ROW}`}>
+                    <div className={CELL}>
+                      <Label i={0} />
+                      <p className={`rounded-card rounded-bl-sm bg-sand-100 px-3 py-2 text-[14px] leading-snug dark:bg-sand-900 ${INK}`}>
+                        {c.ask}
+                      </p>
+                    </div>
+                    <Link on={seen} still={still} delay={delay(0)} />
+                    <div className={CELL}>
+                      <Label i={1} />
+                      <p className={`flex items-center gap-2 text-sm font-semibold ${INK}`}>
+                        <Search size={16} className={DIM} />
+                        1,000+ icons
+                      </p>
+                      <p className={`flex items-center gap-2 ${MONO} ${DIM}`}>{c.found}</p>
+                    </div>
+                    <Link on={seen} still={still} delay={delay(1)} />
+                    <div className={CELL}>
+                      <Label i={2} />
+                      <span className="shrink-0">{c.pic}</span>
+                      <p className={`text-sm font-semibold ${INK}`}>{c.does}</p>
+                    </div>
+                    <Link on={seen} still={still} delay={delay(2)} />
+                    <div className={CELL}>
+                      <Label i={3} />
+                      <p className={`flex items-start gap-2 text-sm ${INK}`}>
+                        <Check size={16} className="mt-0.5 shrink-0 text-success" />
+                        {c.get}
+                      </p>
+                    </div>
                   </div>
-                  <Link on={seen} still={still} delay={delay(0)} />
-                  <div className={CELL}>
-                    <Label i={1} />
-                    <p className={`flex items-center gap-2 text-sm font-semibold ${INK}`}>
-                      <Search size={16} className={DIM} />
-                      1,000+ icons
-                    </p>
-                    <p className={`flex items-center gap-2 ${MONO} ${DIM}`}>{c.found}</p>
-                  </div>
-                  <Link on={seen} still={still} delay={delay(1)} />
-                  <div className={CELL}>
-                    <Label i={2} />
-                    <span className="shrink-0">{c.pic}</span>
-                    <p className={`text-sm font-semibold ${INK}`}>{c.does}</p>
-                  </div>
-                  <Link on={seen} still={still} delay={delay(2)} />
-                  <div className={CELL}>
-                    <Label i={3} />
-                    <p className={`flex items-start gap-2 text-sm ${INK}`}>
-                      <Check size={16} className="mt-0.5 shrink-0 text-success" />
-                      {c.get}
-                    </p>
-                  </div>
-                </div>
+                </Reveal>
               </li>
             )
           })}

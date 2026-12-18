@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { buttonClasses } from '../../../components/buttonClasses'
 import { SectionHead } from '../../../components/PageKit'
+import { Reveal } from '../../../home/Reveal'
 import { ICON_CATEGORIES, ICON_CATEGORY_COUNTS } from '../../../icons/_lib/categories'
 import { icons, readLineIcons } from '../../../icons/_lib/server-data'
 import { Marquee } from './Marquee'
@@ -59,10 +60,10 @@ export async function LibraryWall() {
         title="1,000+ icons come with it."
         sub="Every icon in four styles, with its name, meanings and parts, so your agent finds the right one before it makes anything."
       />
-      <div className="mt-10">
+      <Reveal y={16} className="mt-10">
         <Marquee rows={wall(cats)} />
-      </div>
-      <div className="mt-8 space-y-2 px-4 sm:mt-10">
+      </Reveal>
+      <Reveal delay={0.1} className="mt-8 space-y-2 px-4 sm:mt-10">
         {[SHOWN.slice(0, 7), SHOWN.slice(7)].map((row, r) => (
           <div key={r} className="flex flex-wrap justify-center gap-2">
             {row.map(([slug, label]) => (
@@ -73,13 +74,13 @@ export async function LibraryWall() {
             ))}
           </div>
         ))}
-      </div>
-      <div className="mt-8 flex justify-center">
+      </Reveal>
+      <Reveal delay={0.2} className="mt-8 flex justify-center">
         <Link href="/icons" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
           Browse all 1,000+ icons
           <ArrowRight size={14} />
         </Link>
-      </div>
+      </Reveal>
     </section>
   )
 }

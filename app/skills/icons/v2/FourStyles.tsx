@@ -99,6 +99,7 @@ import { HeadphonesDuotone } from '@/app/_icons/icons/headphones-duotone'
 import { HeadphonesSolid } from '@/app/_icons/icons/headphones-solid'
 import { HeadphonesSolidDuotone } from '@/app/_icons/icons/headphones-solid-duotone'
 import { SectionHead } from '../../../components/PageKit'
+import { Reveal } from '../../../home/Reveal'
 import { INK, SURFACE } from './kit'
 
 type Icon = ComponentType<IconProps>
@@ -157,7 +158,7 @@ function Stack({ four, at }: { four: Four; at: number }) {
     <>
       {four.map((I, i) => (
         <span key={i} className="absolute inset-0 transition-opacity duration-[250ms]" style={{ opacity: i === at ? 1 : 0 }}>
-          <I size="100%" />
+          <I size="100%" weight="thin" />
         </span>
       ))}
     </>
@@ -175,7 +176,7 @@ export function FourStyles() {
         title="Drawn once in line. Four matching styles in seconds."
         sub="Your agent draws and shows you the line style. The tools build duotone, solid and solid duotone from that same drawing, so all four match, and a fix to the drawing fixes every style. Ask for another style and it is already there."
       />
-      <div className="mt-10">
+      <Reveal className="mt-10">
         <div
           role="group"
           aria-label="Icon style"
@@ -197,18 +198,19 @@ export function FourStyles() {
             </button>
           ))}
         </div>
+      </Reveal>
 
-        <div className="mt-8 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8 lg:gap-3">
-          {WALL.map((four, i) => (
-            <span
-              key={i}
-              className={`relative aspect-square overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
-            >
-              <Keylines />
-              <Stack four={four} at={at} />
-            </span>
-          ))}
-        </div>
+      <div className="mx-auto mt-8 grid max-w-4xl grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8 lg:gap-3">
+        {WALL.map((four, i) => (
+          <Reveal
+            key={i}
+            delay={(i % 8) * 0.04 + Math.floor(i / 8) * 0.08}
+            className={`relative aspect-square overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
+          >
+            <Keylines />
+            <Stack four={four} at={at} />
+          </Reveal>
+        ))}
       </div>
     </section>
   )
