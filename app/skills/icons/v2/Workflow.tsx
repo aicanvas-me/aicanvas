@@ -98,7 +98,9 @@ function Label({ i }: { i: number }) {
 export function Workflow() {
   const { ref, seen, live, still } = useStage<HTMLDivElement>()
   const [active, setActive] = useState(0)
-  const cycling = live && !still
+  const [inside, setInside] = useState(false)
+  // A mouse in the section stops the cycle; the row under it is the lit one.
+  const cycling = live && !still && !inside
 
   useEffect(() => {
     if (!cycling) return
@@ -107,7 +109,13 @@ export function Workflow() {
   }, [cycling])
 
   return (
-    <section id="how" aria-labelledby="icons-how" className="mx-auto mt-20 max-w-6xl scroll-mt-24 sm:mt-32">
+    <section
+      id="how"
+      aria-labelledby="icons-how"
+      className="mx-auto mt-20 max-w-6xl scroll-mt-24 sm:mt-32"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setInside(true)}
+      onPointerLeave={() => setInside(false)}
+    >
       <SectionHead
         id="icons-how"
         eyebrow="How it works"
@@ -130,6 +138,7 @@ export function Workflow() {
             return (
               <li
                 key={c.ask}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(n)}
                 className={`rounded-section border border-dashed p-3 transition-[opacity,border-color] duration-300 ${
                   lit ? 'border-sand-300 opacity-100 dark:border-sand-700' : 'border-transparent opacity-50'
                 }`}
