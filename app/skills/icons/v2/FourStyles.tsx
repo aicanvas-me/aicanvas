@@ -50,6 +50,54 @@ import { User } from '@/app/_icons/icons/user'
 import { UserDuotone } from '@/app/_icons/icons/user-duotone'
 import { UserSolid } from '@/app/_icons/icons/user-solid'
 import { UserSolidDuotone } from '@/app/_icons/icons/user-solid-duotone'
+import { ShieldCheck } from '@/app/_icons/icons/shield-check'
+import { ShieldCheckDuotone } from '@/app/_icons/icons/shield-check-duotone'
+import { ShieldCheckSolid } from '@/app/_icons/icons/shield-check-solid'
+import { ShieldCheckSolidDuotone } from '@/app/_icons/icons/shield-check-solid-duotone'
+import { House } from '@/app/_icons/icons/house'
+import { HouseDuotone } from '@/app/_icons/icons/house-duotone'
+import { HouseSolid } from '@/app/_icons/icons/house-solid'
+import { HouseSolidDuotone } from '@/app/_icons/icons/house-solid-duotone'
+import { Camera } from '@/app/_icons/icons/camera'
+import { CameraDuotone } from '@/app/_icons/icons/camera-duotone'
+import { CameraSolid } from '@/app/_icons/icons/camera-solid'
+import { CameraSolidDuotone } from '@/app/_icons/icons/camera-solid-duotone'
+import { ImageIcon } from '@/app/_icons/icons/image'
+import { ImageDuotone } from '@/app/_icons/icons/image-duotone'
+import { ImageSolid } from '@/app/_icons/icons/image-solid'
+import { ImageSolidDuotone } from '@/app/_icons/icons/image-solid-duotone'
+import { Music } from '@/app/_icons/icons/music'
+import { MusicDuotone } from '@/app/_icons/icons/music-duotone'
+import { MusicSolid } from '@/app/_icons/icons/music-solid'
+import { MusicSolidDuotone } from '@/app/_icons/icons/music-solid-duotone'
+import { Trophy } from '@/app/_icons/icons/trophy'
+import { TrophyDuotone } from '@/app/_icons/icons/trophy-duotone'
+import { TrophySolid } from '@/app/_icons/icons/trophy-solid'
+import { TrophySolidDuotone } from '@/app/_icons/icons/trophy-solid-duotone'
+import { Palette } from '@/app/_icons/icons/palette'
+import { PaletteDuotone } from '@/app/_icons/icons/palette-duotone'
+import { PaletteSolid } from '@/app/_icons/icons/palette-solid'
+import { PaletteSolidDuotone } from '@/app/_icons/icons/palette-solid-duotone'
+import { Gift } from '@/app/_icons/icons/gift'
+import { GiftDuotone } from '@/app/_icons/icons/gift-duotone'
+import { GiftSolid } from '@/app/_icons/icons/gift-solid'
+import { GiftSolidDuotone } from '@/app/_icons/icons/gift-solid-duotone'
+import { MapPin } from '@/app/_icons/icons/map-pin'
+import { MapPinDuotone } from '@/app/_icons/icons/map-pin-duotone'
+import { MapPinSolid } from '@/app/_icons/icons/map-pin-solid'
+import { MapPinSolidDuotone } from '@/app/_icons/icons/map-pin-solid-duotone'
+import { Globe } from '@/app/_icons/icons/globe'
+import { GlobeDuotone } from '@/app/_icons/icons/globe-duotone'
+import { GlobeSolid } from '@/app/_icons/icons/globe-solid'
+import { GlobeSolidDuotone } from '@/app/_icons/icons/globe-solid-duotone'
+import { Compass } from '@/app/_icons/icons/compass'
+import { CompassDuotone } from '@/app/_icons/icons/compass-duotone'
+import { CompassSolid } from '@/app/_icons/icons/compass-solid'
+import { CompassSolidDuotone } from '@/app/_icons/icons/compass-solid-duotone'
+import { Headphones } from '@/app/_icons/icons/headphones'
+import { HeadphonesDuotone } from '@/app/_icons/icons/headphones-duotone'
+import { HeadphonesSolid } from '@/app/_icons/icons/headphones-solid'
+import { HeadphonesSolidDuotone } from '@/app/_icons/icons/headphones-solid-duotone'
 import { SectionHead } from '../../../components/PageKit'
 import { INK, SURFACE } from './kit'
 
@@ -60,17 +108,29 @@ const STYLES = ['Line', 'Duotone', 'Solid', 'Solid duotone'] as const
 
 const WALL: Four[] = [
   [FileCheck, FileCheckDuotone, FileCheckSolid, FileCheckSolidDuotone],
+  [ShieldCheck, ShieldCheckDuotone, ShieldCheckSolid, ShieldCheckSolidDuotone],
   [FolderClock, FolderClockDuotone, FolderClockSolid, FolderClockSolidDuotone],
+  [House, HouseDuotone, HouseSolid, HouseSolidDuotone],
   [Lightbulb, LightbulbDuotone, LightbulbSolid, LightbulbSolidDuotone],
+  [Camera, CameraDuotone, CameraSolid, CameraSolidDuotone],
   [Bell, BellDuotone, BellSolid, BellSolidDuotone],
+  [ImageIcon, ImageDuotone, ImageSolid, ImageSolidDuotone],
   [Sparkles, SparklesDuotone, SparklesSolid, SparklesSolidDuotone],
+  [Music, MusicDuotone, MusicSolid, MusicSolidDuotone],
   [Star, StarDuotone, StarSolid, StarSolidDuotone],
+  [Trophy, TrophyDuotone, TrophySolid, TrophySolidDuotone],
   [Lock, LockDuotone, LockSolid, LockSolidDuotone],
+  [Palette, PaletteDuotone, PaletteSolid, PaletteSolidDuotone],
   [User, UserDuotone, UserSolid, UserSolidDuotone],
+  [Gift, GiftDuotone, GiftSolid, GiftSolidDuotone],
   [Mail, MailDuotone, MailSolid, MailSolidDuotone],
+  [MapPin, MapPinDuotone, MapPinSolid, MapPinSolidDuotone],
   [Calendar, CalendarDuotone, CalendarSolid, CalendarSolidDuotone],
+  [Globe, GlobeDuotone, GlobeSolid, GlobeSolidDuotone],
   [Gear, GearDuotone, GearSolid, GearSolidDuotone],
+  [Compass, CompassDuotone, CompassSolid, CompassSolidDuotone],
   [Rocket, RocketDuotone, RocketSolid, RocketSolidDuotone],
+  [Headphones, HeadphonesDuotone, HeadphonesSolid, HeadphonesSolidDuotone],
 ]
 
 // The 24 unit drawing template, the tile is the icon's canvas: the 2 unit padding,
@@ -138,7 +198,7 @@ export function FourStyles() {
           ))}
         </div>
 
-        <div className="mt-8 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
+        <div className="mt-8 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8 lg:gap-3">
           {WALL.map((four, i) => (
             <span
               key={i}
