@@ -9,7 +9,7 @@ import { FileCheck } from '@/app/_icons/icons/file-check'
 import { FileCheckDuotone } from '@/app/_icons/icons/file-check-duotone'
 import { FileCheckSolid } from '@/app/_icons/icons/file-check-solid'
 import { FileCheckSolidDuotone } from '@/app/_icons/icons/file-check-solid-duotone'
-import { Lightbulb } from '@/app/_icons/icons/lightbulb'
+import { FolderOpen } from '@/app/_icons/icons/folder-open'
 import { Lock } from '@/app/_icons/icons/lock'
 import { Search } from '@/app/_icons/icons/search'
 import { SectionHead } from '../../../components/PageKit'
@@ -114,7 +114,7 @@ function DrawArt() {
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       <div className={`relative h-48 w-48 rounded-card border border-sand-200 dark:border-sand-800 ${STRONG}`} style={GRID}>
-        <Lightbulb size={192} weight="thin" className="absolute inset-0" />
+        <FolderOpen size={192} weight="thin" className="absolute inset-0" />
       </div>
     </div>
   )
