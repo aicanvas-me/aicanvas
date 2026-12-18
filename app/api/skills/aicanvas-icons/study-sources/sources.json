@@ -1,0 +1,40 @@
+{
+ "sources": [
+  {
+   "label": "set 1",
+   "index": "https://data.jsdelivr.com/v1/packages/npm/iconoir@7.12.2?structure=flat",
+   "prefix": "/icons/regular/",
+   "svg": "https://cdn.jsdelivr.net/npm/iconoir@7.12.2/icons/regular/{name}.svg"
+  },
+  {
+   "label": "set 2",
+   "index": "https://data.jsdelivr.com/v1/packages/npm/lucide-static@1.84.0?structure=flat",
+   "prefix": "/icons/",
+   "svg": "https://cdn.jsdelivr.net/npm/lucide-static@1.84.0/icons/{name}.svg"
+  },
+  {
+   "label": "set 3",
+   "index": "https://data.jsdelivr.com/v1/packages/npm/@tabler/icons@3.53.0?structure=flat",
+   "prefix": "/icons/outline/",
+   "svg": "https://cdn.jsdelivr.net/npm/@tabler/icons@3.53.0/icons/outline/{name}.svg"
+  },
+  {
+   "label": "set 4",
+   "index": "https://data.jsdelivr.com/v1/packages/npm/@phosphor-icons/core@2.1.1?structure=flat",
+   "prefix": "/assets/regular/",
+   "svg": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/{name}.svg"
+  },
+  {
+   "label": "set 5",
+   "index": "https://data.jsdelivr.com/v1/packages/npm/heroicons@2.2.0?structure=flat",
+   "prefix": "/24/outline/",
+   "svg": "https://cdn.jsdelivr.net/npm/heroicons@2.2.0/24/outline/{name}.svg"
+  },
+  {
+   "label": "set 6",
+   "index": "https://data.jsdelivr.com/v1/packages/npm/feather-icons@4.29.2?structure=flat",
+   "prefix": "/dist/icons/",
+   "svg": "https://cdn.jsdelivr.net/npm/feather-icons@4.29.2/dist/icons/{name}.svg"
+  }
+ ]
+}

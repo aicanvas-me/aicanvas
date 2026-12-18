@@ -89,7 +89,7 @@ const SKILLS = {
   'aicanvas-icons': {
     title: 'AI Canvas Icons',
     summary: 'the 1,009 AI Canvas icons, plus new ones built or drawn to match, exported as React or SVG',
-    after: 'Finding and exporting icons work offline right away. The first new icon runs a one-time setup that installs three drawing packages into a per-user cache. It needs Node 20.3+.',
+    after: 'Finding and exporting icons work offline right away. The first new icon runs a one-time setup that installs three drawing packages and what they need into a per-user cache. It needs Node 20.3+.',
     path: 'icons',
   },
 } as const

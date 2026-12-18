@@ -437,16 +437,18 @@ export default function PremiumLicensePage() {
           <h2 className={HEADING}>12. Skills</h2>
           <p className={BODY}>
             <strong className={STRONG}>12.1</strong>{' '}
-            A Skill (such as whoosh) is a Premium Component. An Installed
-            Skill gets the perpetual licence in Section 3, like any Installed
-            Component.
+            A Skill (such as whoosh or AI Canvas Icons) is a Premium
+            Component. An Installed Skill gets the perpetual licence in
+            Section 3, like any Installed Component.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.2</strong>{' '}
-            What you make with a Skill is yours. Videos, images and other
-            output it renders are not Premium Components. You may use, publish
-            and sell them, for yourself or for clients, without credit to us,
-            and they stay yours after your Subscription ends.
+            What you make with a Skill is yours. Videos, images, new icons and
+            other output you make with it are not Premium Components, and we
+            claim no rights in them. You may use, publish and sell them, for
+            yourself or for clients, without credit to us, and they stay yours
+            after your Subscription ends. Section 12.7 says what this does not
+            cover for AI Canvas Icons.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.3</strong>{' '}
@@ -457,21 +459,39 @@ export default function PremiumLicensePage() {
             <strong className={STRONG}>12.4</strong>{' '}
             You may not redistribute, publish, resell or share an Installed
             Skill, or a changed copy of it, in whole or in a substantial part.
-            That includes putting it in a repository others can read, or inside
-            a template, course or another skill. Section 4 applies.
+            That includes putting it in a repository others can read, or
+            inside a template, course or another skill. Section 4 applies.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.5</strong>{' '}
             Parts made by others keep their own licences, listed in the
             Skill&apos;s <code>THIRD_PARTY_NOTICES.md</code>. For whoosh:
             three.js and matter-js (MIT), and Playwright (Apache-2.0), which
-            setup installs. whoosh ships no audio. This License takes nothing
+            setup installs. whoosh ships no audio. For AI Canvas Icons:
+            canvaskit-wasm (BSD-3-Clause), fit-curve (MIT) and sharp
+            (Apache-2.0) with libvips (LGPL-3.0-or-later), which setup
+            installs; it ships no code by others. This License takes nothing
             away from what those licences allow.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.6</strong>{' '}
             When your Subscription ends, the versions you installed keep
             working. You stop receiving updates and new Skills.
+          </p>
+          <p className={BODY}>
+            <strong className={STRONG}>12.7</strong>{' '}
+            AI Canvas Icons. Section 12.2 covers the new icons you build or
+            draw with the Skill. It does not cover our own material that the
+            Skill puts in your project: (a) an icon of the AI Canvas library
+            added unchanged is licensed like the same icon taken from
+            aicanvas.me: a Line icon under Section 11, a Duotone, Solid or
+            Solid duotone icon as an Installed Component under Sections 3 to
+            5; (b) the <code>IconBase.tsx</code> file a React export adds is
+            licensed under Section 11, and you may ship it together with your
+            own icons; (c) you may not use the Skill to rebuild the AI Canvas
+            icons, or a set made mostly of their parts, and offer it as an
+            icon library (Section 4). Library icons you added while your
+            Subscription was active stay licensed this way after it ends.
           </p>
         </section>
 

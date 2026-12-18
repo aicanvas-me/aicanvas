@@ -35,7 +35,7 @@ const jsonLd = [
     name: ICONS.name,
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'AI agent skill',
-    operatingSystem: 'macOS, Windows, Linux',
+    operatingSystem: 'macOS',
     softwareRequirements: 'Node 20.3 or newer',
     description: ICONS.body,
     url: PAGE_URL,
@@ -84,11 +84,11 @@ const FAQ: FaqRow[] = [
   },
   {
     q: 'Does it need the internet?',
-    a: 'Finding icons and adding them to your project work offline. The first time you ask for a new icon, your agent installs three drawing packages into a per-user cache, once. When the network is allowed, it also looks at how open-source icon sets draw a concept, to find the picture people expect.',
+    a: 'Finding icons and adding them to your project work offline. The first time you ask for a new icon, your agent installs three drawing packages and what they need into a per-user cache, once. When the network is allowed, it also looks at how open-source icon sets draw a concept, to find the picture people expect.',
   },
   {
     q: 'Does it copy other icon sets?',
-    a: 'No. It may look at open-source sets to learn the common picture of a concept. Their drawings are never copied, traced or stored. Every new icon is built from our parts, in our style.',
+    a: 'No. It may look at open-source sets to learn the common picture of a concept. Their drawings are never copied, traced or kept. Every new icon is built from our parts, in our style.',
   },
   {
     q: 'Will it change files in my project?',
@@ -96,7 +96,7 @@ const FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the icons commercially?',
-    a: 'Yes. A new icon you make with the skill is yours to use, publish and sell, for yourself or for clients, and it stays yours after your subscription ends. Icons from the AI Canvas library keep the licence they have on aicanvas.me. The skill itself may not be shared or resold.',
+    a: 'Yes. A new icon you make with the skill is yours to use, publish and sell, for yourself or for clients, and it stays yours after your subscription ends. Icons from our library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {
