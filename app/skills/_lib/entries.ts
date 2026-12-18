@@ -92,20 +92,20 @@ export const ICONS: SkillEntry = {
   kind: 'Skill',
   status: 'live',
   hook: 'Ask for icons. Get ones that belong.',
-  body: 'Your agent searches our 1,009 icons first. When one is missing, it builds it from the same parts our icons are made of, or draws a new picture in our style. You see every option at real size, light and dark, and only what you pick goes into your project, as React components or SVG files.',
+  body: 'Your agent searches the 1,009 library icons first. When one is missing, it builds it from library parts or draws a fresh one on the same 24-unit grid. You see every option at real size, light and dark, and only what you pick goes into your project, as React components or SVG files.',
   // The skill's own path (SKILL.md, How a request runs), in order.
   points: [
     {
       title: 'Finds what exists',
-      body: 'It searches the library by name, meaning and parts. "Approved document" finds file-check, and an icon we have is used as it is.',
+      body: 'It searches the library by name, meaning and parts. "Approved document" finds file-check, and a library icon is used as it is.',
     },
     {
-      title: 'Builds from our parts',
-      body: 'A file with a clock, a folder with a lock: it puts our own parts together the way our icons already do. It never redraws a part we have.',
+      title: 'Builds from library parts',
+      body: 'A file with a clock, a folder with a lock: it joins library parts the way the library already does, and never redraws a part that exists.',
     },
     {
       title: 'Draws what is new',
-      body: 'For a picture we do not have, it draws two real options in our style, then looks at them again at 16 px and fixes what it sees.',
+      body: 'For a picture the library does not have, it draws two options from scratch in the AI Canvas style, then looks at them again at 16 px and fixes what it sees.',
     },
     {
       title: 'Shows you one page',

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { SectionHead } from '../../components/PageKit'
 import { Reveal } from '../../home/Reveal'
 import { Activity } from '@/app/_icons/icons/activity'
@@ -48,6 +48,7 @@ import { ShieldCheck } from '@/app/_icons/icons/shield-check'
 import { Star } from '@/app/_icons/icons/star'
 import { Tag } from '@/app/_icons/icons/tag'
 import { User } from '@/app/_icons/icons/user'
+import { FileClock } from './FileClock'
 
 const MONO = 'font-mono text-[12px] leading-relaxed'
 const DIM = 'text-sand-600 dark:text-sand-400'
@@ -55,27 +56,6 @@ const INK = 'text-sand-900 dark:text-sand-50'
 const CARD = 'rounded-card border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900'
 
 // ---- the pictures, all drawn from real library icons ----
-
-// The skill's file-clock: the file one unit left and cut round the corner, the clock at `s` on it.
-function FileClock({ size = 24, s = 0.5 }: { size?: number; s?: number }) {
-  const u = size / 24
-  const c = 21 - 9 * s
-  const hole = (9 * s + 1.75) * u
-  const mask = `radial-gradient(circle at ${(c + 1) * u}px ${c * u}px, transparent ${hole}px, #000 ${hole + 0.5}px)`
-  return (
-    <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
-      <span className="absolute inset-0" style={{ transform: `translateX(${-u}px)`, maskImage: mask, WebkitMaskImage: mask }}>
-        <File size={size} />
-      </span>
-      <span
-        className="absolute"
-        style={{ left: (c - 12 * s) * u, top: (c - 12 * s) * u, '--aic-icon-stroke': 1.515 / s } as CSSProperties}
-      >
-        <Clock size={size * s} />
-      </span>
-    </span>
-  )
-}
 
 function Tile({ children, on = false, size = 'h-14 w-14' }: { children: ReactNode; on?: boolean; size?: string }) {
   return (
