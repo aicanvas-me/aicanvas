@@ -16,7 +16,7 @@ import { HERO_FILM, ICONS_FILM } from './_lib/media'
 
 const PAGE_URL = `${SITE_URL}/skills`
 const DESCRIPTION =
-  'Agent skills for Claude Code and Codex: whoosh makes motion-graphics videos, AI Canvas Icons adds icons from a library of 1,000+ and draws the missing ones to match. Included with AI Canvas Premium.'
+  'Agent skills for Claude Code and Codex: AI Canvas Icons adds icons from a library of 1,000+ and draws the missing ones to match, whoosh makes motion-graphics videos. Included with AI Canvas Premium.'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Agent Skills for Claude Code and Codex',
@@ -36,17 +36,6 @@ type Skill = {
 // In page order; a new skill is one more row here.
 const SKILLS: Skill[] = [
   {
-    entry: WHOOSH,
-    href: '/skills/whoosh',
-    job: 'Motion video',
-    film: HERO_FILM,
-    points: [
-      'Real motion blur, physics and 3D.',
-      'Up to 4K at 60 fps, with sound effects.',
-      'A draft to check first, then the final render.',
-    ],
-  },
-  {
     entry: ICONS,
     href: ICONS.path ?? '/skills/icons',
     job: 'Icons',
@@ -55,6 +44,17 @@ const SKILLS: Skill[] = [
       'Searches the 1,000+ library icons first.',
       'Builds or draws a missing icon on the same 24-unit grid.',
       'Adds only the icons you pick, as React or SVG.',
+    ],
+  },
+  {
+    entry: WHOOSH,
+    href: '/skills/whoosh',
+    job: 'Motion video',
+    film: HERO_FILM,
+    points: [
+      'Real motion blur, physics and 3D.',
+      'Up to 4K at 60 fps, with sound effects.',
+      'A draft to check first, then the final render.',
     ],
   },
 ]
@@ -167,13 +167,7 @@ export default function SkillsPage() {
           title="New jobs for your AI agent."
           accent="Install once. Ask in plain words."
           sub="A skill teaches Claude Code or Codex one job. Install it with one command, then ask for what you need. Every skill comes with AI Canvas Premium."
-        >
-          {SKILLS.map((s) => (
-            <a key={s.entry.slug} href={`#${s.entry.slug}`} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
-              {s.entry.name}
-            </a>
-          ))}
-        </PageHero>
+        />
 
         <div className="mx-auto mt-16 max-w-6xl space-y-20 sm:mt-24 sm:space-y-28">
           {SKILLS.map((s, i) => (
