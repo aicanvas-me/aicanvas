@@ -59,8 +59,8 @@ const CASES: Case[] = [
     get: 'two options on one page; the one you pick is added',
   },
   {
-    ask: 'I need a wax seal icon.',
-    found: <>{MISS} not in the library, and no parts for it</>,
+    ask: 'I need a fountain pen icon.',
+    found: <>{MISS} not in the library</>,
     does: 'draws it from scratch with the drawing tools in the skill',
     pic: (
       <span
