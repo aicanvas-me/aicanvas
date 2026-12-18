@@ -73,25 +73,14 @@ const WALL: Four[] = [
   [Rocket, RocketDuotone, RocketSolid, RocketSolidDuotone],
 ]
 
-// Keylines on the icon's own 24 units: circle, square, portrait, landscape, centre and diagonals.
-function Keylines({ size }: { size: number }) {
+// Quiet keyline shapes across the tile: the design area, a circle and a square.
+function Keylines() {
   const line = { stroke: 'currentColor', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' } as const
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      overflow="visible"
-      fill="none"
-      aria-hidden
-      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.12]"
-    >
-      <circle cx="12" cy="12" r="10" {...line} />
-      <circle cx="12" cy="12" r="20" {...line} />
-      <rect x="3" y="3" width="18" height="18" rx="2" {...line} />
-      <rect x="4" y="2" width="16" height="20" rx="2" {...line} />
-      <rect x="2" y="4" width="20" height="16" rx="2" {...line} />
-      <path d="M12 -60V84M-60 12H84M-60 -60L84 84M84 -60L-60 84" {...line} />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="2" strokeDasharray="2 3" {...line} />
+      <circle cx="12" cy="12" r="8" {...line} />
+      <rect x="5" y="5" width="14" height="14" rx="2.5" {...line} />
     </svg>
   )
 }
@@ -149,8 +138,8 @@ export function FourStyles() {
               key={i}
               className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
             >
-              <Keylines size={40} />
-              <Stack four={four} at={at} size={40} />
+              <Keylines />
+              <Stack four={four} at={at} size={44} />
             </span>
           ))}
         </div>
