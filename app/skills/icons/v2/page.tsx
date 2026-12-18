@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { IconsPage } from '../IconsPage'
 import { FourStyles } from './FourStyles'
-import { GridDraw } from './GridDraw'
 import { LibraryWall } from './LibraryWall'
 import { Tools } from './Tools'
 import { Workflow } from './Workflow'
@@ -14,7 +13,6 @@ export default function IconsSkillPageV2() {
     <IconsPage structured={false}>
       <Workflow />
       <LibraryWall />
-      <GridDraw />
       <FourStyles />
       <Tools />
     </IconsPage>

@@ -22,10 +22,6 @@ import { Gear } from '@/app/_icons/icons/gear'
 import { GearDuotone } from '@/app/_icons/icons/gear-duotone'
 import { GearSolid } from '@/app/_icons/icons/gear-solid'
 import { GearSolidDuotone } from '@/app/_icons/icons/gear-solid-duotone'
-import { Heart } from '@/app/_icons/icons/heart'
-import { HeartDuotone } from '@/app/_icons/icons/heart-duotone'
-import { HeartSolid } from '@/app/_icons/icons/heart-solid'
-import { HeartSolidDuotone } from '@/app/_icons/icons/heart-solid-duotone'
 import { Lightbulb } from '@/app/_icons/icons/lightbulb'
 import { LightbulbDuotone } from '@/app/_icons/icons/lightbulb-duotone'
 import { LightbulbSolid } from '@/app/_icons/icons/lightbulb-solid'
@@ -38,6 +34,10 @@ import { Mail } from '@/app/_icons/icons/mail'
 import { MailDuotone } from '@/app/_icons/icons/mail-duotone'
 import { MailSolid } from '@/app/_icons/icons/mail-solid'
 import { MailSolidDuotone } from '@/app/_icons/icons/mail-solid-duotone'
+import { Sparkles } from '@/app/_icons/icons/sparkles'
+import { SparklesDuotone } from '@/app/_icons/icons/sparkles-duotone'
+import { SparklesSolid } from '@/app/_icons/icons/sparkles-solid'
+import { SparklesSolidDuotone } from '@/app/_icons/icons/sparkles-solid-duotone'
 import { Rocket } from '@/app/_icons/icons/rocket'
 import { RocketDuotone } from '@/app/_icons/icons/rocket-duotone'
 import { RocketSolid } from '@/app/_icons/icons/rocket-solid'
@@ -51,7 +51,7 @@ import { UserDuotone } from '@/app/_icons/icons/user-duotone'
 import { UserSolid } from '@/app/_icons/icons/user-solid'
 import { UserSolidDuotone } from '@/app/_icons/icons/user-solid-duotone'
 import { SectionHead } from '../../../components/PageKit'
-import { INK, SURFACE, useStage } from './kit'
+import { GRID_24, INK, SURFACE, useStage } from './kit'
 
 type Icon = ComponentType<IconProps>
 type Four = readonly [Icon, Icon, Icon, Icon]
@@ -63,7 +63,7 @@ const WALL: Four[] = [
   [FolderClock, FolderClockDuotone, FolderClockSolid, FolderClockSolidDuotone],
   [Lightbulb, LightbulbDuotone, LightbulbSolid, LightbulbSolidDuotone],
   [Bell, BellDuotone, BellSolid, BellSolidDuotone],
-  [Heart, HeartDuotone, HeartSolid, HeartSolidDuotone],
+  [Sparkles, SparklesDuotone, SparklesSolid, SparklesSolidDuotone],
   [Star, StarDuotone, StarSolid, StarSolidDuotone],
   [Lock, LockDuotone, LockSolid, LockSolidDuotone],
   [User, UserDuotone, UserSolid, UserSolidDuotone],
@@ -134,8 +134,12 @@ export function FourStyles() {
 
         <div className="mt-8 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
           {WALL.map((four, i) => (
-            <span key={i} className={`flex aspect-square items-center justify-center rounded-card bg-sand-100 dark:bg-sand-900/70 ${INK}`}>
-              <Stack four={four} at={at} size={32} />
+            <span
+              key={i}
+              className={`flex aspect-square items-center justify-center overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
+              style={GRID_24}
+            >
+              <Stack four={four} at={at} size={40} />
             </span>
           ))}
         </div>

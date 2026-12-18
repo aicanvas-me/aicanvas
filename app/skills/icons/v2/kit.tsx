@@ -47,3 +47,9 @@ export function gridBackground(cell: number) {
     backgroundSize: `${cell * 4}px ${cell * 4}px, ${cell * 4}px ${cell * 4}px, ${cell}px ${cell}px, ${cell}px ${cell}px`,
   }
 }
+
+// The same grid fitted to its box: 24 units across, a firmer line every 4.
+export const GRID_24 = {
+  ...gridBackground(0),
+  backgroundSize: `${100 / 6}% ${100 / 6}%, ${100 / 6}% ${100 / 6}%, ${100 / 24}% ${100 / 24}%, ${100 / 24}% ${100 / 24}%`,
+}
