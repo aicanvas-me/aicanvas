@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           body="$(curl -fsS "https://aicanvas.me/api/premium/health" || echo '{}')"
           echo "skills=$(echo "$body" | jq -c '.skills')"
-          for s in whoosh; do
+          for s in whoosh aicanvas-icons; do
             has="$(echo "$body" | jq -r --arg s "$s" '(.skills // {}) | has($s)')"
             if [[ "$has" != "true" ]]; then
               echo "::error title=Paid skill missing::Production does not serve the $s skill zip. Buyers get a 404 on skill add. Check the vault skills/$s folder and premium-manifest.json skills at the pin."
