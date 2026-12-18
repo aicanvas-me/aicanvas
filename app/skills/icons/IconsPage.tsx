@@ -66,8 +66,8 @@ const FILM: StageFilm = {
 const SPECS = [
   { n: '1,000+', label: 'icons in the library' },
   { n: '4', label: 'styles for each' },
-  { n: '2', label: 'options per new icon' },
-  { n: '16', label: 'px, checked before you see it' },
+  { n: '24', label: 'unit grid for every icon' },
+  { n: '5', label: 'stroke weights in React' },
 ]
 
 const FAQ: FaqRow[] = [
