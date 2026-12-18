@@ -73,28 +73,34 @@ const WALL: Four[] = [
   [Rocket, RocketDuotone, RocketSolid, RocketSolidDuotone],
 ]
 
-// Quiet keyline shapes across the tile: the design area, a circle and a square.
+// The 24 unit drawing template, the tile is the icon's canvas: the 2 unit padding,
+// lines every 4, diagonals and the keyline shapes the icons are drawn on.
 function Keylines() {
   const line = { stroke: 'currentColor', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' } as const
+  const shape = { ...line, strokeOpacity: 0.22 }
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]">
-      <rect x="2.5" y="2.5" width="19" height="19" rx="2" strokeDasharray="2 3" {...line} />
-      <circle cx="12" cy="12" r="8" {...line} />
-      <rect x="5" y="5" width="14" height="14" rx="2.5" {...line} />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
+      <rect x="1" y="1" width="22" height="22" rx="3" stroke="currentColor" strokeWidth="2" strokeOpacity="0.04" />
+      <path d="M4 0V24M8 0V24M12 0V24M16 0V24M20 0V24M0 4H24M0 8H24M0 12H24M0 16H24M0 20H24M0 0L24 24M24 0L0 24" {...line} strokeOpacity="0.07" />
+      <circle cx="12" cy="12" r="10" {...shape} />
+      <circle cx="12" cy="12" r="5" {...shape} />
+      <rect x="3" y="3" width="18" height="18" rx="2" {...shape} />
+      <rect x="4" y="2" width="16" height="20" rx="2" {...shape} />
+      <rect x="2" y="4" width="20" height="16" rx="2" {...shape} />
     </svg>
   )
 }
 
-// All four styles stay mounted and stacked, so a switch is an opacity crossfade.
-function Stack({ four, at, size }: { four: Four; at: number; size: number }) {
+// All four styles stay mounted and stacked over the template, so a switch is an opacity crossfade.
+function Stack({ four, at }: { four: Four; at: number }) {
   return (
-    <span className="relative block" style={{ width: size, height: size }}>
+    <>
       {four.map((I, i) => (
         <span key={i} className="absolute inset-0 transition-opacity duration-[250ms]" style={{ opacity: i === at ? 1 : 0 }}>
-          <I size={size} />
+          <I size="100%" />
         </span>
       ))}
-    </span>
+    </>
   )
 }
 
@@ -136,10 +142,10 @@ export function FourStyles() {
           {WALL.map((four, i) => (
             <span
               key={i}
-              className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
+              className={`relative aspect-square overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
             >
               <Keylines />
-              <Stack four={four} at={at} size={44} />
+              <Stack four={four} at={at} />
             </span>
           ))}
         </div>
