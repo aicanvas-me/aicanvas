@@ -11,7 +11,8 @@ import { buildBreadcrumbJsonLd, pageMetadata } from '../../lib/page-metadata'
 import { MONTHLY_PRICE } from '../../lib/offer'
 import { faqJsonLd } from '../../lib/faq'
 import { ICONS } from '../_lib/entries'
-import { FilmStage } from '../FilmStage'
+import { FilmStage, type StageFilm } from '../FilmStage'
+import { ICONS_FILM } from '../_lib/media'
 import { InstallPanel } from '../InstallPanel'
 import { KindPill, WorksWith } from '../EntryCard'
 import { PremiumBadge } from '../../components/billing/PremiumBadge'
@@ -54,6 +55,20 @@ const jsonLd = [
     { name: ICONS.name, item: PAGE_URL },
   ]),
 ]
+
+const FILM: StageFilm = {
+  ...ICONS_FILM,
+  title: 'the AI Canvas Icons film',
+  alt: 'AI Canvas Icons film: the skill searches the library, builds a missing icon from a file and a clock, and the wall changes through four styles',
+  chapters: [
+    { label: 'Search', at: 0 },
+    { label: 'Build', at: 4.8 },
+    { label: 'Four styles', at: 10.2 },
+    { label: 'Install', at: 14.6 },
+  ],
+  length: 20,
+  sound: false,
+}
 
 const SPECS = [
   { n: '1,009', label: 'icons in the library' },
@@ -145,8 +160,7 @@ export default function IconsSkillPage() {
         >
           <StageLight />
           <div className="relative">
-            {/* ponytail: the whoosh reel stands in until the icons film is made */}
-            <FilmStage />
+            <FilmStage film={FILM} />
 
             <Reveal y={12} className="mt-8 grid grid-cols-2 gap-y-6 sm:mt-10 sm:grid-cols-4">
               {SPECS.map((s) => (

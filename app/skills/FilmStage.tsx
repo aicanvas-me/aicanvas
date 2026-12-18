@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useMedia } from '../home/useMedia'
 import { Play } from '@/app/_icons/icons/play'
 import { Pause } from '@/app/_icons/icons/pause'
@@ -9,10 +9,25 @@ import { VolumeOff } from '@/app/_icons/icons/volume-off'
 import { HERO_FILM } from './_lib/media'
 import { REEL_CHAPTERS, REEL_LENGTH } from './_lib/entries'
 
-const CHAPTERS = REEL_CHAPTERS.map((c, i) => ({
-  ...c,
-  end: REEL_CHAPTERS[i + 1]?.at ?? REEL_LENGTH,
-}))
+export type StageFilm = {
+  desktop: string
+  mobile: string
+  poster: string
+  title: string
+  alt: string
+  chapters: { label: string; at: number }[]
+  length: number
+  sound: boolean
+}
+
+const WHOOSH_REEL: StageFilm = {
+  ...HERO_FILM,
+  title: 'the whoosh reel',
+  alt: 'whoosh reel: a prompt is typed and becomes a 15 second video',
+  chapters: REEL_CHAPTERS,
+  length: REEL_LENGTH,
+  sound: true,
+}
 
 const CONTROL =
   'flex h-9 w-9 items-center justify-center rounded-full bg-sand-950/60 text-sand-50 ring-1 ring-sand-50/15 transition-colors hover:bg-sand-950/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-50/60'
@@ -22,17 +37,21 @@ const saveData = () => !!(navigator as Navigator & { connection?: { saveData?: b
 
 // The hero film: plays muted while half of it is in view, never on its own for
 // reduced motion or data saver, and drives the chapter rail under it.
-export function FilmStage() {
+export function FilmStage({ film = WHOOSH_REEL }: { film?: StageFilm }) {
   const video = useRef<HTMLVideoElement>(null)
   const fills = useRef<(HTMLSpanElement | null)[]>([])
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [current, setCurrent] = useState(0)
+  const CHAPTERS = useMemo(
+    () => film.chapters.map((c, i) => ({ ...c, end: film.chapters[i + 1]?.at ?? film.length })),
+    [film],
+  )
 
   // No film on the server: the browser picks the size once it knows the screen.
   const client = useSyncExternalStore(never, () => true, () => false)
   const wide = useMedia('(min-width: 1024px)', false)
-  const src = client ? (wide ? HERO_FILM.desktop : HERO_FILM.mobile) : null
+  const src = client ? (wide ? film.desktop : film.mobile) : null
   const reduce = useMedia('(prefers-reduced-motion: reduce)', false)
   const lowData = useSyncExternalStore(never, saveData, () => false)
   const manual = reduce || lowData
@@ -89,7 +108,7 @@ export function FilmStage() {
       v.removeEventListener('timeupdate', paint)
       v.removeEventListener('seeked', paint)
     }
-  }, [src])
+  }, [src, CHAPTERS])
 
   const toggle = () => {
     const v = video.current
@@ -126,21 +145,21 @@ export function FilmStage() {
         <video
           ref={video}
           src={src ?? undefined}
-          poster={HERO_FILM.poster}
+          poster={film.poster}
           muted
           playsInline
           loop
           preload="metadata"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          aria-label="whoosh reel: a prompt is typed and becomes a 15 second video"
+          aria-label={film.alt}
           className="h-full w-full object-cover"
         />
         {showBigPlay && (
           <button
             type="button"
             onClick={toggle}
-            aria-label="Play the whoosh reel"
+            aria-label={`Play ${film.title}`}
             className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-sand-50/10 text-sand-50 ring-1 ring-sand-50/20 backdrop-blur-sm transition-colors hover:bg-sand-50/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-50/60"
           >
             <Play size={20} />
@@ -156,15 +175,17 @@ export function FilmStage() {
           >
             {playing ? <Pause size={16} /> : <Play size={16} />}
           </button>
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-pressed={!muted}
-            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-            className={CONTROL}
-          >
-            {muted ? <VolumeOff size={16} /> : <VolumeHigh size={16} />}
-          </button>
+          {film.sound && (
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={!muted}
+              aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+              className={CONTROL}
+            >
+              {muted ? <VolumeOff size={16} /> : <VolumeHigh size={16} />}
+            </button>
+          )}
         </div>
       </div>
 
