@@ -5,7 +5,7 @@ import { PageHero, PageShell } from '../components/PageKit'
 import { LegalArticle } from '../components/LegalArticle'
 
 // ─── /premium-license ─────────────────────────────────────────────────────────
-// The AI Canvas Premium License (a EULA). Versioned v1.1 on its own URL, mirroring
+// The AI Canvas Premium License (a EULA). Versioned v1.2 on its own URL, mirroring
 // the convention used by paid component vendors (Tailwind Plus, CoreUI PRO, MUI).
 // The public Terms (§ 2b, § 4, § 7b) reference this page by link. It governs the
 // proprietary Premium Components, design systems, templates, and agent skills
@@ -36,7 +36,7 @@ export default function PremiumLicensePage() {
         title="AI Canvas Premium License"
         sub={
           <span className="block text-balance">
-            Version 1.1. Effective date: 2026-11-10. This License governs the
+            Version 1.2. Effective date: 2026-12-19. This License governs the
             AI Canvas Premium Components and, under Section 11, the Line icons.
             It is separate from, and no replacement for, the MIT License that
             covers the free, open-source AI Canvas registry.
@@ -327,8 +327,8 @@ export default function PremiumLicensePage() {
           </p>
           <p className={BODY}>
             <strong className={STRONG}>7.5 Survival of clauses.</strong>{' '}
-            Sections 4, 5, 6, 8, 9, 10, and 11 survive any termination of this
-            License.
+            Sections 4, 5, 6, 8, 9, 10, 11 and 12 survive any termination of
+            this License.
           </p>
         </section>
 
@@ -443,12 +443,12 @@ export default function PremiumLicensePage() {
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.2</strong>{' '}
-            What you make with a Skill is yours. Videos, images, new icons and
-            other output you make with it are not Premium Components, and we
-            claim no rights in them. You may use, publish and sell them, for
-            yourself or for clients, without credit to us, and they stay yours
-            after your Subscription ends. Section 12.7 says what this does not
-            cover for AI Canvas Icons.
+            We claim no rights in what you make with a Skill. Videos, images,
+            new icons and other output you make with it are not Premium
+            Components. You may use, publish and sell them, for yourself or
+            for clients, without credit to us, and you keep that right after
+            your Subscription ends. Section 12.7 says what this does not cover
+            for AI Canvas Icons.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.3</strong>{' '}
@@ -499,17 +499,22 @@ export default function PremiumLicensePage() {
         <section className={SECTION}>
           <h2 className={HEADING}>13. Versioning</h2>
           <p className={BODY}>
-            This is AI Canvas Premium License version 1.1. Compared with version
-            1.0 of 2026-07-01 it adds Lifetime (Section 2) and the Line Icons
-            (Section 11), makes a Subscription personal to one developer and
-            names more of what counts as a Premium Component (Section 1), adds
-            the machine-learning restriction (Section 4), lets the people who
+            This is AI Canvas Premium License version 1.2. Compared with version
+            1.1 of 2026-11-10 it adds AI Canvas Icons to the Skills terms
+            (Sections 12.1, 12.5 and 12.7), says that we claim no rights in what
+            you make with a Skill (Section 12.2), and adds Section 12 to the
+            clauses that survive (Section 7.5). Section 12.7 applies to AI
+            Canvas Icons, which is first offered under this version. Compared
+            with version 1.0 of 2026-07-01, version 1.1 added Lifetime (Section 2) and the
+            Line Icons (Section 11), made a Subscription personal to one developer and
+            named more of what counts as a Premium Component (Section 1), added
+            the machine-learning restriction (Section 4), let the people who
             work with you on an End Product work with the Installed Components
-            inside it (Section 3), ends the licence to components installed
+            inside it (Section 3), ended the licence to components installed
             under a payment that is refunded in full or withdrawn (Sections 7.2
-            and 7.4), and names the court for business customers (Section 14).
-            It applies to Subscriptions
-            and Lifetime bought from its effective date; a Subscription started
+            and 7.4), and named the court for business customers (Section 14).
+            Version 1.1 applies to Subscriptions and Lifetime bought from
+            2026-11-10; a Subscription started
             earlier stays under version 1.0 until we have told its holder about
             version 1.1 by email with 30 days&apos; notice. The version in
             force for a given Installed Component is the version that applied

@@ -263,7 +263,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the videos commercially?',
-    a: 'Yes. What you make with whoosh is yours. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and they stay yours after your subscription ends. The skill itself may not be shared or resold.',
+    a: 'Yes. We claim no rights in what you make with whoosh. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and you keep that right after your subscription ends. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {
@@ -276,7 +276,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'What happens to whoosh if I cancel Premium?',
-    a: 'The versions you installed keep working, and every video you made stays yours. You stop receiving updates and new skills.',
+    a: 'The versions you installed keep working, and you keep the right to use every video you made. You stop receiving updates and new skills.',
     links: [{ label: 'Premium License', href: '/premium-license' }],
   },
 ]

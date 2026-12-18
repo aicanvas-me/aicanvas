@@ -94,7 +94,7 @@ const FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the icons commercially?',
-    a: 'Yes. A new icon you make with the skill is yours to use, publish and sell, for yourself or for clients, and it stays yours after your subscription ends. Icons from the AI Canvas library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
+    a: 'Yes. We claim no rights in a new icon you make with the skill. You may use, publish and sell it, for yourself or for clients, and you keep that right after your subscription ends. Icons from the AI Canvas library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {
@@ -103,7 +103,7 @@ const FAQ: FaqRow[] = [
   },
   {
     q: 'What happens if I cancel Premium?',
-    a: 'The version you installed keeps working, and every icon you made stays yours. You stop receiving updates and new skills.',
+    a: 'The version you installed keeps working, and you keep the right to use every icon you made. You stop receiving updates and new skills.',
     links: [{ label: 'Premium License', href: '/premium-license' }],
   },
 ]
