@@ -108,8 +108,17 @@ const FAQ: FaqRow[] = [
   },
 ]
 
-// The page down to the install panel, the CTA and the FAQ; `children` is the part between.
-export function IconsPage({ children, structured = true }: { children: ReactNode; structured?: boolean }) {
+// The page down to the install panel, the CTA and the FAQ; `children` is the part between,
+// `strip` an optional row under the hero.
+export function IconsPage({
+  children,
+  strip,
+  structured = true,
+}: {
+  children: ReactNode
+  strip?: ReactNode
+  structured?: boolean
+}) {
   return (
     <>
       {structured && (
@@ -129,7 +138,7 @@ export function IconsPage({ children, structured = true }: { children: ReactNode
           pillIcon={<Puzzle size={12} className="text-accent" aria-hidden />}
           title="Every icon your app needs."
           accent="Found, built or drawn to match."
-          sub="AI Canvas Icons gives your agent the whole AI Canvas icon library, the parts it is made from, and the tools to draw on its grid. Ask for the icons a feature needs: it finds the ones in the library, makes the missing ones to match, and adds only the ones you pick."
+          sub="Your agent finds the icon in the library, or makes one that matches."
         >
           <a href={`#${INSTALL}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
             Install AI Canvas Icons
@@ -139,6 +148,8 @@ export function IconsPage({ children, structured = true }: { children: ReactNode
             See how it works
           </a>
         </PageHero>
+
+        {strip && <div className="mx-auto mt-10 max-w-6xl sm:mt-12">{strip}</div>}
 
         {/* Not in a Reveal: a resting transform would pin the fixed copy toast inside the panel. */}
         <section
@@ -184,7 +195,6 @@ export function IconsPage({ children, structured = true }: { children: ReactNode
                 <p className="mt-3 text-xl font-bold tracking-tight text-sand-900 sm:text-2xl dark:text-sand-50">
                   {ICONS.hook}
                 </p>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-sand-600 dark:text-sand-400">{ICONS.body}</p>
                 <div className="mt-8">
                   <WorksWith entry={ICONS} />
                 </div>

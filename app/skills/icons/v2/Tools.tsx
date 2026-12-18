@@ -3,15 +3,9 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import { Check } from '@/app/_icons/icons/check'
-import { Clock } from '@/app/_icons/icons/clock'
-import { File } from '@/app/_icons/icons/file'
 import { FileCheck } from '@/app/_icons/icons/file-check'
-import { FileCheckDuotone } from '@/app/_icons/icons/file-check-duotone'
-import { FileCheckSolid } from '@/app/_icons/icons/file-check-solid'
-import { FileCheckSolidDuotone } from '@/app/_icons/icons/file-check-solid-duotone'
 import { FolderOpen } from '@/app/_icons/icons/folder-open'
 import { Lock } from '@/app/_icons/icons/lock'
-import { Search } from '@/app/_icons/icons/search'
 import { SectionHead } from '../../../components/PageKit'
 import { Reveal } from '../../../home/Reveal'
 import { FileClock } from '../FileClock'
@@ -22,7 +16,6 @@ const PANEL = 'rounded-card border border-sand-200 bg-sand-100/70 dark:border-sa
 const MUTED = 'text-sand-600 dark:text-sand-400'
 const STRONG = 'text-sand-900 dark:text-sand-100'
 const MONO = 'font-mono text-[12px] leading-relaxed'
-const TILE = 'flex shrink-0 items-center justify-center rounded-[12px] border border-sand-200 bg-sand-50 dark:border-sand-800 dark:bg-sand-950'
 
 const FADE_RIGHT_BOTTOM =
   '[mask-image:linear-gradient(to_right,#000_50%,transparent_96%),linear-gradient(to_bottom,#000_45%,transparent_96%)] [mask-composite:intersect]'
@@ -64,46 +57,6 @@ function Cell({
   )
 }
 
-function SearchArt() {
-  const rows: [ReactNode, string, string][] = [
-    [<FileCheck key="a" size={18} />, 'file-check', 'approved'],
-    [<FileClock key="p" size={18} />, 'file + clock', 'pending: build it'],
-    [<span key="s" className="h-4 w-4 rounded-[4px] border border-dashed border-current opacity-60" />, 'wax seal', 'not in the library: draw it'],
-  ]
-  return (
-    <div className="absolute -right-10 left-6 top-10 sm:left-10 sm:top-12">
-      <div className={`flex items-center gap-2 px-4 py-2.5 ${PANEL} ${MONO} ${STRONG}`}>
-        <Search size={14} className={MUTED} />
-        approved, pending, sealed
-      </div>
-      <div className={`mt-2 space-y-1.5 p-2 ${PANEL}`}>
-        {rows.map(([icon, name, note]) => (
-          <div key={name} className="flex items-center gap-3 rounded-control px-2 py-1.5">
-            <span className={`${TILE} h-9 w-9 ${STRONG}`}>{icon}</span>
-            <span className={`${MONO} ${STRONG}`}>{name}</span>
-            <span className={`${MONO} ${MUTED}`}>{note}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function BuildArt() {
-  const tile = (icon: ReactNode, on = false) => (
-    <span className={`${TILE} h-14 w-14 ${on ? 'shadow-sm ' + STRONG : MUTED}`}>{icon}</span>
-  )
-  return (
-    <div className={`absolute inset-0 flex items-center justify-center gap-2.5 ${MUTED}`}>
-      {tile(<File size={26} />)}
-      <span className="text-lg font-semibold">+</span>
-      {tile(<Clock size={26} />)}
-      <span className="text-lg font-semibold">=</span>
-      {tile(<FileClock size={26} />, true)}
-    </div>
-  )
-}
-
 const GRID: CSSProperties = {
   backgroundImage:
     'linear-gradient(to right, color-mix(in srgb, currentColor 9%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, currentColor 9%, transparent) 1px, transparent 1px)',
@@ -116,18 +69,6 @@ function DrawArt() {
       <div className={`relative h-48 w-48 rounded-card border border-sand-200 dark:border-sand-800 ${STRONG}`} style={GRID}>
         <FolderOpen size={192} weight="thin" className="absolute inset-0" />
       </div>
-    </div>
-  )
-}
-
-function StylesArt() {
-  return (
-    <div className={`absolute inset-0 flex items-center justify-center gap-3 ${STRONG}`}>
-      {[FileCheck, FileCheckDuotone, FileCheckSolid, FileCheckSolidDuotone].map((I, i) => (
-        <span key={i} className={`${TILE} h-14 w-14`}>
-          <I size={26} />
-        </span>
-      ))}
     </div>
   )
 }
@@ -214,28 +155,17 @@ export function Tools() {
         title="Not just instructions. Real tools."
         sub="Most skills are one page of text. AI Canvas Icons ships the library with the tools your agent runs on your machine: to search it, build and draw on its grid, check the result, show you the options and add the ones you pick."
       />
-      <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-section border border-sand-200 bg-sand-200 md:grid-cols-2 lg:grid-cols-3 dark:border-sand-800 dark:bg-sand-800">
-        <Cell span="md:col-span-2" title="Search" tool="find" art={<SearchArt />} fade={FADE_RIGHT_BOTTOM}>
-          Searches the 1,000+ library icons by name, meaning and parts, and says plainly when a picture is not there.
-        </Cell>
-        <Cell title="Build" tool="recipes" art={<BuildArt />} fade={FADE_MIDDLE} delay={0.06}>
-          Joins library parts the proven way: a file and a clock become a pending file, cut and placed like the library&apos;s own.
-        </Cell>
-
+      <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-section border border-sand-200 bg-sand-200 md:grid-cols-2 dark:border-sand-800 dark:bg-sand-800">
         <Cell title="Draw" tool="helpers" art={<DrawArt />} fade={FADE_BOTTOM}>
           Rulers for the 24-unit grid: smooth corners, circles and curves, plus every library part to import.
         </Cell>
-        <Cell title="Four styles" tool="build" art={<StylesArt />} fade={FADE_MIDDLE} delay={0.06}>
-          One line drawing in; duotone, solid and solid duotone out, in seconds.
-        </Cell>
-        <Cell title="Check" tool="check + sheet" art={<CheckArt />} fade={FADE_MIDDLE} delay={0.12}>
+        <Cell title="Check" tool="check + sheet" art={<CheckArt />} fade={FADE_MIDDLE} delay={0.06}>
           Measures the geometry and the pixels, then renders the icon at 16 and 24 px, light and dark, for your agent to look at.
         </Cell>
-
         <Cell title="Your page" tool="page" art={<PageArt />} fade={FADE_RIGHT_BOTTOM}>
           Every option at 16, 24 and 48 px, light and dark, on one page. Nothing is added before you pick.
         </Cell>
-        <Cell span="lg:col-span-2" title="Add" tool="export" art={<AddArt />} fade={FADE_RIGHT_BOTTOM} delay={0.06}>
+        <Cell title="Add" tool="export" art={<AddArt />} fade={FADE_RIGHT_BOTTOM} delay={0.06}>
           React components or SVG files in your icons folder, at any size and in five stroke weights. A file you changed is never overwritten.
         </Cell>
       </div>

@@ -161,7 +161,7 @@ export function Workflow() {
                     <p className={`flex items-center gap-2 ${MONO} ${DIM}`}>{c.found}</p>
                   </div>
                   <Link on={seen} still={still} delay={delay(1)} />
-                  <div className={`${CELL} lg:flex-row lg:items-center lg:justify-start lg:gap-4`}>
+                  <div className={CELL}>
                     <Label i={2} />
                     <span className="shrink-0">{c.pic}</span>
                     <p className={`text-sm font-semibold ${INK}`}>{c.does}</p>
