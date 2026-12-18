@@ -148,6 +148,8 @@ const nextConfig: NextConfig = {
       { source: "/mcp/docs", destination: "/docs/mcp", permanent: true },
       // One skill so far, so /skills opens it; temporary, as /skills becomes the skills index later.
       { source: "/skills", destination: "/skills/whoosh", permanent: false },
+      // The icons skill installs as aicanvas-icons; its page is /skills/icons.
+      { source: "/skills/aicanvas-icons", destination: "/skills/icons", permanent: true },
       // The Lab is off the site. Its routes stay in the tree, so these two
       // redirects are the whole switch: temporary (307) rather than permanent,
       // so browsers and crawlers do not cache the move if the Lab comes back.
