@@ -55,7 +55,7 @@ import { UserDuotone } from '@/app/_icons/icons/user-duotone'
 import { UserSolid } from '@/app/_icons/icons/user-solid'
 import { UserSolidDuotone } from '@/app/_icons/icons/user-solid-duotone'
 import { SectionHead } from '../../../components/PageKit'
-import { DIM, INK, Lit, MONO, SURFACE, useStage } from './kit'
+import { DIM, INK, MONO, SURFACE, useStage } from './kit'
 
 type Icon = ComponentType<IconProps>
 type Four = readonly [Icon, Icon, Icon, Icon]
@@ -116,46 +116,60 @@ export function FourStyles() {
         title="Drawn once in line. Four matching styles in seconds."
         sub="Your agent draws and shows you the line style. The tools build duotone, solid and solid duotone from that same drawing, so all four match, and a fix to the drawing fixes every style. Ask for another style and it is already there."
       />
-      <Lit className="mt-10 p-4 sm:p-8">
-        <div ref={ref}>
-          <div role="group" aria-label="Icon style" className={`mx-auto flex w-fit flex-wrap justify-center gap-1 rounded-full p-1 ${SURFACE}`}>
-            {STYLES.map((s, i) => (
-              <button
-                key={s.label}
-                type="button"
-                aria-pressed={i === at}
-                onClick={() => {
-                  setHeld(true)
-                  setAt(i)
-                }}
-                className={`flex items-baseline gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                  i === at
-                    ? 'bg-sand-900 text-sand-50 dark:bg-sand-50 dark:text-sand-900'
-                    : 'text-sand-700 hover:text-sand-900 dark:text-sand-300 dark:hover:text-sand-50'
+      <div ref={ref} className="mt-10">
+        <div
+          role="group"
+          aria-label="Icon style"
+          className={`mx-auto grid w-full max-w-sm grid-cols-2 gap-1 rounded-card p-1 sm:flex sm:w-fit sm:max-w-none sm:rounded-full ${SURFACE}`}
+        >
+          {STYLES.map((s, i) => (
+            <button
+              key={s.label}
+              type="button"
+              aria-pressed={i === at}
+              onClick={() => {
+                setHeld(true)
+                setAt(i)
+              }}
+              className={`flex items-baseline justify-center gap-2 rounded-control px-3.5 py-1.5 text-sm font-semibold transition-colors sm:rounded-full ${
+                i === at
+                  ? 'bg-sand-900 text-sand-50 dark:bg-sand-50 dark:text-sand-900'
+                  : 'text-sand-700 hover:text-sand-900 dark:text-sand-300 dark:hover:text-sand-50'
+              }`}
+            >
+              {s.label}
+              <span className={`hidden font-mono text-[11px] font-normal md:inline ${i === at ? 'opacity-70' : DIM}`}>{s.tag}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
+          {/* The featured icon on both page colours, the way the pick page shows it. */}
+          <div className="grid grid-cols-2 overflow-hidden rounded-section border border-sand-200 dark:border-sand-800">
+            {[false, true].map((dark) => (
+              <div
+                key={String(dark)}
+                className={`flex flex-col items-center justify-center gap-4 px-4 py-10 ${
+                  dark ? 'bg-sand-950 text-sand-50' : 'bg-sand-50 text-sand-900'
                 }`}
               >
-                {s.label}
-                <span className={`hidden font-mono text-[11px] font-normal sm:inline ${i === at ? 'opacity-70' : DIM}`}>{s.tag}</span>
-              </button>
+                <Stack four={FEATURED} at={at} size={72} />
+                <span className="font-mono text-[11px] opacity-60">{dark ? 'dark' : 'light'}</span>
+              </div>
             ))}
           </div>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
-            <div className={`flex flex-col items-center justify-center gap-3 rounded-card p-6 ${SURFACE} ${INK}`}>
-              <Stack four={FEATURED} at={at} size={96} />
-              <p className={`${MONO} ${DIM}`}>file-check, {STYLES[at].label.toLowerCase()}</p>
-            </div>
-            <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-              {WALL.map((four, i) => (
-                <span key={i} className={`flex aspect-square items-center justify-center rounded-card ${SURFACE} ${INK}`}>
-                  <Stack four={four} at={at} size={28} />
-                </span>
-              ))}
-            </div>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
+            {WALL.map((four, i) => (
+              <span key={i} className={`flex aspect-square items-center justify-center rounded-card bg-sand-100 dark:bg-sand-900/70 ${INK}`}>
+                <Stack four={four} at={at} size={28} />
+              </span>
+            ))}
           </div>
-          <p className={`mt-6 text-center ${MONO} ${DIM}`}>Every icon above is in the library in all four styles. A new icon gets them the same way.</p>
         </div>
-      </Lit>
+        <p className={`mt-6 text-center ${MONO} ${DIM}`}>
+          {STYLES[at].label}: every icon here is in the library in all four styles, and a new one gets them the same way.
+        </p>
+      </div>
     </section>
   )
 }

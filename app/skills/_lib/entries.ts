@@ -92,7 +92,7 @@ export const ICONS: SkillEntry = {
   kind: 'Skill',
   status: 'live',
   hook: 'Ask for icons. Get ones that belong.',
-  body: 'Your agent searches the 1,009 library icons first. When one is missing, it builds it from library parts or draws a fresh one on the same 24-unit grid. You see every option at real size, light and dark, and only what you pick goes into your project, as React components or SVG files.',
+  body: 'Your agent searches the 1,000+ library icons first. When one is missing, it builds it from library parts or draws a fresh one on the same 24-unit grid. You see every option at real size, light and dark, and only what you pick goes into your project, as React components or SVG files.',
   // The skill's own path (SKILL.md, How a request runs), in order.
   points: [
     {

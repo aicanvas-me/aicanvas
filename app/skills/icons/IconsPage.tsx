@@ -20,7 +20,7 @@ import { PremiumBadge } from '../../components/billing/PremiumBadge'
 export const PAGE_URL = `${SITE_URL}${ICONS.path}`
 const INSTALL = `${ICONS.slug}-install`
 export const DESCRIPTION =
-  'AI Canvas Icons is an agent skill for Claude Code and Codex. Your agent finds icons in the AI Canvas library of 1,009, builds or draws the missing ones to match, and adds only the ones you pick, as React or SVG.'
+  'AI Canvas Icons is an agent skill for Claude Code and Codex. Your agent finds icons in the AI Canvas library of 1,000+ icons, builds or draws the missing ones to match, and adds only the ones you pick, as React or SVG.'
 
 const jsonLd = [
   {
@@ -64,7 +64,7 @@ const FILM: StageFilm = {
 }
 
 const SPECS = [
-  { n: '1,009', label: 'icons in the library' },
+  { n: '1,000+', label: 'icons in the library' },
   { n: '4', label: 'styles for each' },
   { n: '2', label: 'options per new icon' },
   { n: '16', label: 'px, checked before you see it' },

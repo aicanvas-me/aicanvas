@@ -2,7 +2,7 @@
 
 import { useStage } from './kit'
 
-const TILE = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-sand-200 bg-sand-50 text-sand-700 sm:h-14 sm:w-14 dark:border-sand-800 dark:bg-sand-950 dark:text-sand-300'
+const TILE = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-sand-200 bg-sand-100 text-sand-700 sm:h-14 sm:w-14 dark:border-sand-800 dark:bg-sand-900/60 dark:text-sand-300'
 
 // Rows drift sideways in turn, transform only, and stop while off screen or under reduced motion.
 export function Marquee({ rows }: { rows: { name: string; markup: string }[][] }) {

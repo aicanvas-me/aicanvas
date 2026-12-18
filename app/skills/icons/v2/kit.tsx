@@ -2,7 +2,6 @@
 
 import { useInView } from 'framer-motion'
 import { useRef, type ReactNode } from 'react'
-import { StageLight } from '../../../components/StageLight'
 import { useMedia } from '../../../home/useMedia'
 
 export const MONO = 'font-mono text-[12px] leading-relaxed'
@@ -18,15 +17,6 @@ export function useStage<T extends Element>() {
   const live = useInView(ref, { margin: '-20% 0px' })
   const still = useMedia('(prefers-reduced-motion: reduce)', false)
   return { ref, seen, live, still }
-}
-
-export function Lit({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={`relative overflow-hidden rounded-section ${className}`}>
-      <StageLight />
-      <div className="relative">{children}</div>
-    </div>
-  )
 }
 
 export function Tile({ children, on = false, className = 'h-12 w-12' }: { children: ReactNode; on?: boolean; className?: string }) {
