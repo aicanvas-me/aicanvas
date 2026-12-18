@@ -126,6 +126,11 @@ function entries(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${SITE_URL}/skills/icons`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/icons`,
       changeFrequency: 'weekly',
       priority: 0.8,

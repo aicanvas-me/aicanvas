@@ -4,6 +4,8 @@ export type SkillPoint = { title?: string; body: string }
 
 export type SkillEntry = {
   slug: string
+  // The page, when it is not /skills/<slug>.
+  path?: string
   name: string
   kind: 'Skill' | 'Plugin'
   // 'soon' draws the card with no install and no link: nothing that looks clickable.
@@ -80,6 +82,48 @@ export const MEMORYHD: SkillEntry = {
     { title: 'A librarian built in', body: 'An agent that audits the notes, finds the stale and the duplicated, and cleans up with your OK.' },
   ],
   worksWith: ['Claude Code'],
+}
+
+// Its own page at /skills/icons; not in ENTRIES until the skills index lists both skills.
+export const ICONS: SkillEntry = {
+  slug: 'aicanvas-icons',
+  path: '/skills/icons',
+  name: 'AI Canvas Icons',
+  kind: 'Skill',
+  status: 'live',
+  hook: 'Ask for icons. Get ones that belong.',
+  body: 'Your agent searches our 1,009 icons first. When one is missing, it builds it from the same parts our icons are made of, or draws a new picture in our style. You see every option at real size, light and dark, and only what you pick goes into your project, as React components or SVG files.',
+  // The skill's own path (SKILL.md, How a request runs), in order.
+  points: [
+    {
+      title: 'Finds what exists',
+      body: 'It searches the library by name, meaning and parts. "Approved document" finds file-check, and an icon we have is used as it is.',
+    },
+    {
+      title: 'Builds from our parts',
+      body: 'A file with a clock, a folder with a lock: it puts our own parts together the way our icons already do. It never redraws a part we have.',
+    },
+    {
+      title: 'Draws what is new',
+      body: 'For a picture we do not have, it draws two real options in our style, then looks at them again at 16 px and fixes what it sees.',
+    },
+    {
+      title: 'Shows you one page',
+      body: 'Every option at 16, 24 and 48 px, on light and dark, beside the library icons you are getting.',
+    },
+    {
+      title: 'Adds only your pick',
+      body: 'React components or SVG files, in your icons folder. It shows the plan first and never overwrites an icon you changed.',
+    },
+    {
+      title: 'Remembers your choices',
+      body: 'A small record in your project keeps what each icon means, so next time "expired" will not look like "pending".',
+    },
+  ],
+  worksWith: ['Claude Code', 'Codex'],
+  worksWithNote: 'and other agents that read SKILL.md',
+  tryPrompt: 'I need icons for my document statuses: approved, rejected and pending.',
+  requirements: 'Needs Node 20.3 or newer.',
 }
 
 export const ENTRIES: SkillEntry[] = [WHOOSH, MEMORYHD]
