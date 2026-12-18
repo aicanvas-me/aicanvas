@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { IconsPage } from '../IconsPage'
 import { FourStyles } from './FourStyles'
-import { IconStrip, LibraryWall } from './LibraryWall'
+import { LibraryWall } from './LibraryWall'
 import { Tools } from './Tools'
 import { Workflow } from './Workflow'
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'AI Canvas Icons: V2', robots: { inde
 
 export default function IconsSkillPageV2() {
   return (
-    <IconsPage structured={false} strip={<IconStrip />}>
+    <IconsPage structured={false}>
       <Workflow />
       <LibraryWall />
       <FourStyles />

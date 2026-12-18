@@ -8,7 +8,7 @@ import { Marquee } from './Marquee'
 
 type Picked = { name: string; markup: string }
 
-const ROWS = 3
+const ROWS = 5
 const PER_ROW = 24
 const CHIP =
   'inline-flex items-center gap-2 rounded-chip border border-sand-200 py-1.5 pl-2 pr-3 text-sm font-semibold text-sand-700 transition-colors hover:border-sand-300 hover:text-sand-900 dark:border-sand-800 dark:text-sand-300 dark:hover:border-sand-700 dark:hover:text-sand-50'
@@ -39,15 +39,13 @@ function Glyph({ markup, size }: { markup: string; size: number }) {
   )
 }
 
-// Library icons dealt round-robin across the categories, so every row mixes them; under the hero.
-export async function IconStrip() {
-  const cats = await byCategory()
+// About 120 icons dealt round-robin across the categories, so every row mixes them.
+function wall(cats: Picked[][]): Picked[][] {
   const picked: Picked[] = []
   for (let n = 0; picked.length < ROWS * PER_ROW && cats.some((c) => c[n]); n++) {
     for (const c of cats) if (c[n] && picked.length < ROWS * PER_ROW) picked.push(c[n])
   }
-  if (!picked.length) return null
-  return <Marquee rows={Array.from({ length: ROWS }, (_, r) => picked.filter((_, i) => i % ROWS === r))} />
+  return Array.from({ length: ROWS }, (_, r) => picked.filter((_, i) => i % ROWS === r))
 }
 
 export async function LibraryWall() {
@@ -61,7 +59,10 @@ export async function LibraryWall() {
         title="1,000+ icons come with it."
         sub="Every icon in four styles, with its name, meanings and parts, so your agent finds the right one before it makes anything."
       />
-      <div className="mt-10 space-y-2 px-4">
+      <div className="mt-10">
+        <Marquee rows={wall(cats)} />
+      </div>
+      <div className="mt-8 space-y-2 px-4 sm:mt-10">
         {[SHOWN.slice(0, 7), SHOWN.slice(7)].map((row, r) => (
           <div key={r} className="flex flex-wrap justify-center gap-2">
             {row.map(([slug, label]) => (

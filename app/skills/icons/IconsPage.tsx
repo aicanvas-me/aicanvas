@@ -108,17 +108,8 @@ const FAQ: FaqRow[] = [
   },
 ]
 
-// The page down to the install panel, the CTA and the FAQ; `children` is the part between,
-// `strip` an optional row under the hero.
-export function IconsPage({
-  children,
-  strip,
-  structured = true,
-}: {
-  children: ReactNode
-  strip?: ReactNode
-  structured?: boolean
-}) {
+// The page down to the install panel, the CTA and the FAQ; `children` is the part between.
+export function IconsPage({ children, structured = true }: { children: ReactNode; structured?: boolean }) {
   return (
     <>
       {structured && (
@@ -148,8 +139,6 @@ export function IconsPage({
             See how it works
           </a>
         </PageHero>
-
-        {strip && <div className="mx-auto mt-10 max-w-6xl sm:mt-12">{strip}</div>}
 
         {/* Not in a Reveal: a resting transform would pin the fixed copy toast inside the panel. */}
         <section
