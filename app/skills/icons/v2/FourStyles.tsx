@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ComponentType } from 'react'
+import { useState, type ComponentType } from 'react'
 import type { IconProps } from '@/app/_icons/IconBase'
 import { Bell } from '@/app/_icons/icons/bell'
 import { BellDuotone } from '@/app/_icons/icons/bell-duotone'
@@ -51,7 +51,7 @@ import { UserDuotone } from '@/app/_icons/icons/user-duotone'
 import { UserSolid } from '@/app/_icons/icons/user-solid'
 import { UserSolidDuotone } from '@/app/_icons/icons/user-solid-duotone'
 import { SectionHead } from '../../../components/PageKit'
-import { GRID_24, INK, SURFACE, useStage } from './kit'
+import { INK, SURFACE } from './kit'
 
 type Icon = ComponentType<IconProps>
 type Four = readonly [Icon, Icon, Icon, Icon]
@@ -72,7 +72,29 @@ const WALL: Four[] = [
   [Gear, GearDuotone, GearSolid, GearSolidDuotone],
   [Rocket, RocketDuotone, RocketSolid, RocketSolidDuotone],
 ]
-const ADVANCE_MS = 2400
+
+// Keylines on the icon's own 24 units: circle, square, portrait, landscape, centre and diagonals.
+function Keylines({ size }: { size: number }) {
+  const line = { stroke: 'currentColor', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' } as const
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      overflow="visible"
+      fill="none"
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.12]"
+    >
+      <circle cx="12" cy="12" r="10" {...line} />
+      <circle cx="12" cy="12" r="20" {...line} />
+      <rect x="3" y="3" width="18" height="18" rx="2" {...line} />
+      <rect x="4" y="2" width="16" height="20" rx="2" {...line} />
+      <rect x="2" y="4" width="20" height="16" rx="2" {...line} />
+      <path d="M12 -60V84M-60 12H84M-60 -60L84 84M84 -60L-60 84" {...line} />
+    </svg>
+  )
+}
 
 // All four styles stay mounted and stacked, so a switch is an opacity crossfade.
 function Stack({ four, at, size }: { four: Four; at: number; size: number }) {
@@ -88,15 +110,7 @@ function Stack({ four, at, size }: { four: Four; at: number; size: number }) {
 }
 
 export function FourStyles() {
-  const { ref, live, still } = useStage<HTMLDivElement>()
   const [at, setAt] = useState(0)
-  const [held, setHeld] = useState(false)
-
-  useEffect(() => {
-    if (!live || still || held) return
-    const id = setInterval(() => setAt((n) => (n + 1) % STYLES.length), ADVANCE_MS)
-    return () => clearInterval(id)
-  }, [live, still, held])
 
   return (
     <section aria-labelledby="icons-styles" className="mx-auto mt-20 max-w-6xl sm:mt-32">
@@ -106,7 +120,7 @@ export function FourStyles() {
         title="Drawn once in line. Four matching styles in seconds."
         sub="Your agent draws and shows you the line style. The tools build duotone, solid and solid duotone from that same drawing, so all four match, and a fix to the drawing fixes every style. Ask for another style and it is already there."
       />
-      <div ref={ref} className="mt-10">
+      <div className="mt-10">
         <div
           role="group"
           aria-label="Icon style"
@@ -117,10 +131,7 @@ export function FourStyles() {
               key={s}
               type="button"
               aria-pressed={i === at}
-              onClick={() => {
-                setHeld(true)
-                setAt(i)
-              }}
+              onClick={() => setAt(i)}
               className={`rounded-control px-3.5 py-1.5 text-sm font-semibold transition-colors sm:rounded-full ${
                 i === at
                   ? 'bg-sand-900 text-sand-50 dark:bg-sand-50 dark:text-sand-900'
@@ -136,9 +147,9 @@ export function FourStyles() {
           {WALL.map((four, i) => (
             <span
               key={i}
-              className={`flex aspect-square items-center justify-center overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
-              style={GRID_24}
+              className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-card border border-sand-200 bg-sand-100/60 dark:border-sand-800 dark:bg-sand-900/40 ${INK}`}
             >
+              <Keylines size={40} />
               <Stack four={four} at={at} size={40} />
             </span>
           ))}
