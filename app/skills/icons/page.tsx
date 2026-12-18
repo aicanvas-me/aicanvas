@@ -14,6 +14,7 @@ import { ICONS } from '../_lib/entries'
 import { FilmStage, type StageFilm } from '../FilmStage'
 import { ICONS_FILM } from '../_lib/media'
 import { InstallPanel } from '../InstallPanel'
+import { HowAndInside } from './Explain'
 import { KindPill, WorksWith } from '../EntryCard'
 import { PremiumBadge } from '../../components/billing/PremiumBadge'
 
@@ -75,16 +76,6 @@ const SPECS = [
   { n: '4', label: 'styles for each' },
   { n: '2', label: 'options per new icon' },
   { n: '16', label: 'px, checked before you see it' },
-]
-
-// What the skill folder holds (SKILL.md, references/, library/).
-const INSIDE = [
-  { title: 'The library', count: '1,009 icons', body: 'Every icon in line, duotone, solid and solid duotone, with its name, its meanings and the parts it is made of.' },
-  { title: 'The parts', count: 'Our kit', body: 'The file sheets, folders, clocks, locks and marks our icons are built from, and the helpers that size and cut them.' },
-  { title: 'Proven builds', count: '4 recipes', body: 'A mark on a folder, inside a folder, on a file or beside a person, each one rebuilding a library icon exactly. A mark that would not stay clear at 16 px is drawn instead.' },
-  { title: 'Our style', count: 'The rules', body: 'Line, corners, proportion and what keeps an icon readable at 16 px, written down for your agent.' },
-  { title: 'React or SVG', count: 'Export', body: 'React components that mix with the icons you install from aicanvas.me, or plain SVG files.' },
-  { title: 'Your project record', count: 'One file', body: 'What each icon means in your app, so a new state never repeats an old picture.' },
 ]
 
 const FAQ: FaqRow[] = [
@@ -208,47 +199,7 @@ export default function IconsSkillPage() {
           </div>
         </section>
 
-        <section id="how" aria-labelledby="icons-how" className="mx-auto mt-20 max-w-6xl scroll-mt-24 sm:mt-32">
-          <SectionHead
-            id="icons-how"
-            eyebrow="How it works"
-            title="Find first, make only what is missing"
-            sub="The same order on every request. Your agent asks for nothing it can find, and nothing new reaches your project before you choose it."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ICONS.points.map((p, i) => (
-              <Reveal key={p.title} delay={(i % 3) * 0.06} className="h-full">
-                <article className="h-full rounded-card border border-sand-200 bg-sand-100 p-5 dark:border-sand-800 dark:bg-sand-900">
-                  <span className="font-mono text-[11px] tracking-wide text-sand-600 dark:text-sand-400">
-                    Step {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-sand-900 dark:text-sand-50">{p.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{p.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="icons-inside" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-          <SectionHead
-            id="icons-inside"
-            eyebrow="Inside the skill"
-            title="Your agent gets the whole set, and how it was made"
-            sub="Not a folder of SVGs. The icons, the parts they are built from and the rules they follow, so a new icon sits beside ours as if it was always there."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {INSIDE.map((c, i) => (
-              <Reveal key={c.title} delay={(i % 3) * 0.06} className="h-full">
-                <article className="h-full rounded-card border border-sand-200 bg-sand-100 p-5 dark:border-sand-800 dark:bg-sand-900">
-                  <span className="font-mono text-[11px] tracking-wide text-sand-600 dark:text-sand-400">{c.count}</span>
-                  <h3 className="mt-2 text-base font-bold text-sand-900 dark:text-sand-50">{c.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{c.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </section>
+        <HowAndInside />
 
         <CtaBand eyebrow="Ready when you are" title="Your next icon is one sentence away.">
           <a href={`#${INSTALL}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>

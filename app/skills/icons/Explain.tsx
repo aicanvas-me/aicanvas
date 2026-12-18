@@ -1,9 +1,5 @@
-'use client'
-
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { SectionHead } from '../../components/PageKit'
-import { StageLight } from '../../components/StageLight'
 import { Reveal } from '../../home/Reveal'
 import { Activity } from '@/app/_icons/icons/activity'
 import { Archive } from '@/app/_icons/icons/archive'
@@ -48,13 +44,11 @@ import { Palette } from '@/app/_icons/icons/palette'
 import { Rocket } from '@/app/_icons/icons/rocket'
 import { Search } from '@/app/_icons/icons/search'
 import { Send } from '@/app/_icons/icons/send'
-import { Share } from '@/app/_icons/icons/share'
 import { ShieldCheck } from '@/app/_icons/icons/shield-check'
 import { Star } from '@/app/_icons/icons/star'
 import { Tag } from '@/app/_icons/icons/tag'
 import { User } from '@/app/_icons/icons/user'
 
-const EASE = [0.16, 1, 0.3, 1] as const
 const MONO = 'font-mono text-[12px] leading-relaxed'
 const DIM = 'text-sand-600 dark:text-sand-400'
 const INK = 'text-sand-900 dark:text-sand-50'
@@ -340,7 +334,7 @@ function ExportPic() {
   )
 }
 
-// ---- option A: every card shows what it says ----
+// ---- How it works and Inside the skill: every card shows what it says ----
 
 const STEPS = [
   { title: 'Finds what exists', body: 'It searches the library by name, meaning and parts. "Approved document" finds file-check, used as it is.', pic: <SearchPic /> },
@@ -377,11 +371,11 @@ const INSIDE_HEAD = {
   sub: 'Not a folder of SVGs. The icons, the parts they are built from and the rules they follow, so a new icon sits beside ours as if it was always there.',
 }
 
-export function OptionA() {
+export function HowAndInside() {
   return (
     <>
-      <section aria-labelledby="a-how" className="mx-auto mt-16 max-w-6xl">
-        <SectionHead id="a-how" {...HOW} />
+      <section id="how" aria-labelledby="icons-how" className="mx-auto mt-20 max-w-6xl scroll-mt-24 sm:mt-32">
+        <SectionHead id="icons-how" {...HOW} />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((s, i) => (
             <Reveal key={s.title} delay={(i % 3) * 0.06} className="h-full">
@@ -391,8 +385,8 @@ export function OptionA() {
         </div>
       </section>
 
-      <section aria-labelledby="a-inside" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-        <SectionHead id="a-inside" {...INSIDE_HEAD} />
+      <section aria-labelledby="icons-inside" className="mx-auto mt-20 max-w-6xl sm:mt-32">
+        <SectionHead id="icons-inside" {...INSIDE_HEAD} />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
           <Reveal className="h-full lg:col-span-2 lg:row-span-2">
             <article className={`flex h-full flex-col overflow-hidden ${CARD}`}>
@@ -425,157 +419,6 @@ export function OptionA() {
             <PicCard eyebrow="One file" title="Your project record" body="What each icon means in your app, so a new state never repeats an old picture." pic={<RecordPic />} picClass="h-52" />
           </Reveal>
         </div>
-      </section>
-    </>
-  )
-}
-
-// ---- option B: one request, answered step by step; then the skill opened up ----
-
-const REPLY = [
-  { title: 'Found 3 in the library', note: 'share, archive and, for "approved", file-check', pic: (
-    <div className={`flex gap-2 ${INK}`}>
-      {[Share, Archive, FileCheck].map((I, i) => (
-        <Tile key={i} size="h-10 w-10">
-          <I size={20} />
-        </Tile>
-      ))}
-    </div>
-  ) },
-  { title: 'Built the one that was missing', note: '"pending" is not in the library: file plus clock, from our parts', pic: <BuildPic /> },
-  { title: 'Checked it at 16 px', note: 'and fixed what it saw', pic: <SizesPic /> },
-  { title: 'Showed you one page', note: 'two options, three sizes, light and dark', pic: <SheetPic /> },
-  { title: 'Added your pick', note: 'and kept the icon you had changed', pic: <AddPic /> },
-  { title: 'Noted it for next time', note: 'pending now means file-clock in this project', pic: <RecordPic /> },
-]
-
-function Reply() {
-  const box = useRef<HTMLDivElement>(null)
-  const seen = useInView(box, { once: true, amount: 0.25 })
-  const still = useReducedMotion()
-  return (
-    <div ref={box} className="relative mx-auto mt-10 max-w-4xl overflow-hidden rounded-section p-5 sm:p-8">
-      <StageLight />
-      <div className="relative">
-        <div className="ml-auto w-fit max-w-md rounded-[18px] rounded-br-md bg-sand-900 px-4 py-2.5 text-[15px] text-sand-50 dark:bg-sand-50 dark:text-sand-900">
-          Icons for the files page: share, archive, approved and pending.
-        </div>
-        <ol className="mt-8 space-y-0">
-          {REPLY.map((r, i) => (
-            <motion.li
-              key={r.title}
-              initial={still ? false : { opacity: 0, y: 10 }}
-              animate={seen || still ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.5, ease: EASE, delay: still ? 0 : 0.25 + i * 0.45 }}
-              className="relative grid gap-4 pb-8 pl-10 last:pb-0 sm:grid-cols-[1fr_auto] sm:items-center"
-            >
-              {i < REPLY.length - 1 && <span aria-hidden className="absolute left-[11px] top-7 bottom-0 w-px bg-sand-300 dark:bg-sand-800" />}
-              <span className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-sand-300 bg-sand-50 dark:border-sand-700 dark:bg-sand-950">
-                <Check size={12} className="text-success" />
-              </span>
-              <div>
-                <p className={`font-mono text-[11px] tracking-wide ${DIM}`}>Step {String(i + 1).padStart(2, '0')}</p>
-                <h3 className={`mt-1 text-base font-bold ${INK}`}>{r.title}</h3>
-                <p className={`mt-0.5 text-[15px] leading-relaxed ${DIM}`}>{r.note}</p>
-              </div>
-              <div className="sm:justify-self-end">{r.pic}</div>
-            </motion.li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  )
-}
-
-const PARTS = [
-  { count: '1,009 icons', title: 'The library', body: 'Every icon in four styles, with its name, its meanings and the parts it is made of.', pic: (
-    <div className="w-[min(100%,380px)] space-y-5">
-      <LibraryPic cols={6} />
-      <StylesPic />
-    </div>
-  ) },
-  { count: 'Our kit', title: 'The parts', body: 'The file sheets, folders, clocks, locks and marks our icons are built from.', pic: <PartsPic /> },
-  { count: '4 recipes', title: 'Proven builds', body: 'Each rebuilds a library icon exactly, like folder plus clock into our folder-clock.', pic: <RecipePic /> },
-  { count: 'The rules', title: 'Our style', body: 'Line, corners, proportion and what keeps an icon readable at 16 px.', pic: <GridPic /> },
-  { count: 'Export', title: 'React or SVG', body: 'Components that mix with the icons you install from aicanvas.me, or plain SVG.', pic: <ExportPic /> },
-  { count: 'One file', title: 'Your project record', body: 'What each icon means in your app, so a new state never repeats an old picture.', pic: <RecordPic /> },
-]
-
-function Explorer() {
-  const [on, setOn] = useState(0)
-  const [held, setHeld] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const seen = useInView(box, { amount: 0.4 })
-  const still = useReducedMotion()
-  // Walks the list on its own until the visitor picks a row.
-  useEffect(() => {
-    if (!seen || held || still) return
-    const id = setInterval(() => setOn((n) => (n + 1) % PARTS.length), 4000)
-    return () => clearInterval(id)
-  }, [seen, held, still])
-  return (
-    <div ref={box} className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <ul className="space-y-1.5">
-        {PARTS.map((p, i) => {
-          const active = i === on
-          return (
-            <li key={p.title}>
-              <button
-                type="button"
-                onClick={() => {
-                  setOn(i)
-                  setHeld(true)
-                }}
-                aria-pressed={active}
-                className={`w-full cursor-pointer rounded-card border px-4 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
-                  active
-                    ? 'border-sand-300 bg-sand-100 dark:border-sand-700 dark:bg-sand-900'
-                    : 'border-transparent hover:bg-sand-100 dark:hover:bg-sand-900/60'
-                }`}
-              >
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className={`text-base font-bold ${active ? INK : 'text-sand-700 dark:text-sand-300'}`}>{p.title}</span>
-                  <span className={`font-mono text-[11px] tracking-wide ${DIM}`}>{p.count}</span>
-                </span>
-                {active && <span className={`mt-1 block text-[15px] leading-relaxed ${DIM}`}>{p.body}</span>}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-section p-6">
-        <StageLight />
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={on}
-            initial={still ? false : { opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={still ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="relative flex w-full justify-center [&>*]:origin-center lg:[&>*]:scale-[1.15]"
-          >
-            {PARTS[on].pic}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
-  )
-}
-
-export function OptionB() {
-  return (
-    <>
-      <section aria-labelledby="b-how" className="mx-auto mt-16 max-w-6xl">
-        <SectionHead id="b-how" {...HOW} />
-        <Reply />
-        <p className={`mx-auto mt-6 max-w-xl text-center text-[15px] leading-relaxed ${DIM}`}>
-          No part fits a picture? It draws two options in our style, checks them at 16 px, and you pick.
-        </p>
-      </section>
-
-      <section aria-labelledby="b-inside" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-        <SectionHead id="b-inside" {...INSIDE_HEAD} />
-        <Explorer />
       </section>
     </>
   )
