@@ -4,6 +4,8 @@ export type SkillPoint = { title?: string; body: string }
 
 export type SkillEntry = {
   slug: string
+  // The page, when it is not /skills/<slug>.
+  path?: string
   name: string
   kind: 'Skill' | 'Plugin'
   // 'soon' draws the card with no install and no link: nothing that looks clickable.
@@ -80,6 +82,48 @@ export const MEMORYHD: SkillEntry = {
     { title: 'A librarian built in', body: 'An agent that audits the notes, finds the stale and the duplicated, and cleans up with your OK.' },
   ],
   worksWith: ['Claude Code'],
+}
+
+// Its own page at /skills/icons, not /skills/<slug>.
+export const ICONS: SkillEntry = {
+  slug: 'aicanvas-icons',
+  path: '/skills/icons',
+  name: 'AI Canvas Icons',
+  kind: 'Skill',
+  status: 'live',
+  hook: 'Ask for icons. Get ones that belong.',
+  body: 'Your agent searches the 1,000+ library icons first. When one is missing, it builds it from library parts or draws a fresh one on the same 24-unit grid. You see every option at real size, light and dark, and only what you pick goes into your project, as React components or SVG files.',
+  // The skill's own path (SKILL.md, How a request runs), in order.
+  points: [
+    {
+      title: 'Finds what exists',
+      body: 'It searches the library by name, meaning and parts. "Approved document" finds file-check, and a library icon is used as it is.',
+    },
+    {
+      title: 'Builds from library parts',
+      body: 'A file with a clock, a folder with a lock: it joins library parts the way the library already does, and never redraws a part that exists.',
+    },
+    {
+      title: 'Draws what is new',
+      body: 'For a picture the library does not have, it draws two options from scratch in the AI Canvas style, then looks at them again at 16 px and fixes what it sees.',
+    },
+    {
+      title: 'Shows you one page',
+      body: 'Every option at 16, 24 and 48 px, on light and dark, beside the library icons you are getting.',
+    },
+    {
+      title: 'Adds only your pick',
+      body: 'React components or SVG files, in your icons folder. It shows the plan first and never overwrites an icon you changed.',
+    },
+    {
+      title: 'Remembers your choices',
+      body: 'A small record in your project keeps what each icon means, so next time "expired" will not look like "pending".',
+    },
+  ],
+  worksWith: ['Claude Code', 'Codex'],
+  worksWithNote: 'and other agents that read SKILL.md',
+  tryPrompt: 'I need icons for my document statuses: approved, rejected and pending.',
+  requirements: 'Needs Node 20.3 or newer.',
 }
 
 export const ENTRIES: SkillEntry[] = [WHOOSH, MEMORYHD]
@@ -219,7 +263,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the videos commercially?',
-    a: 'Yes. What you make with whoosh is yours. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and they stay yours after your subscription ends. The skill itself may not be shared or resold.',
+    a: 'Yes. We claim no rights in what you make with whoosh. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and you keep that right after your subscription ends. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {
@@ -232,7 +276,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'What happens to whoosh if I cancel Premium?',
-    a: 'The versions you installed keep working, and every video you made stays yours. You stop receiving updates and new skills.',
+    a: 'The versions you installed keep working, and you keep the right to use every video you made. You stop receiving updates and new skills.',
     links: [{ label: 'Premium License', href: '/premium-license' }],
   },
 ]

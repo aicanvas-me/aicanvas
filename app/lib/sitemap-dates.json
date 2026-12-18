@@ -147,7 +147,7 @@
   "/mcp": "2026-12-15",
   "/oauth/consent": "2026-11-05",
   "/oauth/stopped": "2026-11-05",
-  "/premium-license": "2026-11-25",
+  "/premium-license": "2026-12-19",
   "/preview": "2026-08-23",
   "/preview/good-vibes": "2026-04-22",
   "/preview/idea-one": "2026-04-19",
@@ -160,6 +160,8 @@
   "/pricing": "2026-12-11",
   "/privacy": "2026-11-12",
   "/refund": "2026-11-12",
+  "/skills": "2026-12-18",
+  "/skills/icons": "2026-12-19",
   "/skills/whoosh": "2026-11-27",
   "/terms": "2026-12-11",
   "/welcome": "2026-11-12"

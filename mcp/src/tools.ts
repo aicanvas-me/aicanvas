@@ -84,6 +84,13 @@ const SKILLS = {
     title: 'whoosh',
     summary: 'motion-graphics videos in code, rendered to mp4',
     after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. The skill ships no audio: your agent fetches CC0 sound effects while it builds a video, or uses yours. whoosh needs Node 20+ and ffmpeg.',
+    path: 'whoosh',
+  },
+  'aicanvas-icons': {
+    title: 'AI Canvas Icons',
+    summary: 'the 1,000+ AI Canvas icons, plus new ones built or drawn to match, exported as React or SVG',
+    after: 'Finding and exporting icons work offline right away. The first new icon runs a one-time setup that installs three drawing packages and what they need into a per-user cache. It needs Node 20.3+.',
+    path: 'icons',
   },
 } as const
 const SKILL_NAMES = Object.keys(SKILLS) as [keyof typeof SKILLS, ...(keyof typeof SKILLS)[]]
@@ -1410,7 +1417,7 @@ export function createServer(
     {
       title: 'Get the install command for an AI Canvas agent skill',
       description:
-        'Return the one command that installs an AI Canvas agent skill (for example whoosh, which makes motion-graphics videos in code) into the user-level skills folder of Claude Code or Codex. Skills are AI Canvas Premium. Use when the user asks to install or get a skill such as whoosh.',
+        'Return the one command that installs an AI Canvas agent skill (whoosh, which makes motion-graphics videos in code, or aicanvas-icons, which finds, builds and exports icons in the AI Canvas style) into the user-level skills folder of Claude Code or Codex. Skills are AI Canvas Premium. Use when the user asks to install or get a skill such as whoosh.',
       inputSchema: {
         name: z.enum(SKILL_NAMES).describe('The skill name, e.g. "whoosh".'),
       },
@@ -1419,7 +1426,7 @@ export function createServer(
     async ({ name }) => {
       const skill = SKILLS[name]
       const siteBase = ctx.registryBase.replace(/\/r\/?$/, '')
-      const pageUrl = `${siteBase}/skills/${name}`
+      const pageUrl = `${siteBase}/skills/${skill.path}`
       if (ctx.access && ctx.access.plan !== 'premium') return errorResult(lockedLine(`The ${skill.title} skill`) + ` Preview: ${pageUrl}`)
       const installCommand = `npx -y @aicanvas/mcp@latest skill add ${name} --token ${ctx.token || 'aic_YOUR_TOKEN'}`
       const authNote = ctx.token
