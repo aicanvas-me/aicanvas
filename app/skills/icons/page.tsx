@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '../../lib/page-metadata'
-import { HowAndInside } from './Explain'
+import { FourStyles } from './FourStyles'
 import { DESCRIPTION, IconsPage, PAGE_URL } from './IconsPage'
+import { LibraryWall } from './LibraryWall'
+import { Tools } from './Tools'
+import { Workflow } from './Workflow'
 
 export const metadata: Metadata = pageMetadata({
   title: 'AI Canvas Icons: an Icon Skill for Claude Code and Codex',
@@ -13,7 +16,10 @@ export const metadata: Metadata = pageMetadata({
 export default function IconsSkillPage() {
   return (
     <IconsPage>
-      <HowAndInside />
+      <Workflow />
+      <LibraryWall />
+      <FourStyles />
+      <Tools />
     </IconsPage>
   )
 }

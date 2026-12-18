@@ -2,7 +2,7 @@
 
 import { useInView } from 'framer-motion'
 import { useRef, type ReactNode } from 'react'
-import { useMedia } from '../../../home/useMedia'
+import { useMedia } from '../../home/useMedia'
 
 export const MONO = 'font-mono text-[12px] leading-relaxed'
 export const DIM = 'text-sand-600 dark:text-sand-400'

@@ -9,9 +9,9 @@ import { Clock } from '@/app/_icons/icons/clock'
 import { File } from '@/app/_icons/icons/file'
 import { PenTool } from '@/app/_icons/icons/pen-tool'
 import { Search } from '@/app/_icons/icons/search'
-import { SectionHead } from '../../../components/PageKit'
-import { Reveal } from '../../../home/Reveal'
-import { FileClock } from '../FileClock'
+import { SectionHead } from '../../components/PageKit'
+import { Reveal } from '../../home/Reveal'
+import { FileClock } from './FileClock'
 import { DIM, EASE, INK, MONO, SURFACE, Tile, gridBackground, useStage } from './kit'
 
 const CYCLE_MS = 4200

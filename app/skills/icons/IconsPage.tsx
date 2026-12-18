@@ -109,15 +109,11 @@ const FAQ: FaqRow[] = [
 ]
 
 // The page down to the install panel, the CTA and the FAQ; `children` is the part between.
-export function IconsPage({ children, structured = true }: { children: ReactNode; structured?: boolean }) {
+export function IconsPage({ children }: { children: ReactNode }) {
   return (
     <>
-      {structured && (
-        <>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQ)) }} />
-        </>
-      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQ)) }} />
       <style>{`
         @keyframes skillsStage { from { opacity: 0; transform: translateY(24px) scale(.97) } to { opacity: 1; transform: none } }
         .skills-stage { animation: skillsStage .7s cubic-bezier(.22,1,.36,1) .4s both }

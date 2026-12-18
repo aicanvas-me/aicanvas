@@ -98,8 +98,8 @@ import { Headphones } from '@/app/_icons/icons/headphones'
 import { HeadphonesDuotone } from '@/app/_icons/icons/headphones-duotone'
 import { HeadphonesSolid } from '@/app/_icons/icons/headphones-solid'
 import { HeadphonesSolidDuotone } from '@/app/_icons/icons/headphones-solid-duotone'
-import { SectionHead } from '../../../components/PageKit'
-import { Reveal } from '../../../home/Reveal'
+import { SectionHead } from '../../components/PageKit'
+import { Reveal } from '../../home/Reveal'
 import { INK, SURFACE } from './kit'
 
 type Icon = ComponentType<IconProps>

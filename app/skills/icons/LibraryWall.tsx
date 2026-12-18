@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
-import { buttonClasses } from '../../../components/buttonClasses'
-import { SectionHead } from '../../../components/PageKit'
-import { Reveal } from '../../../home/Reveal'
-import { ICON_CATEGORIES, ICON_CATEGORY_COUNTS } from '../../../icons/_lib/categories'
-import { icons, readLineIcons } from '../../../icons/_lib/server-data'
+import { buttonClasses } from '../../components/buttonClasses'
+import { SectionHead } from '../../components/PageKit'
+import { Reveal } from '../../home/Reveal'
+import { ICON_CATEGORIES, ICON_CATEGORY_COUNTS } from '../../icons/_lib/categories'
+import { icons, readLineIcons } from '../../icons/_lib/server-data'
 import { Marquee } from './Marquee'
 
 type Picked = { name: string; markup: string }
