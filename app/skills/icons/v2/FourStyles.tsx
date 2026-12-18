@@ -10,10 +10,6 @@ import { Calendar } from '@/app/_icons/icons/calendar'
 import { CalendarDuotone } from '@/app/_icons/icons/calendar-duotone'
 import { CalendarSolid } from '@/app/_icons/icons/calendar-solid'
 import { CalendarSolidDuotone } from '@/app/_icons/icons/calendar-solid-duotone'
-import { Cloud } from '@/app/_icons/icons/cloud'
-import { CloudDuotone } from '@/app/_icons/icons/cloud-duotone'
-import { CloudSolid } from '@/app/_icons/icons/cloud-solid'
-import { CloudSolidDuotone } from '@/app/_icons/icons/cloud-solid-duotone'
 import { FileCheck } from '@/app/_icons/icons/file-check'
 import { FileCheckDuotone } from '@/app/_icons/icons/file-check-duotone'
 import { FileCheckSolid } from '@/app/_icons/icons/file-check-solid'
@@ -55,26 +51,20 @@ import { UserDuotone } from '@/app/_icons/icons/user-duotone'
 import { UserSolid } from '@/app/_icons/icons/user-solid'
 import { UserSolidDuotone } from '@/app/_icons/icons/user-solid-duotone'
 import { SectionHead } from '../../../components/PageKit'
-import { DIM, INK, MONO, SURFACE, useStage } from './kit'
+import { INK, SURFACE, useStage } from './kit'
 
 type Icon = ComponentType<IconProps>
 type Four = readonly [Icon, Icon, Icon, Icon]
 
-const STYLES = [
-  { label: 'Line', tag: 'drawn' },
-  { label: 'Duotone', tag: 'built from line' },
-  { label: 'Solid', tag: 'built from line' },
-  { label: 'Solid duotone', tag: 'built from line' },
-] as const
+const STYLES = ['Line', 'Duotone', 'Solid', 'Solid duotone'] as const
 
-const FEATURED: Four = [FileCheck, FileCheckDuotone, FileCheckSolid, FileCheckSolidDuotone]
 const WALL: Four[] = [
+  [FileCheck, FileCheckDuotone, FileCheckSolid, FileCheckSolidDuotone],
   [FolderClock, FolderClockDuotone, FolderClockSolid, FolderClockSolidDuotone],
   [Lightbulb, LightbulbDuotone, LightbulbSolid, LightbulbSolidDuotone],
   [Bell, BellDuotone, BellSolid, BellSolidDuotone],
   [Heart, HeartDuotone, HeartSolid, HeartSolidDuotone],
   [Star, StarDuotone, StarSolid, StarSolidDuotone],
-  [Cloud, CloudDuotone, CloudSolid, CloudSolidDuotone],
   [Lock, LockDuotone, LockSolid, LockSolidDuotone],
   [User, UserDuotone, UserSolid, UserSolidDuotone],
   [Mail, MailDuotone, MailSolid, MailSolidDuotone],
@@ -124,51 +114,31 @@ export function FourStyles() {
         >
           {STYLES.map((s, i) => (
             <button
-              key={s.label}
+              key={s}
               type="button"
               aria-pressed={i === at}
               onClick={() => {
                 setHeld(true)
                 setAt(i)
               }}
-              className={`flex items-baseline justify-center gap-2 rounded-control px-3.5 py-1.5 text-sm font-semibold transition-colors sm:rounded-full ${
+              className={`rounded-control px-3.5 py-1.5 text-sm font-semibold transition-colors sm:rounded-full ${
                 i === at
                   ? 'bg-sand-900 text-sand-50 dark:bg-sand-50 dark:text-sand-900'
                   : 'text-sand-700 hover:text-sand-900 dark:text-sand-300 dark:hover:text-sand-50'
               }`}
             >
-              {s.label}
-              <span className={`hidden font-mono text-[11px] font-normal md:inline ${i === at ? 'opacity-70' : DIM}`}>{s.tag}</span>
+              {s}
             </button>
           ))}
         </div>
 
-        <div className="mt-8 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
-          {/* The featured icon on both page colours, the way the pick page shows it. */}
-          <div className="grid grid-cols-2 overflow-hidden rounded-section border border-sand-200 dark:border-sand-800">
-            {[false, true].map((dark) => (
-              <div
-                key={String(dark)}
-                className={`flex flex-col items-center justify-center gap-4 px-4 py-10 ${
-                  dark ? 'bg-sand-950 text-sand-50' : 'bg-sand-50 text-sand-900'
-                }`}
-              >
-                <Stack four={FEATURED} at={at} size={72} />
-                <span className="font-mono text-[11px] opacity-60">{dark ? 'dark' : 'light'}</span>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
-            {WALL.map((four, i) => (
-              <span key={i} className={`flex aspect-square items-center justify-center rounded-card bg-sand-100 dark:bg-sand-900/70 ${INK}`}>
-                <Stack four={four} at={at} size={28} />
-              </span>
-            ))}
-          </div>
+        <div className="mt-8 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
+          {WALL.map((four, i) => (
+            <span key={i} className={`flex aspect-square items-center justify-center rounded-card bg-sand-100 dark:bg-sand-900/70 ${INK}`}>
+              <Stack four={four} at={at} size={32} />
+            </span>
+          ))}
         </div>
-        <p className={`mt-6 text-center ${MONO} ${DIM}`}>
-          {STYLES[at].label}: every icon here is in the library in all four styles, and a new one gets them the same way.
-        </p>
       </div>
     </section>
   )
