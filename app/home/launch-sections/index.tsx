@@ -41,7 +41,7 @@ export function IconsSkillSection() {
               <li key={point} className="flex items-start gap-3"><CircleCheck size={18} className="mt-0.5 shrink-0 text-accent" />{point}</li>
             ))}
           </ul>
-          <div className="mt-7"><Link href={ICONS.path!} className={CTA}>Explore {ICONS.name}<ArrowRight size={16} /></Link></div>
+          <div className="mt-7"><Link href={ICONS.path!} aria-label={`Discover the skill: ${ICONS.name}`} className={CTA}>Discover the skill<ArrowRight size={16} /></Link></div>
         </Reveal>
         <Reveal delay={0.08} className="min-w-0">
           <div className={`relative overflow-hidden rounded-section bg-sand-100 p-2.5 sm:p-3 dark:bg-sand-900 ${styles.filmStage}`}>

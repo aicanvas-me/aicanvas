@@ -251,13 +251,13 @@ describe('the global top bar', () => {
     expect(icons.parentElement?.className).toBe('hidden lg:contents')
     expect(within(nav).getByRole('link', { name: 'Docs' }).parentElement).toBe(icons.parentElement)
     expect(within(nav).getByRole('link', { name: 'MCP' }).parentElement).toBe(icons.parentElement)
-    expect(within(nav).getByRole('link', { name: 'Skills' }).parentElement).toBe(icons.parentElement)
+    expect(within(nav).getByRole('button', { name: 'Skills' }).parentElement?.parentElement).toBe(icons.parentElement)
     const [compact, wide] = within(nav).getAllByRole('button', { name: 'More' })
     expect(compact.parentElement?.parentElement?.className).toBe('lg:hidden')
     expect(wide.parentElement?.parentElement?.className).toBe('hidden lg:block')
     fireEvent.click(compact)
     const links = [...header.querySelectorAll('ul a')].map((a) => a.getAttribute('href'))
-    expect(links).toEqual(['/docs', '/icons', '/skills', '/mcp', '/pricing', '/about', '/faq', '/contact', '/feedback'])
+    expect(links).toEqual(['/docs', '/icons', '/skills', '/skills/icons', '/skills/whoosh', '/mcp', '/pricing', '/about', '/faq', '/contact', '/feedback'])
   })
 
   it('links Icons to /icons and MCP to /mcp, and Pricing is no longer a top-level link', () => {
@@ -266,6 +266,19 @@ describe('the global top bar', () => {
     expect(within(nav).getByRole('link', { name: 'Icons' }).getAttribute('href')).toBe('/icons')
     expect(within(nav).getByRole('link', { name: 'MCP' }).getAttribute('href')).toBe('/mcp')
     expect(within(nav).queryByRole('link', { name: 'Pricing' })).toBeNull()
+  })
+
+  it('opens Skills on the index, then one link per skill, and marks it on a skill page', () => {
+    const header = bar('/skills/icons')!
+    const button = within(header).getByRole('button', { name: 'Skills' })
+    expect(button.getAttribute('aria-current')).toBe('true')
+    fireEvent.click(button)
+    const links = [...header.querySelectorAll('ul a')].map((a) => [a.textContent, a.getAttribute('href')])
+    expect(links).toEqual([
+      ['All skills', '/skills'],
+      ['AI icons skill', '/skills/icons'],
+      ['whoosh video skill', '/skills/whoosh'],
+    ])
   })
 
   it('opens More on Pricing, then About, FAQ, Contact, Feedback', () => {

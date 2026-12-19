@@ -145,8 +145,8 @@ function SkillChapter({ skill, i }: { skill: Skill; i: number }) {
             <AgentChips entry={entry} />
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={href} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-              Explore {entry.name}
+            <Link href={href} aria-label={`Discover the skill: ${entry.name}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
+              Discover the skill
               <ArrowRight size={14} />
             </Link>
           </div>

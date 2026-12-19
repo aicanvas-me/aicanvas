@@ -129,7 +129,7 @@ export function IconsPage({ children }: { children: ReactNode }) {
           sub="Your agent finds the icon in the library, or makes one that matches."
         >
           <a href={`#${INSTALL}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-            Install AI Canvas Icons
+            Install the skill
             <ArrowRight size={14} />
           </a>
           <a href="#how" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
@@ -196,7 +196,7 @@ export function IconsPage({ children }: { children: ReactNode }) {
 
         <CtaBand eyebrow="Ready when you are" title="Your next icon is one sentence away.">
           <a href={`#${INSTALL}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-            Install AI Canvas Icons
+            Install the skill
             <ArrowRight size={14} />
           </a>
         </CtaBand>
