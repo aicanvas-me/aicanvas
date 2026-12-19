@@ -33,6 +33,12 @@ const COMPONENT_LINKS: NavLink[] = [
   ...CATEGORIES.map((c) => ({ label: c.label, href: `/components/category/${c.slug}` })),
 ]
 
+const SKILLS: NavLink[] = [
+  { label: 'All skills', href: '/skills' },
+  { label: 'AI icons skill', href: '/skills/icons' },
+  { label: 'whoosh video skill', href: '/skills/whoosh' },
+]
+
 const MORE: NavLink[] = [
   { label: 'Pricing', href: '/pricing' },
   { label: 'About', href: '/about' },
@@ -147,7 +153,7 @@ export function HomeLogo() {
 const MORE_COMPACT: NavLink[] = [
   { label: 'Docs', href: '/docs' },
   { label: 'Icons', href: '/icons', prefetch: false },
-  { label: 'Skills', href: '/skills' },
+  ...SKILLS,
   { label: 'MCP', href: '/mcp' },
   ...MORE,
 ]
@@ -167,9 +173,7 @@ export function HomeNav() {
         <Link href="/icons" prefetch={false} aria-current={isOn(pathname, '/icons') ? 'page' : undefined} className={ITEM}>
           Icons
         </Link>
-        <Link href="/skills" aria-current={isOn(pathname, '/skills') ? 'page' : undefined} className={ITEM}>
-          Skills
-        </Link>
+        <Menu label="Skills" links={SKILLS} section="/skills" />
         <Link href="/mcp" aria-current={pathname === '/mcp' ? 'page' : undefined} className={ITEM}>
           MCP
         </Link>
