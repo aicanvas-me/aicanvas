@@ -359,6 +359,7 @@ export const SITE_FAQ: FaqEntry[] = [
       { label: 'Andromeda Pro', href: PRO },
       { label: 'AI Brain', href: BRAIN },
       { label: 'icons', href: '/icons' },
+      { label: 'agent skills', href: '/skills' },
     ],
   },
   {

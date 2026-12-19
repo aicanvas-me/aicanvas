@@ -59,7 +59,7 @@ export function IconsSkillSection() {
         </Reveal>
       </div>
       <Reveal className="mt-10 flex justify-center">
-        <Link href="/skills/whoosh" className="group inline-flex min-h-11 flex-wrap items-center justify-center gap-x-2 rounded-control text-center text-sm text-sand-600 transition-colors hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-400 dark:hover:text-sand-50">
+        <Link href="/skills/whoosh" className="group inline-flex min-h-11 items-center justify-center gap-x-2 rounded-control text-center text-sm text-sand-600 transition-colors hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-400 dark:hover:text-sand-50">
           <span>Also in Premium: <strong className="font-semibold text-sand-900 dark:text-sand-50">whoosh</strong>, your agent makes the video</span>
           <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
