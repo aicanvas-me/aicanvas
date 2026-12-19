@@ -38,7 +38,7 @@ export const PREMIUM_FEATURES = [
   'Full design systems, tokens to templates',
   'All premium templates, source included',
   'Every icon in all four styles',
-  'All agent skills, including whoosh',
+  'All agent skills, including AI Canvas Icons and whoosh',
   'New premium releases included as they ship',
   'Use in commercial and client projects',
   'Cancel anytime',

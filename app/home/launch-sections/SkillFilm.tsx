@@ -1,17 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { TILE_FILMS } from '@/app/skills/_lib/media'
 import { Play } from '@/app/_icons/icons/play'
 import { Pause } from '@/app/_icons/icons/pause'
 import { buttonClasses } from '@/app/components/buttonClasses'
 import styles from './sections.module.css'
 
-const FILMS = ['product-launch', 'app-demo', 'mobile-app-ad'].map(id => TILE_FILMS.find(film => film.id === id)!)
+type Film = { src: string; poster: string }
 
-// FilmTile has no persistent pause control outside reduced-motion mode.
-// These cards keep playback directly controllable for every visitor.
-function Film({ film, className }: { film: typeof TILE_FILMS[number]; className: string }) {
+// A skill's film as a silent loop, with a pause control every visitor can reach.
+export function SkillFilm({ film, label }: { film: Film; label: string }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   // The visitor's choice, kept out of state so a tap never re-runs the effect and pauses its own play().
@@ -48,23 +46,11 @@ function Film({ film, className }: { film: typeof TILE_FILMS[number]; className:
   }
 
   return (
-    <div className={`relative min-h-0 overflow-hidden rounded-card bg-sand-950 ${className}`}>
-      <video ref={ref} src={film.src} poster={film.poster} muted loop playsInline preload="none" aria-label={`${film.label} made with whoosh`} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-sand-950/90 to-transparent" />
-      <span className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-3.5rem)] text-[11px] font-semibold text-sand-50 sm:text-xs">{film.label}</span>
-      <button type="button" aria-label={`${playing ? 'Pause' : 'Play'} ${film.label}`} onClick={toggle} className={`${buttonClasses({ variant: 'icon', size: 'sm' })} ${styles.filmControl} absolute right-1.5 bottom-1.5 motion-reduce:active:scale-100`}>
+    <div className="relative aspect-video overflow-hidden rounded-card bg-sand-950">
+      <video ref={ref} src={film.src} poster={film.poster} muted loop playsInline preload="none" aria-label={label} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} className="absolute inset-0 h-full w-full object-cover" />
+      <button type="button" aria-label={`${playing ? 'Pause' : 'Play'} ${label}`} onClick={toggle} className={`${buttonClasses({ variant: 'icon', size: 'sm' })} ${styles.filmControl} absolute right-1.5 bottom-1.5 motion-reduce:active:scale-100`}>
         {playing ? <Pause size={14} /> : <Play size={14} />}
       </button>
-    </div>
-  )
-}
-
-export function FilmWall() {
-  return (
-    <div className="grid grid-cols-[1.55fr_1fr] gap-2 sm:gap-3">
-      <Film film={FILMS[0]} className="aspect-video" />
-      <Film film={FILMS[2]} className="col-start-2 row-span-2 row-start-1" />
-      <Film film={FILMS[1]} className="aspect-video" />
     </div>
   )
 }

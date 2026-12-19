@@ -354,7 +354,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'premium-includes',
     category: 'plans',
     q: 'What does Premium include?',
-    a: 'Your free account keeps unlimited installs. Premium includes Andromeda Pro and its templates, the AI Brain, every premium standalone component and block with full source, plus the full remix prompt where one exists, the Duotone, Solid and Solid duotone icons, and complete design systems installed in one command. New premium pieces are included as they ship.',
+    a: 'Your free account keeps unlimited installs. Premium includes Andromeda Pro and its templates, the AI Brain, every premium standalone component and block with full source, plus the full remix prompt where one exists, the Duotone, Solid and Solid duotone icons, the agent skills AI Canvas Icons and whoosh, and complete design systems installed in one command. New premium pieces are included as they ship.',
     links: [
       { label: 'Andromeda Pro', href: PRO },
       { label: 'AI Brain', href: BRAIN },
