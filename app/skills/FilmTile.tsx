@@ -1,7 +1,28 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Check } from '@/app/_icons/icons/check'
+import { Copy } from '@/app/_icons/icons/copy'
+import { useCopied } from '../components/useCopied'
 import { useMedia } from '../home/useMedia'
+
+// Over the film in both themes, so its colours are fixed.
+function StyleButton({ request, label }: { request: string; label: string }) {
+  const { copied, copy } = useCopied(request)
+  const Icon = copied ? Check : Copy
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      title={request}
+      aria-label={copied ? 'Copied. Paste it to your agent' : `Use this style: copy a request for ${label}`}
+      className="absolute bottom-2 right-2 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-sand-950/80 px-3.5 text-xs font-semibold text-sand-50 ring-1 ring-sand-50/25 transition-colors hover:bg-sand-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-50"
+    >
+      <Icon size={13} aria-hidden />
+      <span aria-live="polite">{copied ? 'Copied, now paste it' : 'Use this style'}</span>
+    </button>
+  )
+}
 
 // An example video. Every tile plays silent and looping while it is on screen;
 // only the hero has sound. Reduced motion keeps them still until a press plays one.
@@ -12,6 +33,7 @@ export function FilmTile({
   className = '',
   clip,
   framed = true,
+  request,
 }: {
   src: string
   poster?: string
@@ -21,6 +43,8 @@ export function FilmTile({
   clip?: { from: number; to: number }
   // false when a card around the tile already draws the frame.
   framed?: boolean
+  // What the "Use this style" button copies. Without it the tile has no button.
+  request?: string
 }) {
   const video = useRef<HTMLVideoElement>(null)
   const still = useMedia('(prefers-reduced-motion: reduce)', false)
@@ -100,6 +124,7 @@ export function FilmTile({
       <span className="pointer-events-none absolute bottom-3 left-3 rounded-chip bg-sand-950/60 px-2 py-1 font-mono text-[11px] text-sand-50/80">
         {label}
       </span>
+      {request && <StyleButton request={request} label={label} />}
     </div>
   )
 }

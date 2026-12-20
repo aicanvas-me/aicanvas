@@ -85,6 +85,13 @@ const SPECS = [
   { n: '60', label: 'frames per second' },
 ]
 
+const film = (id: string) => TILE_FILMS.find((f) => f.id === id)!
+// One brief, two answers: the pair ships inside the skill.
+const PAIR = [
+  { film: film('hero-loop'), title: 'The tally', body: 'A crumpled receipt snaps straight and becomes a tally mark. The camera pulls back to 1,200 of them, one for each restaurant.' },
+  { film: film('website-loop'), title: 'The endless receipt', body: 'A month of loose paper gets sorted and added up on one long strip. When the total lands, the next month is already falling.' },
+]
+
 export default function SkillsPage() {
   // Each 9:16 film stands beside two wide ones, sides alternating; the rest run below.
   const talls = TILE_FILMS.filter((f) => f.tall)
@@ -102,16 +109,16 @@ export default function SkillsPage() {
         <PageHero
           pill="Skills & plugins"
           pillIcon={<Puzzle size={12} className="text-accent" aria-hidden />}
-          title="Teach your agent a new trick."
-          accent="New abilities, one command away."
-          sub="AI Canvas Video teaches it to make videos: one sentence in, a finished video out. Install it with one command, then just ask."
+          title="You don't need to have an idea."
+          accent={<><span className="inline-block">You bring the product.</span> <span className="inline-block">Your agent brings the ideas.</span></>}
+          sub="AI Canvas Video is a skill for Claude Code and Codex. Your agent reads your project, offers you three ideas and turns the one you pick into a finished video."
         >
           <a href={`#${FEATURED.slug}-install`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
             Install the skill
             <ArrowRight size={14} />
           </a>
-          <a href="#next" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
-            See what is next
+          <a href="#skills-ways" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+            See how it works
           </a>
         </PageHero>
 
@@ -172,12 +179,40 @@ export default function SkillsPage() {
           </div>
         </section>
 
+        <section aria-labelledby="skills-pair" className="mx-auto mt-20 max-w-6xl sm:mt-32">
+          <SectionHead
+            id="skills-pair"
+            eyebrow="Same request, two ideas"
+            title="One product. Two very different films."
+            sub="We asked for a video for the top of a website. The product is Tallyroom, a receipts app for restaurants that we made up."
+          />
+          <div className="mt-10 grid gap-x-4 gap-y-8 md:grid-cols-2">
+            {PAIR.map((p, i) => (
+              <Reveal key={p.film.id} delay={i * 0.08}>
+                <FilmTile src={p.film.src} poster={p.film.poster} label={`Idea ${i + 1}`} className="aspect-video" />
+                <h3 className="mt-4 text-lg font-bold text-sand-900 dark:text-sand-50">{p.title}</h3>
+                <p className="mt-1.5 max-w-lg text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{p.body}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="skills-ways" className="mx-auto mt-20 max-w-6xl sm:mt-32">
+          <SectionHead
+            id="skills-ways"
+            eyebrow="How to start"
+            title="Start from whatever you have"
+            sub="Copy a request, change the words, paste it to your agent."
+          />
+          <WorkWays />
+        </section>
+
         <section aria-labelledby="skills-films" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-films"
             eyebrow="Made with the skill"
-            title="What your agent can make"
-            sub="Every video here is one film.js an AI agent wrote, rendered straight from code: no editing, no compositing, no timeline."
+            title="See one you love? Use its style."
+            sub="Press the button on a film and paste the text to your agent. You get new ideas for your product in that style. An AI agent wrote every film here in code."
           />
           {talls.map((tall, t) => (
             <div
@@ -187,7 +222,7 @@ export default function SkillsPage() {
               <div className={`grid gap-4 ${t % 2 ? 'lg:order-2' : ''}`}>
                 {wide.slice(t * 2, t * 2 + 2).map((f, i) => (
                   <Reveal key={f.id} delay={i * 0.08}>
-                    <FilmTile src={f.src} poster={f.poster} label={f.label} className="aspect-video" />
+                    <FilmTile src={f.src} poster={f.poster} label={f.label} request={f.request} className="aspect-video" />
                   </Reveal>
                 ))}
               </div>
@@ -196,6 +231,7 @@ export default function SkillsPage() {
                   src={tall.src}
                   poster={tall.poster}
                   label={tall.label}
+                  request={tall.request}
                   className="aspect-[9/16] lg:aspect-auto lg:h-full"
                 />
               </Reveal>
@@ -204,20 +240,10 @@ export default function SkillsPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {wide.slice(talls.length * 2).map((f, i, all) => (
               <Reveal key={f.id} delay={(i % 2) * 0.08} className={i === all.length - 1 && all.length % 2 ? 'sm:col-span-2' : undefined}>
-                <FilmTile src={f.src} poster={f.poster} label={f.label} className="aspect-video" />
+                <FilmTile src={f.src} poster={f.poster} label={f.label} request={f.request} className="aspect-video" />
               </Reveal>
             ))}
           </div>
-        </section>
-
-        <section aria-labelledby="skills-ways" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-          <SectionHead
-            id="skills-ways"
-            eyebrow="Working with it"
-            title="Start from whatever you have"
-            sub="A sentence, a video you like, your live product, your brand files. Your agent reads each one differently, and you can mix them."
-          />
-          <WorkWays />
         </section>
 
         <section aria-labelledby="skills-process" className="mx-auto mt-20 max-w-6xl sm:mt-32">
@@ -233,9 +259,9 @@ export default function SkillsPage() {
         <section aria-labelledby="skills-conversation" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-conversation"
-            eyebrow="A use case"
-            title="One way to work with it"
-            sub="A video you like and your website in, a 4K promo out. Your agent watches the video, reads your site, offers three ideas, and shows you a draft before the final render."
+            eyebrow="An example"
+            title="From one sentence to a finished video"
+            sub="The whole conversation: you ask, pick an idea, see a draft, say what to change, and get the final file."
           />
           <Conversation />
         </section>

@@ -1,4 +1,5 @@
 import type { FaqRow } from '../../components/FaqRows'
+import { TILE_FILMS } from './media'
 
 export type SkillPoint = { title?: string; body: string }
 
@@ -40,7 +41,7 @@ export const VIDEO: SkillEntry = {
     },
     {
       title: 'Offers three ideas',
-      body: 'Three ideas from three different angles, in plain words, with the one it would make. You answer with a number, a mix, or "you pick".',
+      body: 'Three ideas from three different angles, in plain words, with the one it would make. You answer with a number, a mix, or "you pick". If you bring your own idea, it builds yours.',
     },
     {
       title: 'Writes the plan',
@@ -48,7 +49,7 @@ export const VIDEO: SkillEntry = {
     },
     {
       title: 'Builds the hardest shot first',
-      body: 'One film.js. It starts with the shot the video depends on and looks at it, then builds the rest around it.',
+      body: 'One film.js. It starts with the shot the video depends on and looks at it, then builds the rest around it. Ask to see the look first and it sends you that shot.',
     },
     {
       title: 'Reviews its own frames',
@@ -143,33 +144,33 @@ export const REEL_CHAPTERS = [
   { label: 'End card', at: 13.55 },
 ]
 
-export type WorkWay = { id: 'sentence' | 'film' | 'site' | 'brand'; title: string; body: string; example: string }
+export type WorkWay = { id: 'ideas' | 'loved' | 'reference' | 'own'; title: string; body: string; example: string }
 
-// What a brief can be made of (SKILL.md step 1).
+// The ways a person starts (SKILL.md steps 1 and 2).
 export const WORK_WAYS: WorkWay[] = [
   {
-    id: 'sentence',
-    title: 'Type a sentence',
-    body: 'Describe the video you want. That is enough: your agent comes back with three ideas and builds the one you pick.',
-    example: 'Make a 15 second launch video for our invoice app.',
+    id: 'ideas',
+    title: 'I have no idea',
+    body: 'You do not need one. Your agent reads your project or your site and comes back with three ideas made for your product, and the one it would make.',
+    example: 'Use the AI Canvas Video skill. Make a video for this project.',
   },
   {
-    id: 'film',
-    title: 'Bring a video you like',
-    body: 'Hand it a video file. It pulls 12 frames spread across it and takes how it starts, how the camera moves and how things enter. The idea, the words and the look stay yours.',
-    example: 'Make ours feel like ~/Downloads/reference.mp4',
+    id: 'loved',
+    title: 'I love one of your films',
+    body: 'Press "Use this style" on any film on this page and paste the text to your agent. It keeps what you love about the film and brings three new ideas for your product.',
+    example: TILE_FILMS.find((f) => f.id === 'product-loop')!.request,
   },
   {
-    id: 'site',
-    title: 'Point at your site or app',
-    body: 'It reads your product in a browser, or from screenshots and the repo, then rebuilds your interface and operates it on screen with your real words.',
-    example: 'Make a video of our app. The site is example.com.',
+    id: 'reference',
+    title: 'I have something I like',
+    body: 'Hand it a video file or a website and say what you like about it: the colours, the type, the camera, the pace. It studies still frames, looks closer at the fast moves, and brings three ideas in that style.',
+    example: 'Use the AI Canvas Video skill. Make a video for this project with the camera moves of ~/Downloads/reference.mp4 and the look of our site, example.com.',
   },
   {
-    id: 'brand',
-    title: 'Hand it your brand',
-    body: 'Give it your colours, a font file and a logo. Say nothing and it takes them from your site.',
-    example: 'Use assets/Brand.woff2 and our logo.svg.',
+    id: 'own',
+    title: 'I know what I want',
+    body: 'Tell it your idea, rough or exact, and hand it your logo or font. It skips the three ideas, tells you its plan in a few lines and builds yours.',
+    example: 'Use the AI Canvas Video skill. Our logo breaks into pieces and the pieces become the app. 10 seconds, vertical. Use logo.svg and Brand.woff2.',
   },
 ]
 
@@ -258,6 +259,10 @@ export const SKILLS_FAQ: FaqRow[] = [
     q: 'Who can install AI Canvas Video?',
     a: 'It comes with AI Canvas Premium and Lifetime, at no extra price. Sign in, copy the install command with your token in it, and run it in any terminal or paste it to your agent.',
     links: [{ label: 'Premium', href: '/pricing' }],
+  },
+  {
+    q: 'Can it follow a video I like?',
+    a: 'Yes. Give your agent the video file and say what you like about it. It studies still frames from the whole video, looks closer at the fast moves, and can follow the colours, the type, the camera and the pace. It does not hear the sound. If you only have a link, it asks for the file. The idea and the words are always new.',
   },
   {
     q: 'What happened to whoosh?',

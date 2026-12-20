@@ -6,7 +6,6 @@ import { useMedia } from '../home/useMedia'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Check } from '@/app/_icons/icons/check'
 import { LoaderCircle } from '@/app/_icons/icons/loader-circle'
-import { Paperclip } from '@/app/_icons/icons/paperclip'
 import { TILE_FILMS, YOU_AVATAR } from './_lib/media'
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -22,7 +21,7 @@ const AVATAR =
 const MARK_SIZE = 'clamp(4rem, 26cqw, 22rem)'
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")"
-const DRAFT = TILE_FILMS.find((f) => f.id === 'product-launch')!
+const DRAFT = TILE_FILMS.find((f) => f.id === 'hero-loop')!
 
 // A task row: a spinner while it works, a check once `after` seconds have passed.
 function Task({ label, detail, after, still }: { label: string; detail?: ReactNode; after: number; still: boolean }) {
@@ -69,75 +68,35 @@ function Progress({ label, seconds, still }: { label: string; seconds: number; s
 
 const Text = ({ children }: { children: ReactNode }) => <p className={`text-[14px] leading-relaxed ${INK}`}>{children}</p>
 
-const Swatch = ({ c }: { c: string }) => (
-  <span className="inline-block h-3 w-3 rounded-full ring-1 ring-sand-300 dark:ring-sand-700" style={{ background: c }} />
-)
-
 type Line = { at: number; who: 'you' | 'agent'; body: (still: boolean) => ReactNode }
 
 // One conversation, timed in seconds from the first message.
 const LINES: Line[] = [
+  { at: 0.3, who: 'you', body: () => <>Use the AI Canvas Video skill. Make a video for this project.</> },
   {
-    at: 0.3,
-    who: 'you',
-    body: () => (
-      <>
-        Use AI Canvas Video and make a promo video for my company. Take the pacing from this video and the look from example.com.
-        <span className="mt-2 flex items-center gap-1.5 font-mono text-[11px] opacity-70">
-          <Paperclip size={12} />
-          launch-ref.mp4
-        </span>
-      </>
-    ),
-  },
-  { at: 1.6, who: 'agent', body: () => <Text>On it. Watching your video and reading your site first.</Text> },
-  {
-    at: 2.2,
+    at: 1.4,
     who: 'agent',
-    body: (still) => <Task still={still} after={1.4} label="Watching launch-ref.mp4" detail="12 frames read: hard cuts on the beat, giant type, colour floods" />,
+    body: (still) => <Task still={still} after={1.4} label="Reading your project" detail="a receipts app for restaurants, 1,200 of them use it" />,
   },
   {
-    at: 3.2,
-    who: 'agent',
-    body: (still) => (
-      <Task
-        still={still}
-        after={1.4}
-        label="Reading example.com"
-        detail={
-          <span className="flex flex-wrap items-center gap-1.5">
-            <Swatch c="#0B0B0C" />
-            <Swatch c="#F2EFE8" />
-            <Swatch c="#FF4D2E" />
-            <span className="ml-1">Inter Tight 800, your logo, your line</span>
-          </span>
-        }
-      />
-    ),
-  },
-  {
-    at: 5.2,
+    at: 3.4,
     who: 'agent',
     body: () => (
       <div className="space-y-2">
-        <Text>Three ideas. I would make the first. 15 s, 16:9 and sound effects, unless you say otherwise.</Text>
-        <ol className={`space-y-0.5 ${MONO} ${DIM}`}>
-          <li>1. <span className={INK}>Your product builds itself from an empty page</span></li>
-          <li>2. <span className={INK}>One customer&apos;s day, one thing on screen</span></li>
-          <li>3. <span className={INK}>Your line, word by word, in giant type</span></li>
+        <Text>Three ideas. I would make the first.</Text>
+        <ol className={`space-y-1.5 ${MONO} ${DIM}`}>
+          <li>1. <span className={INK}>The tally.</span> A crumpled receipt snaps straight and becomes a tally mark. We pull back: 1,200 of them cover the kitchen wall.</li>
+          <li>2. <span className={INK}>The rail.</span> Receipts race along the steel rail above the counter, and the month adds itself up.</li>
+          <li>3. <span className={INK}>The journey.</span> One receipt, from the fish delivery to an apron pocket to the phone that saves it.</li>
         </ol>
+        <Text>Say a number, mix them, or &quot;you pick&quot;.</Text>
       </div>
     ),
   },
-  { at: 7.2, who: 'you', body: () => <>The first one. Make it bold.</> },
+  { at: 7.4, who: 'you', body: () => <>The first one.</> },
+  { at: 8.4, who: 'agent', body: (still) => <Progress still={still} seconds={2.2} label="Building the video and checking its frames" /> },
   {
-    at: 8.2,
-    who: 'agent',
-    body: (still) => <Task still={still} after={1} label="Treatment written" detail="one idea, 6 scenes, your palette and type" />,
-  },
-  { at: 9.2, who: 'agent', body: (still) => <Progress still={still} seconds={2.2} label="Building the video and checking every frame" /> },
-  {
-    at: 11.8,
+    at: 11,
     who: 'agent',
     body: (still) => (
       <div className="space-y-2.5">
@@ -157,16 +116,15 @@ const LINES: Line[] = [
             draft · half size · 30 fps
           </span>
         </div>
-        <Text>Keep it as it is and I render the final in 1080p at 60 fps, or in 4K. Or tell me what to change.</Text>
       </div>
     ),
   },
-  { at: 14.6, who: 'you', body: () => <>Love it. Render it in 4K.</> },
-  { at: 15.4, who: 'agent', body: (still) => <Progress still={still} seconds={2.4} label="Rendering 4K at 60 fps with motion blur" /> },
+  { at: 14.6, who: 'you', body: () => <>Love it. Hold the 1,200 a little longer, then render it in 4K.</> },
+  { at: 15.8, who: 'agent', body: (still) => <Progress still={still} seconds={2.4} label="Changing the ending, then rendering 4K at 60 fps" /> },
   {
-    at: 18.2,
+    at: 18.6,
     who: 'agent',
-    body: (still) => <Task still={still} after={0} label="your-company-promo-4k.mp4" detail="3840x2160 · 60 fps · 15 s · sound on" />,
+    body: (still) => <Task still={still} after={0} label="the-tally-4k.mp4" detail="3840x2160 · 60 fps · on your computer" />,
   },
 ]
 const END = LINES[LINES.length - 1].at

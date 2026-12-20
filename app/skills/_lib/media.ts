@@ -24,8 +24,10 @@ export const ICONS_FILM = {
 // The visitor's face in the chat mock-ups, cropped from one of our own photos.
 export const YOU_AVATAR = `${V1}/avatar-you.jpg`
 
-const tile = (id: string, label: string, { tall = false, base = V2, size = '540' } = {}) => ({
+// `love` finishes "I love ..." in the request a visitor copies; `id` is the film's folder in the skill.
+const tile = (id: string, label: string, love: string, { tall = false, base = V2, size = '540' } = {}) => ({
   id,
+  request: `Use the AI Canvas Video skill. I love your ${id} example: ${love}. Make a video for this project in that style, with a new idea for my product.`,
   src: `${base}/${id}-${size}.mp4`,
   poster: `${base}/${id}-poster.jpg`,
   label,
@@ -34,25 +36,25 @@ const tile = (id: string, label: string, { tall = false, base = V2, size = '540'
 
 // The films that ship inside the skill, in page order. `tall` marks a 9:16 film.
 export const TILE_FILMS = [
-  tile('tool-launch', 'Tool launch'),
-  tile('seasonal-offer', 'Seasonal offer'),
-  tile('glintwave', 'Festival drop', { tall: true }),
-  tile('product-loop', 'Product loop'),
-  tile('product-launch', 'Product launch', { base: V1 }),
-  tile('food-reel', 'Food reel', { tall: true }),
-  tile('component-promo', 'Component promo'),
-  tile('app-story', 'App story'),
-  tile('fashion-drop', 'Fashion drop', { tall: true, base: V1, size: '1080' }),
-  tile('website-loop', 'Website loop'),
-  tile('hero-loop', 'Hero loop'),
-  tile('food-launch', 'Food launch', { tall: true }),
-  tile('feature-tour', 'Feature tour', { base: V1 }),
-  tile('component-loop', 'Component loop'),
-  tile('mobile-app-ad', 'Mobile app ad', { tall: true, base: V1 }),
-  tile('app-demo', 'App demo', { base: V1 }),
-  tile('product-overview', 'Product overview', { base: V1 }),
-  tile('social-ad', 'Social ad', { tall: true }),
-  tile('camera-moves', 'Camera moves', { base: V1 }),
-  tile('motion-showcase', 'Motion showcase'),
-  tile('showreel', 'Showreel'),
+  tile('tool-launch', 'Tool launch', 'the pen plotter drawing on a long roll of paper, the morning light, the single take with no cuts'),
+  tile('seasonal-offer', 'Seasonal offer', 'the paper stamps coming through a letterbox, the real 3D hall, the calm winter light'),
+  tile('glintwave', 'Festival drop', 'the shiny foil stickers that peel, the dive through a letter, the photos hanging in the air', { tall: true }),
+  tile('product-loop', 'Product loop', 'the dark red theatre, the warm light, the card floating over a real 3D world'),
+  tile('product-launch', 'Product launch', 'the dark stage lit from above, the wall of cards in depth, the 3D drum of words', { base: V1 }),
+  tile('food-reel', 'Food reel', 'the thick glossy sauce that fills the screen and the type that floats in it', { tall: true }),
+  tile('component-promo', 'Component promo', 'the dark matte 3D block behind the card and the soft window light'),
+  tile('app-story', 'App story', 'the beach seen from straight above, the words pressed in sand, the slow pace'),
+  tile('fashion-drop', 'Fashion drop', 'the fast cuts, the torn black and white photos, the one violet', { tall: true, base: V1, size: '1080' }),
+  tile('website-loop', 'Website loop', 'the endless strip of paper on a deep green table and the loop with no visible restart'),
+  tile('hero-loop', 'Hero loop', 'the pull back from one small thing to more than a thousand of it, the green glazed tiles'),
+  tile('food-launch', 'Food launch', 'the wall of tiles with one letter on each and the heat that climbs row by row', { tall: true }),
+  tile('feature-tour', 'Feature tour', 'the close-ups of each interface being used and the calm ending', { base: V1 }),
+  tile('component-loop', 'Component loop', 'the coloured rope behind the dark card and the light that runs along it'),
+  tile('mobile-app-ad', 'Mobile app ad', 'the phone used by touch in close-up and the warm cream and ember colours', { tall: true, base: V1 }),
+  tile('app-demo', 'App demo', 'the one card that stays on screen from start to end, the warm paper, the single green', { base: V1 }),
+  tile('product-overview', 'Product overview', 'the many small working parts on screen at once and the flip from dark to light', { base: V1 }),
+  tile('social-ad', 'Social ad', 'the giant type, the sticker that keeps changing shape, the loud violet and lime', { tall: true }),
+  tile('camera-moves', 'Camera moves', 'the camera that cranes, dives and whips over one still set', { base: V1 }),
+  tile('motion-showcase', 'Motion showcase', 'the chrome object, the falling letters, the bright orange and cobalt'),
+  tile('showreel', 'Showreel', 'the huge type, the violet and lime floods, the pile of pills that falls'),
 ]
