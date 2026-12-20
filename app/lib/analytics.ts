@@ -37,7 +37,7 @@ type EventMap = {
    *  earned. The pill only sends people to /pricing. */
   'Offer Banner Click': Record<string, never>
   'Product Hunt Badge Click': Record<string, never>
-  'Offer Code Copy': { place: 'note' | 'lifetime-card'; ok: boolean }
+  'Offer Code Copy': { place: 'note' | 'lifetime-card' | 'checkout'; ok: boolean }
 }
 
 // Runtime mirror of EventMap's keys plus the two events sent via beacon()

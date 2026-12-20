@@ -7,10 +7,11 @@ import { Copy } from '@/app/_icons/icons/copy'
 import { lifetimeEnabled } from '../../../lib/flags'
 import { track } from '../../lib/analytics'
 import { LIFETIME_PRICE, NEW_YEAR, newYearLive, usd } from '../../lib/offer'
+import { buttonClasses } from '../buttonClasses'
 import { useCopied } from '../useCopied'
 import { usePremiumDetails } from './usePremiumStatus'
 
-function useCodeCopy(place: 'note' | 'lifetime-card') {
+function useCodeCopy(place: 'note' | 'lifetime-card' | 'checkout') {
   const { copied, copy } = useCopied(NEW_YEAR.code, 4000)
   return {
     copied,
@@ -134,7 +135,8 @@ export function NewYearNote() {
         </div>
         <p className="mt-1 text-xs font-semibold">{NEW_YEAR.percent}% off, until {NEW_YEAR.untilLabel}</p>
         <p className="text-xs text-sand-600">+ VAT where applicable</p>
-        <p className="mt-3 select-all font-mono text-base font-bold tracking-wider">{NEW_YEAR.code}</p>
+        <p className="mt-3 text-xs font-semibold">Add this code at checkout:</p>
+        <p className="select-all font-mono text-base font-bold tracking-wider">{NEW_YEAR.code}</p>
         <button
           type="button"
           onClick={onCopy}
@@ -155,21 +157,54 @@ export function NewYearCodeLine() {
     <button
       type="button"
       onClick={onCopy}
-      aria-label={`Copy code ${NEW_YEAR.code} for ${NEW_YEAR.percent}% off Lifetime`}
+      aria-label={`Copy ${NEW_YEAR.code}, then add it at checkout for ${NEW_YEAR.percent}% off Lifetime`}
       className="flex h-11 w-full items-end justify-center gap-1.5 rounded-control pb-2 text-xs text-sand-600 transition-colors hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-400 dark:hover:text-sand-50"
     >
       {copied ? (
         <span aria-live="polite" className="inline-flex items-center gap-1.5 font-semibold text-success">
           <Check size={14} aria-hidden />
-          Copied, paste it at checkout
+          Copied, now add it at checkout
         </span>
       ) : (
         <>
-          {NEW_YEAR.percent}% off with code
-          <span className="font-mono font-semibold text-sand-900 dark:text-sand-50">{NEW_YEAR.code}</span>
+          <span>
+            Add <span className="font-mono font-semibold text-sand-900 dark:text-sand-50">{NEW_YEAR.code}</span> at
+            checkout for {NEW_YEAR.percent}% off
+          </span>
           <Copy size={14} aria-hidden />
         </>
       )}
     </button>
+  )
+}
+
+// The reminder in the checkout summary, where the full price would otherwise
+// look like a broken promise. It turns into a confirmation once a code is in.
+export function NewYearCheckoutHint({ applied }: { applied: boolean }) {
+  const { copied, onCopy } = useCodeCopy('checkout')
+  if (!newYearLive()) return null
+  return (
+    <div className="mt-5 rounded-card border border-sand-300 bg-sand-50 p-4 text-sm dark:border-sand-700 dark:bg-sand-950">
+      {applied ? (
+        <p role="status" className="flex items-center gap-2 font-semibold text-success">
+          <Check size={16} aria-hidden />
+          Your discount is in. Happy New Year!
+        </p>
+      ) : (
+        <>
+          <p className="font-semibold">Your {NEW_YEAR.percent}% New Year gift is not in yet</p>
+          <p className="mt-1 leading-relaxed text-sand-600 dark:text-sand-400">
+            Add this code as a discount in the payment form, and the total updates here.
+          </p>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <span className="select-all font-mono text-base font-bold tracking-wider">{NEW_YEAR.code}</span>
+            <button type="button" onClick={onCopy} className={buttonClasses({ variant: 'outline', size: 'sm' })}>
+              {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+              <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
