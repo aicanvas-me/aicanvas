@@ -146,22 +146,93 @@ describe('hosted MCP: the door', () => {
     expect(result.content[0].text).toContain('more than the maximum')
   })
 
-  it('refuses a search text longer than any real search', async () => {
+  it.each([
+    ['search_components', 'query', 1000],
+    ['search_icons', 'query', 1000],
+    ['get_component_props', 'slug', 500],
+  ])('%s takes a %s of %i characters and refuses one more', async (tool, field, max) => {
     asPlan('free')
-    const result = await call('search_components', { query: 'button '.repeat(1000) })
-    expect(result.isError).toBe(true)
+    const ok = await call(tool, { [field]: 'button '.repeat(200).slice(0, max) })
+    expect(ok.content[0].text).not.toContain('Invalid arguments')
+    const over = await call(tool, { [field]: 'x'.repeat(max + 1) })
+    expect(over.isError).toBe(true)
+    expect(over.content[0].text).toContain('Invalid arguments')
   })
 
+  it('validate_usage takes a long path and full-size code, and refuses one character more', async () => {
+    asPlan('free')
+    const args = { code: ' '.repeat(200_000), path: 'p'.repeat(4096), tags: { Button: 's'.repeat(500) } }
+    expect((await call('validate_usage', args)).isError).toBeFalsy()
+    for (const over of [
+      { code: ' '.repeat(200_001) },
+      { path: 'p'.repeat(4097) },
+      { tags: { Button: 's'.repeat(501) } },
+      { tags: { ['B'.repeat(501)]: 'andromeda-button-system' } },
+    ]) {
+      const result = await call('validate_usage', { ...args, ...over })
+      expect(result.isError).toBe(true)
+    }
+  })
+
+  // Each file ends in a component with a wrong prop, so a checker that gives up early fails too.
+  const WRONG = '\n<Button nope="x">Save</Button>'
+  const TAGS = { Button: 'andromeda-button-system' }
+
   it.each([
-    ['many tags', '<A />\n'.repeat(30_000)],
-    ['a long run of spaces', 'import' + ' '.repeat(190_000)],
-    ['unclosed imports', 'import {a '.repeat(19_000)],
-  ])('checks a large file with %s in seconds, not minutes', async (_, code) => {
+    ['many tags', '<A />\n'.repeat(30_000), 30_002],
+    ['a long run of spaces', 'import' + ' '.repeat(190_000), 2],
+    ['unclosed imports', 'import {a '.repeat(19_000), 2],
+  ])('checks a large file with %s in seconds, not minutes', async (_, code, line) => {
     asPlan('free')
     const started = performance.now()
-    await call('validate_usage', { code })
+    const result = await call('validate_usage', { code: code + WRONG, tags: TAGS })
     expect(performance.now() - started).toBeLessThan(4000)
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line, prop: 'nope' })])
   })
+
+  it('finds nothing wrong in a correct file', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: '<Button>Save</Button>', tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ checked: [{ tag: 'Button' }], issues: [], errors: 0, warnings: 0 })
+    expect(result.structuredContent).not.toHaveProperty('truncated')
+  })
+
+  it('lists the first 200 issues, counts them all and says the list is cut', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: WRONG.repeat(300), tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ warnings: 300, truncated: true })
+    expect(result.structuredContent?.issues).toHaveLength(200)
+    expect(result.content[0].text).toContain('Showing the first 200 of 300')
+  })
+
+  it('answers twenty of the longest icon searches in seconds', async () => {
+    asPlan('free')
+    const query = Array.from({ length: 250 }, (_, i) => (1296 + i).toString(36)).join(' ').slice(0, 1000)
+    const started = performance.now()
+    const res = await POST(
+      new Request('https://mcp.aicanvas.me/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify(
+          Array.from({ length: 20 }, (_, id) => ({
+            jsonrpc: '2.0',
+            id,
+            method: 'tools/call',
+            params: { name: 'search_icons', arguments: { query } },
+          })),
+        ),
+      }),
+    )
+    const answers = (await res.json()) as Array<{ result: { isError?: boolean } }>
+    expect(answers).toHaveLength(20)
+    expect(answers.every((a) => !a.result.isError)).toBe(true)
+    expect(performance.now() - started).toBeLessThan(4000)
+  }, 30_000)
 
   it('initializes with instructions for the agent', async () => {
     asPlan('free')

@@ -304,33 +304,35 @@ function normalize(s: string): string {
 
 type ScoredField = { text: string; weight: number }
 
+// Search words with how often each appears; repeats add to the score.
+function searchWords(query: string): Map<string, number> {
+  const words = new Map<string, number>()
+  for (const w of normalize(query).split(' ')) if (w.length > 2) words.set(w, (words.get(w) ?? 0) + 1)
+  return words
+}
+
 // Token scoring shared by standalone and design-system search: whole-word
 // hits count double, substrings count once. Tokens of two characters or fewer
 // are dropped because they match inside unrelated words ("no" hits
 // "notification").
-function scoreFields(query: string, fields: ScoredField[]): number {
-  const q = normalize(query)
-  if (!q) return 0
-  const tokens = q.split(/\s+/).filter((t) => t.length > 2)
-  if (tokens.length === 0) return 0
+function scoreFields(words: Map<string, number>, fields: ScoredField[]): number {
+  // Normalized text holds only words and single spaces, so a space on each side is a whole word.
+  const padded = fields.map((f) => ` ${f.text} `)
+  const all = padded.join('')
   let score = 0
-  for (const tok of tokens) {
-    for (const f of fields) {
-      if (!f.text) continue
-      if (new RegExp(`\\b${escapeRegExp(tok)}\\b`).test(f.text)) {
-        score += f.weight * 2
-      } else if (f.text.includes(tok)) {
-        score += f.weight
-      }
-    }
+  for (const [word, times] of words) {
+    if (!all.includes(word)) continue
+    padded.forEach((text, i) => {
+      if (text.includes(word)) score += times * fields[i].weight * (text.includes(` ${word} `) ? 2 : 1)
+    })
   }
   return score
 }
 
 // Searchable surface of a standalone: slug carries the most weight, then name,
 // then categories, then description and tags.
-function scoreMatch(query: string, c: ComponentMeta): number {
-  return scoreFields(query, [
+function scoreMatch(words: Map<string, number>, c: ComponentMeta): number {
+  return scoreFields(words, [
     { text: normalize(c.slug), weight: 5 },
     { text: normalize(c.name), weight: 4 },
     { text: normalize(c.description), weight: 1 },
@@ -339,14 +341,10 @@ function scoreMatch(query: string, c: ComponentMeta): number {
   ])
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 // Searchable surface of a design-system component: slug, name, description
 // and the system name, so they rank alongside standalones.
-function scoreSystemComponent(query: string, c: SystemComponentMeta): number {
-  return scoreFields(query, [
+function scoreSystemComponent(words: Map<string, number>, c: SystemComponentMeta): number {
+  return scoreFields(words, [
     { text: normalize(c.slug), weight: 5 },
     { text: normalize(c.name), weight: 4 },
     { text: normalize(c.description), weight: 1 },
@@ -469,10 +467,11 @@ async function iconFilesOf(
   return { files: [...files].map(([path, content]) => ({ path, content })), missing }
 }
 
-function scoreIcon(query: string, icon: IconMeta): number {
-  const exact = normalize(icon.name) === normalize(query) ? 100 : 0
-  return exact + scoreFields(query, [
-    { text: normalize(icon.name), weight: 5 },
+function scoreIcon(query: string, words: Map<string, number>, icon: IconMeta): number {
+  const name = normalize(icon.name)
+  const exact = name === query ? 100 : 0
+  return exact + scoreFields(words, [
+    { text: name, weight: 5 },
     { text: normalize(icon.tags.join(' ')), weight: 2 },
     { text: normalize(icon.category ?? ''), weight: 1 },
   ])
@@ -541,7 +540,7 @@ function scanImports(code: string): ImportBinding[] {
   const out: ImportBinding[] = []
   // Collapsed spaces keep the match linear; long runs of spaces would backtrack.
   const flat = code.replace(/\s+/g, ' ')
-  const re = /import (?:type )?([A-Za-z_$][\w$]*)? ?,? ?(?:\{([^{}]*)\})? ?from ?['"]([^'"]+)['"]/g
+  const re = /import (?:type )?([A-Za-z_$][\w$]*)? ?,? ?(?:\{([^{}]*)\})? ?from ?['"]([^'"]{1,500})['"]/g
   let m: RegExpExecArray | null
   while ((m = re.exec(flat))) {
     const [, def, named, path] = m
@@ -694,7 +693,7 @@ function scanJsx(code: string): JsxUsage[] {
   const out: JsxUsage[] = []
   // PascalCase tags only: lowercase tags are DOM elements. A "<" glued to an
   // identifier (Array<Drawer>) is a type argument, not a tag.
-  const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
+  const re = /(?<![\w$.])<([A-Z][\w$]{0,99})(?=[\s/>])/g
   let m: RegExpExecArray | null
   let line = 1
   let counted = 0
@@ -851,8 +850,12 @@ const CHECKLIST_COMPONENT = [
 
 // ── Server ───────────────────────────────────────────────────────────────────
 
-// Longest search text, name or path a tool takes; search cost grows with every word.
-const MAX_TEXT = 500
+// Longest name or slug, search text and file path a tool takes.
+const MAX_NAME = 500
+const MAX_QUERY = 1000
+const MAX_PATH = 4096
+// Longest list validate_usage reports; the totals always count everything.
+const MAX_REPORTED = 200
 
 export function createServer(
   ctx: ToolContext,
@@ -919,7 +922,7 @@ export function createServer(
       inputSchema: {
         category: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .optional()
           .describe(
             'Optional category label, e.g. "Cards & Modals", "Backgrounds", "Typography". Case-insensitive. Omit to list all components.',
@@ -992,7 +995,7 @@ export function createServer(
       inputSchema: {
         query: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_QUERY)
           .min(1)
           .describe(
             'Free-text search query. Multiple words are tokenized and matched independently.',
@@ -1012,17 +1015,18 @@ export function createServer(
         const meta = await fetchMeta(ctx)
         const asked = query.trim().toLowerCase().replace(/\s+/g, '-')
         const renamedTo = meta.renamed && Object.hasOwn(meta.renamed, asked) ? meta.renamed[asked] : null
+        const words = searchWords(query)
         // Rank standalones AND design-system components together so DS slugs
         // (e.g. "andromeda-heat-grid") surface in search. Each result object stays
         // usable: standalones keep their full shape; DS components carry their
         // metadata (slug, name, description, system, install command, …).
         const standaloneRanked = meta.components.map((c) => ({
           item: c as SearchHit,
-          score: c.slug === renamedTo ? Infinity : scoreMatch(query, c),
+          score: c.slug === renamedTo ? Infinity : scoreMatch(words, c),
         }))
         const systemRanked = (meta.systemComponents ?? []).map((c) => ({
           item: c as SearchHit,
-          score: scoreSystemComponent(query, c),
+          score: scoreSystemComponent(words, c),
         }))
         // Templates rank in the same list, otherwise the most natural query for a
         // whole screen ("dashboard", "mission control") matches nothing at all.
@@ -1031,7 +1035,7 @@ export function createServer(
         // searchable, which is what an agent asking for a dashboard types.
         const templateRanked = (meta.templates ?? []).map((t) => ({
           item: { ...t, kind: 'template' as const } as SearchHit,
-          score: scoreSystemComponent(query, {
+          score: scoreSystemComponent(words, {
             ...t,
             system: t.category ? `${t.system} ${t.category}` : t.system,
           }),
@@ -1090,7 +1094,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .min(1)
           .describe(
             'The component slug, e.g. "ai-job-cards", "wave-lines", "halo-type". Use exact slugs from list/search results.',
@@ -1201,7 +1205,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .min(1)
           .describe('The component slug, e.g. "ai-job-cards".'),
       },
@@ -1289,10 +1293,10 @@ export function createServer(
       description:
         'Keyword search across the AI Canvas icon set (React icons, four styles each: Line is free, no account needed; Duotone, Solid and Solid duotone are Premium). Matches on name, tags and category, best match first. Use when the user needs an icon ("a trash icon", "something for settings") or when building UI that needs icons. Then call `get_icon_install` with the chosen name and style.',
       inputSchema: {
-        query: z.string().max(MAX_TEXT).min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
+        query: z.string().max(MAX_QUERY).min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
         category: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .optional()
           .describe('Only icons in this category slug, e.g. "arrows", "ai-dev", "interface". Every result carries its category.'),
         limit: z.number().int().min(1).max(100).optional().describe('Max number of matches to return. Default 20.'),
@@ -1302,9 +1306,11 @@ export function createServer(
     async ({ query, category, limit = 20 }) => {
       try {
         const index = await fetchIcons(ctx)
+        const asked = normalize(query)
+        const words = searchWords(query)
         const ranked = index.icons
           .filter((icon) => !category || icon.category === category)
-          .map((icon) => ({ icon, score: scoreIcon(query, icon) }))
+          .map((icon) => ({ icon, score: scoreIcon(asked, words, icon) }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score || a.icon.name.localeCompare(b.icon.name))
           .slice(0, limit)
@@ -1338,7 +1344,7 @@ export function createServer(
       description:
         'Return the shadcn command that installs one AI Canvas icon as an editable file (components/icons/<name>.tsx plus the shared IconBase runtime), with the exact import and JSX to use it. Line is free, no account needed; Duotone, Solid and Solid duotone are Premium. Find names with `search_icons` first.',
       inputSchema: {
-        name: z.string().max(MAX_TEXT).min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
+        name: z.string().max(MAX_NAME).min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
         style: z.enum(ICON_STYLES).optional().describe('Icon style. Default "line".'),
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
@@ -1348,8 +1354,10 @@ export function createServer(
         const index = await fetchIcons(ctx)
         const icon = index.icons.find((i) => i.name === name)
         if (!icon) {
+          const asked = normalize(name)
+          const words = searchWords(name)
           const near = index.icons
-            .map((i) => ({ name: i.name, score: scoreIcon(name, i) }))
+            .map((i) => ({ name: i.name, score: scoreIcon(asked, words, i) }))
             .filter((r) => r.score > 0)
             .sort((a, b) => b.score - a.score)
             .slice(0, 5)
@@ -1521,7 +1529,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .min(1)
           .describe('Design system slug, e.g. "andromeda". Use `list_systems` to discover.'),
       },
@@ -1596,7 +1604,7 @@ export function createServer(
       inputSchema: {
         system: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .optional()
           .describe(
             'Optional design system slug to filter by, e.g. "andromeda". Omit to list templates from every system.',
@@ -1656,7 +1664,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .min(1)
           .describe(
             'Template slug, e.g. "andromeda-mission-control", "andromeda-signal-room". Use `list_templates` to discover.',
@@ -1716,7 +1724,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
-          .max(MAX_TEXT)
+          .max(MAX_NAME)
           .min(1)
           .describe(
             'Registry slug from a search or list result, e.g. "andromeda-button-system", "filter-menu".',
@@ -1776,10 +1784,10 @@ export function createServer(
       description:
         'Check a file\'s JSX against the documented props of the AI Canvas components it imports. Reports props that do not exist on the component, required props that are missing, and string values outside a prop\'s allowed options, each with a line number. Run it on every file that uses AI Canvas components before you finish. Components are matched by import path (components/aicanvas/<slug> for standalones, components/aicanvas/<system>/... for design-system components); pass `tags` to map a tag to a slug by hand.',
       inputSchema: {
-        code: z.string().min(1).max(200_000).describe('The full contents of the file to check.'),
-        path: z.string().max(MAX_TEXT).optional().describe('The file path, used only in the report.'),
+        code: z.string().min(1).max(200_000, 'File too long: the limit is 200,000 characters. Check it in parts, each with its imports.').describe('The full contents of the file to check, up to 200,000 characters.'),
+        path: z.string().max(MAX_PATH).optional().describe('The file path, used only in the report.'),
         tags: z
-          .record(z.string(), z.string())
+          .record(z.string().max(MAX_NAME), z.string().max(MAX_NAME))
           .optional()
           .describe(
             'Optional map from JSX tag name to registry slug, e.g. { "Button": "andromeda-button-system" }, for tags the import scan cannot resolve.',
@@ -1872,17 +1880,31 @@ export function createServer(
           if (issues.length === 0) lines.push('', 'Every prop matches the documented API.')
           else {
             lines.push('')
-            for (const i of issues.sort((a, b) => a.line - b.line)) {
+            issues.sort((a, b) => a.line - b.line)
+            for (const i of issues.slice(0, MAX_REPORTED)) {
               lines.push(`- line ${i.line} <${i.tag}> ${i.severity}: ${i.message}`)
+            }
+            if (issues.length > MAX_REPORTED) {
+              lines.push(`Showing the first ${MAX_REPORTED} of ${issues.length}. Fix these, then run validate_usage again.`)
             }
           }
         }
         if (unresolved.length) {
-          lines.push('', 'Not checked:', ...unresolved.map((u) => `- ${u}`))
+          lines.push('', 'Not checked:', ...unresolved.slice(0, MAX_REPORTED).map((u) => `- ${u}`))
+          if (unresolved.length > MAX_REPORTED) lines.push(`- and ${unresolved.length - MAX_REPORTED} more`)
         }
+        const truncated = [checked, issues, unresolved].some((list) => list.length > MAX_REPORTED)
         return {
           content: [asTextContent(lines.join('\n'))],
-          structuredContent: { path: path ?? null, checked, issues, unresolved, errors, warnings },
+          structuredContent: {
+            path: path ?? null,
+            checked: checked.slice(0, MAX_REPORTED),
+            issues: issues.slice(0, MAX_REPORTED),
+            unresolved: unresolved.slice(0, MAX_REPORTED),
+            errors,
+            warnings,
+            ...(truncated ? { truncated } : {}),
+          },
         }
       } catch (err) {
         return errorResult(err instanceof Error ? err.message : String(err))
