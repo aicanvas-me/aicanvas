@@ -8,6 +8,7 @@ import { Sparkle } from '@/app/_icons/icons/sparkle'
 import { buttonClasses } from '../components/buttonClasses'
 import { lifetimeEnabled, premiumEnabled } from '../../lib/flags'
 import { PremiumCards } from '../components/billing/PremiumCards'
+import { NewYearNote } from '../components/billing/NewYearGift'
 import { FaqHelpCard, FaqRows } from '../components/FaqRows'
 import { PRICING_FAQ } from '../lib/faq'
 import { PageHero, SectionHead } from '../components/PageKit'
@@ -169,6 +170,7 @@ export function PricingView() {
       <div className={`mx-auto ${lifetimeEnabled() ? 'max-w-6xl' : 'max-w-4xl'}`}>
         {premium ? (
           <div className="mt-10 sm:mt-12">
+            <NewYearNote />
             <PremiumCards />
           </div>
         ) : (
