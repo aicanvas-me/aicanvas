@@ -115,6 +115,135 @@ describe('hosted MCP: the door', () => {
     expect(res.status).toBe(503)
   })
 
+  it('refuses a body over 1 MB before reading it as a message', async () => {
+    asPlan('free')
+    const res = await rpc('tools/call', { name: 'validate_usage', arguments: { code: 'x'.repeat(1_100_000) } })
+    expect(res.status).toBe(413)
+  })
+
+  it('refuses a batch of more than 100 messages', async () => {
+    asPlan('free')
+    const batch = Array.from({ length: 101 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' }))
+    const res = await POST(
+      new Request('https://mcp.aicanvas.me/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify(batch),
+      }),
+    )
+    expect(res.status).toBe(400)
+  })
+
+  it('refuses a call with more entries than any tool needs', async () => {
+    asPlan('free')
+    const tags = Object.fromEntries(Array.from({ length: 2001 }, (_, i) => [`T${i}`, 'x']))
+    const result = await call('validate_usage', { code: '<T1 />', tags })
+    expect(result.isError).toBe(true)
+    expect(result.content[0].text).toContain('more than the maximum')
+  })
+
+  it.each([
+    ['search_components', 'query', 1000],
+    ['search_icons', 'query', 1000],
+    ['get_component_props', 'slug', 500],
+  ])('%s takes a %s of %i characters and refuses one more', async (tool, field, max) => {
+    asPlan('free')
+    const ok = await call(tool, { [field]: 'button '.repeat(200).slice(0, max) })
+    if (field === 'query') expect(ok.isError).toBeFalsy()
+    else expect(ok.content[0].text).not.toContain('Invalid arguments')
+    const over = await call(tool, { [field]: 'x'.repeat(max + 1) })
+    expect(over.isError).toBe(true)
+    expect(over.content[0].text).toContain('Invalid arguments')
+  })
+
+  it('validate_usage takes a long path and full-size code, and refuses one character more', async () => {
+    asPlan('free')
+    const args = { code: ' '.repeat(200_000), path: 'p'.repeat(4096), tags: { Button: 's'.repeat(500) } }
+    expect((await call('validate_usage', args)).isError).toBeFalsy()
+    for (const over of [
+      { code: ' '.repeat(200_001) },
+      { path: 'p'.repeat(4097) },
+      { tags: { Button: 's'.repeat(501) } },
+      { tags: { ['B'.repeat(501)]: 'andromeda-button-system' } },
+    ]) {
+      const result = await call('validate_usage', { ...args, ...over })
+      expect(result.isError).toBe(true)
+    }
+  })
+
+  // Each file ends in a component with a wrong prop, so a checker that gives up early fails too.
+  const WRONG = '\n<Button nope="x">Save</Button>'
+  const TAGS = { Button: 'andromeda-button-system' }
+
+  it.each([
+    ['many tags', '<A />\n'.repeat(30_000), 30_002],
+    ['a long run of spaces', 'import' + ' '.repeat(190_000), 2],
+    ['unclosed imports', 'import {a '.repeat(19_000), 2],
+  ])('checks a large file with %s in seconds, not minutes', async (_, code, line) => {
+    asPlan('free')
+    const started = performance.now()
+    const result = await call('validate_usage', { code: code + WRONG, tags: TAGS })
+    expect(performance.now() - started).toBeLessThan(4000)
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line, prop: 'nope' })])
+  })
+
+  it('finds nothing wrong in a correct file', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: '<Button>Save</Button>', tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ checked: [{ tag: 'Button' }], issues: [], errors: 0, warnings: 0 })
+    expect(result.structuredContent).not.toHaveProperty('truncated')
+  })
+
+  it('lists the first 200 issues, counts them all and says the list is cut', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: WRONG.repeat(300), tags: TAGS })
+    expect(result.structuredContent).toMatchObject({
+      warnings: 300,
+      truncated: true,
+      totals: { checked: 300, issues: 300, unresolved: 0 },
+    })
+    expect(result.structuredContent?.issues).toHaveLength(200)
+    expect(result.content[0].text).toContain('Showing 200 of 300, errors first')
+  })
+
+  it('shows the one real error even when hundreds of hints come before it', async () => {
+    asPlan('free')
+    const hints = '<Button {...rest} nope="x">Save</Button>\n'.repeat(250)
+    const result = await call('validate_usage', { code: `${hints}<Button variant="wrong">Save</Button>`, tags: TAGS })
+    const issues = result.structuredContent?.issues as Array<{ severity: string; line: number }>
+    expect(issues).toHaveLength(200)
+    expect(issues[0]).toMatchObject({ severity: 'error', line: 251 })
+  })
+
+  it.each([
+    ['a very long component name', 'B'.repeat(5000), '@/components/aicanvas/andromeda-pro/button'],
+    ['a very long import path', 'Button', `${'../'.repeat(5000)}components/aicanvas/andromeda-pro/button`],
+  ])('checks a component with %s', async (_, name, path) => {
+    asPlan('free')
+    const code = `import { Button as ${name} } from "${path}"\n<${name} nope="x" />`
+    const result = await call('validate_usage', { code })
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line: 2, prop: 'nope' })])
+  })
+
+  // Measured against a one-word search, so a busy or slow machine does not change the outcome.
+  it('searches 250 words in far less than 250 times the work of one', async () => {
+    asPlan('free')
+    const time = async (query: string) => {
+      const started = performance.now()
+      for (let i = 0; i < 5; i++) expect((await call('search_icons', { query })).isError).toBeFalsy()
+      return performance.now() - started
+    }
+    await time('warm up')
+    const one = await time('100')
+    const many = await time(Array.from({ length: 250 }, (_, i) => (1296 + i).toString(36)).join(' '))
+    expect(many / one).toBeLessThan(20)
+  }, 60_000)
+
   it('initializes with instructions for the agent', async () => {
     asPlan('free')
     const res = await rpc('initialize', {

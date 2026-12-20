@@ -89,6 +89,8 @@ async function handle(req: Request): Promise<Response> {
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
+    // 1 MB fits any source file an agent checks; the package allows 4 MB.
+    maxRequestBodySize: 1024 * 1024,
   })
   await server.connect(transport)
   return transport.handleRequest(req)

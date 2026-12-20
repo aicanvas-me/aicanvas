@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   // off every page's shared bundle. Pure build-time transform, no behavior change.
   experimental: {
     optimizePackageImports: ['framer-motion'],
+    // No upgrade reminders for coding agents in AGENTS.md; upgrades are planned by hand.
+    agentUpgrade: false,
   },
   env: {
     NEXT_PUBLIC_GIT_BRANCH: currentGitBranch(),
