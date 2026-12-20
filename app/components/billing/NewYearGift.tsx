@@ -22,7 +22,7 @@ function useCodeCopy(place: 'note' | 'lifetime-card' | 'checkout') {
 // Half holes along all four edges. Each layer punches one edge and the browser
 // rounds the count, so the holes stay even and the corners whole at any size.
 const punch = (at: string, tile: string) =>
-  `radial-gradient(circle 7px at ${at}, transparent 6.5px, #000 7px) 0 0 / ${tile} round intersect`
+  `radial-gradient(circle 6px at ${at}, transparent 5.5px, #000 6px) 0 0 / ${tile} round intersect`
 const PERFORATION: CSSProperties = {
   mask: [
     punch('50% 0', '20px 100%'),
@@ -38,7 +38,7 @@ const PERFORATION: CSSProperties = {
 function Stamp({ children, className }: { children: ReactNode; className: string }) {
   return (
     <div className="flex bg-sand-200 p-3.5 dark:bg-sand-50" style={PERFORATION}>
-      <div className={`flex w-full flex-col border-2 border-sand-400 p-4 ${className}`}>{children}</div>
+      <div className={`flex w-full flex-col rounded-lg border-2 border-sand-400 p-4 ${className}`}>{children}</div>
     </div>
   )
 }
