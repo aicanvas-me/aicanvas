@@ -784,7 +784,7 @@ function scanJsx(code: string): JsxUsage[] {
         close(top, i)
         stack.pop()
         if (ch === '/') i++
-        // At file level the children are left to the tag search, as they always were.
+        // At file level the children are left to the tag search.
         else if (stack.length) stack.push({ kind: 'text' })
       }
     } else if (top.kind === 'code') {
