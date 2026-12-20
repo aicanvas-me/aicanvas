@@ -32,7 +32,8 @@ export default async function MemberLayout({ children }: { children: ReactNode }
       const premium = await getPremiumForUser(supabase, user.id)
       isPremium = premium.premium
       isLifetime = premium.lifetime === true
-      showTier = true
+      // An unread Lifetime shows no badge rather than a wrong one.
+      showTier = premium.lifetime !== null
     } catch {
       showTier = false
     }
