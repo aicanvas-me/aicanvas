@@ -540,7 +540,7 @@ function scanImports(code: string): ImportBinding[] {
   const out: ImportBinding[] = []
   // Collapsed spaces keep the match linear; long runs of spaces would backtrack.
   const flat = code.replace(/\s+/g, ' ')
-  const re = /import (?:type )?([A-Za-z_$][\w$]*)? ?,? ?(?:\{([^{}]*)\})? ?from ?['"]([^'"]{1,500})['"]/g
+  const re = /import (?:type )?([A-Za-z_$][\w$]*)? ?,? ?(?:\{([^{}]*)\})? ?from ?['"]([^'"]+)['"]/g
   let m: RegExpExecArray | null
   while ((m = re.exec(flat))) {
     const [, def, named, path] = m
@@ -693,7 +693,7 @@ function scanJsx(code: string): JsxUsage[] {
   const out: JsxUsage[] = []
   // PascalCase tags only: lowercase tags are DOM elements. A "<" glued to an
   // identifier (Array<Drawer>) is a type argument, not a tag.
-  const re = /(?<![\w$.])<([A-Z][\w$]{0,99})(?=[\s/>])/g
+  const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
   let m: RegExpExecArray | null
   let line = 1
   let counted = 0
@@ -723,6 +723,9 @@ function scanJsx(code: string): JsxUsage[] {
   }
   return out
 }
+
+// Shortens a name or path in a report, where one long value could repeat thousands of times.
+const clip = (s: string) => (s.length > 300 ? `${s.slice(0, 300)}...` : s)
 
 interface ResolvedTag {
   slug: string
@@ -761,28 +764,40 @@ function resolveTags(
     else unresolved.push(`<${tag}> (forced to "${slug}", which has no documented API)`)
   }
 
+  // Worked out once per path: a file can import thousands of names from the same one.
+  const readPath = (path: string) => {
+    const segs = path.replace(/\.(tsx|ts|jsx|js)$/, '').split('/')
+    const system = systems.find((s) => segs.includes(s))
+    return {
+      base: currentSlug(meta, segs[segs.length - 1] === 'index' ? segs[segs.length - 2] : segs[segs.length - 1]),
+      inAicanvas: segs.includes('aicanvas'),
+      pool: system ? entries.filter(([slug]) => systemOf.get(slug) === system) : entries,
+      ours: /aicanvas|andromeda/i.test(path),
+    }
+  }
+  const paths = new Map<string, ReturnType<typeof readPath>>()
+
   for (const b of scanImports(code)) {
     if (index.has(b.local)) continue
-    const segs = b.path.replace(/\.(tsx|ts|jsx|js)$/, '').split('/')
-    const base = currentSlug(meta, segs[segs.length - 1] === 'index' ? segs[segs.length - 2] : segs[segs.length - 1])
+    const read = paths.get(b.path) ?? readPath(b.path)
+    paths.set(b.path, read)
+    const { base, pool } = read
     const name = b.imported === 'default' ? base : b.imported
 
     // 1. Path ends in a registry slug: a standalone or a per-slug install.
     if (props.props[base]) {
-      const ours = b.imported === 'default' && segs.includes('aicanvas')
+      const ours = b.imported === 'default' && read.inAicanvas
       const table = tableFor(base, name) ?? tableFor(base, b.local) ?? (ours ? tableFor(base, mainTable(base)) : undefined)
       if (table) index.set(b.local, { slug: base, table })
       continue
     }
     // 2. Path carries a design-system slug: look the name up in that system.
-    const system = systems.find((s) => segs.includes(s))
-    const pool = system ? entries.filter(([slug]) => systemOf.get(slug) === system) : entries
     const hits = pool.filter(([, tables]) => tables.some((t) => t.table === name))
     if (hits.length === 1) {
       index.set(b.local, { slug: hits[0][0], table: hits[0][1].find((t) => t.table === name)! })
-    } else if (hits.length > 1 || /aicanvas|andromeda/i.test(b.path)) {
+    } else if (hits.length > 1 || read.ours) {
       unresolved.push(
-        `<${b.local}> from "${b.path}"` +
+        `<${b.local}> from "${clip(b.path)}"` +
           (hits.length > 1
             ? ` matches ${hits.length} components (${hits.map(([s]) => s).join(', ')}); pass tags: { "${b.local}": "<slug>" }`
             : ' has no documented API here'),
@@ -1808,7 +1823,8 @@ export function createServer(
         for (const u of usages) {
           const r = index.get(u.tag)
           if (!r) continue
-          checked.push({ tag: u.tag, slug: r.slug, table: r.table.table, line: u.line })
+          const tag = clip(u.tag)
+          checked.push({ tag, slug: r.slug, table: r.table.table, line: u.line })
           const known = new Map(r.table.props.map((p) => [p.name, p]))
           for (const a of u.attrs) {
             if (PASSTHROUGH.has(a.name) || /^(data|aria)-/.test(a.name)) continue
@@ -1817,7 +1833,7 @@ export function createServer(
               issues.push({
                 severity: u.spread ? 'info' : 'warning',
                 line: u.line,
-                tag: u.tag,
+                tag,
                 prop: a.name,
                 message: `"${a.name}" is not in the documented ${r.table.table} API (${r.slug}). It only works if the component spreads unknown props onto its root.`,
               })
@@ -1834,7 +1850,7 @@ export function createServer(
               issues.push({
                 severity: 'error',
                 line: u.line,
-                tag: u.tag,
+                tag,
                 prop: a.name,
                 message: `"${literal}" is not an allowed value of ${a.name}. One of: ${opts.join(', ')}.`,
               })
@@ -1843,7 +1859,7 @@ export function createServer(
               issues.push({
                 severity: 'warning',
                 line: u.line,
-                tag: u.tag,
+                tag,
                 prop: a.name,
                 message: `${a.name} is passed without a value, but its type is ${p.type}.`,
               })
@@ -1855,7 +1871,7 @@ export function createServer(
                 issues.push({
                   severity: 'error',
                   line: u.line,
-                  tag: u.tag,
+                  tag,
                   prop: p.name,
                   message: `required prop ${p.name} (${p.type}) is missing.`,
                 })
@@ -1867,6 +1883,12 @@ export function createServer(
         const errors = issues.filter((i) => i.severity === 'error').length
         const warnings = issues.filter((i) => i.severity === 'warning').length
         const where = path ?? 'the file'
+        const rank = { error: 0, warning: 1, info: 2 }
+        const cut = issues.length > MAX_REPORTED
+        // Line order, with errors first when the list is cut, so a cut never hides one behind a hint.
+        const shown = issues
+          .sort((a, b) => (cut ? rank[a.severity] - rank[b.severity] : 0) || a.line - b.line)
+          .slice(0, MAX_REPORTED)
         const lines: string[] = []
         if (checked.length === 0) {
           lines.push(
@@ -1880,12 +1902,9 @@ export function createServer(
           if (issues.length === 0) lines.push('', 'Every prop matches the documented API.')
           else {
             lines.push('')
-            issues.sort((a, b) => a.line - b.line)
-            for (const i of issues.slice(0, MAX_REPORTED)) {
-              lines.push(`- line ${i.line} <${i.tag}> ${i.severity}: ${i.message}`)
-            }
-            if (issues.length > MAX_REPORTED) {
-              lines.push(`Showing the first ${MAX_REPORTED} of ${issues.length}. Fix these, then run validate_usage again.`)
+            for (const i of shown) lines.push(`- line ${i.line} <${i.tag}> ${i.severity}: ${i.message}`)
+            if (cut) {
+              lines.push(`Showing ${shown.length} of ${issues.length}, errors first. Fix these, then run validate_usage again.`)
             }
           }
         }
@@ -1899,11 +1918,13 @@ export function createServer(
           structuredContent: {
             path: path ?? null,
             checked: checked.slice(0, MAX_REPORTED),
-            issues: issues.slice(0, MAX_REPORTED),
+            issues: shown,
             unresolved: unresolved.slice(0, MAX_REPORTED),
             errors,
             warnings,
-            ...(truncated ? { truncated } : {}),
+            ...(truncated
+              ? { truncated, totals: { checked: checked.length, issues: issues.length, unresolved: unresolved.length } }
+              : {}),
           },
         }
       } catch (err) {

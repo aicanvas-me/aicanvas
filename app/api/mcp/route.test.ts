@@ -153,7 +153,8 @@ describe('hosted MCP: the door', () => {
   ])('%s takes a %s of %i characters and refuses one more', async (tool, field, max) => {
     asPlan('free')
     const ok = await call(tool, { [field]: 'button '.repeat(200).slice(0, max) })
-    expect(ok.content[0].text).not.toContain('Invalid arguments')
+    if (field === 'query') expect(ok.isError).toBeFalsy()
+    else expect(ok.content[0].text).not.toContain('Invalid arguments')
     const over = await call(tool, { [field]: 'x'.repeat(max + 1) })
     expect(over.isError).toBe(true)
     expect(over.content[0].text).toContain('Invalid arguments')
@@ -201,38 +202,47 @@ describe('hosted MCP: the door', () => {
   it('lists the first 200 issues, counts them all and says the list is cut', async () => {
     asPlan('free')
     const result = await call('validate_usage', { code: WRONG.repeat(300), tags: TAGS })
-    expect(result.structuredContent).toMatchObject({ warnings: 300, truncated: true })
+    expect(result.structuredContent).toMatchObject({
+      warnings: 300,
+      truncated: true,
+      totals: { checked: 300, issues: 300, unresolved: 0 },
+    })
     expect(result.structuredContent?.issues).toHaveLength(200)
-    expect(result.content[0].text).toContain('Showing the first 200 of 300')
+    expect(result.content[0].text).toContain('Showing 200 of 300, errors first')
   })
 
-  it('answers twenty of the longest icon searches in seconds', async () => {
+  it('shows the one real error even when hundreds of hints come before it', async () => {
     asPlan('free')
-    const query = Array.from({ length: 250 }, (_, i) => (1296 + i).toString(36)).join(' ').slice(0, 1000)
-    const started = performance.now()
-    const res = await POST(
-      new Request('https://mcp.aicanvas.me/', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json, text/event-stream',
-          authorization: `Bearer ${TOKEN}`,
-        },
-        body: JSON.stringify(
-          Array.from({ length: 20 }, (_, id) => ({
-            jsonrpc: '2.0',
-            id,
-            method: 'tools/call',
-            params: { name: 'search_icons', arguments: { query } },
-          })),
-        ),
-      }),
-    )
-    const answers = (await res.json()) as Array<{ result: { isError?: boolean } }>
-    expect(answers).toHaveLength(20)
-    expect(answers.every((a) => !a.result.isError)).toBe(true)
-    expect(performance.now() - started).toBeLessThan(4000)
-  }, 30_000)
+    const hints = '<Button {...rest} nope="x">Save</Button>\n'.repeat(250)
+    const result = await call('validate_usage', { code: `${hints}<Button variant="wrong">Save</Button>`, tags: TAGS })
+    const issues = result.structuredContent?.issues as Array<{ severity: string; line: number }>
+    expect(issues).toHaveLength(200)
+    expect(issues[0]).toMatchObject({ severity: 'error', line: 251 })
+  })
+
+  it.each([
+    ['a very long component name', 'B'.repeat(5000), '@/components/aicanvas/andromeda-pro/button'],
+    ['a very long import path', 'Button', `${'../'.repeat(5000)}components/aicanvas/andromeda-pro/button`],
+  ])('checks a component with %s', async (_, name, path) => {
+    asPlan('free')
+    const code = `import { Button as ${name} } from "${path}"\n<${name} nope="x" />`
+    const result = await call('validate_usage', { code })
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line: 2, prop: 'nope' })])
+  })
+
+  // Measured against a one-word search, so a busy or slow machine does not change the outcome.
+  it('searches 250 words in far less than 250 times the work of one', async () => {
+    asPlan('free')
+    const time = async (query: string) => {
+      const started = performance.now()
+      for (let i = 0; i < 5; i++) expect((await call('search_icons', { query })).isError).toBeFalsy()
+      return performance.now() - started
+    }
+    await time('warm up')
+    const one = await time('100')
+    const many = await time(Array.from({ length: 250 }, (_, i) => (1296 + i).toString(36)).join(' '))
+    expect(many / one).toBeLessThan(20)
+  }, 60_000)
 
   it('initializes with instructions for the agent', async () => {
     asPlan('free')
