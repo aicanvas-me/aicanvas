@@ -7,11 +7,7 @@ import { Firework } from './billing/Firework'
 import { punch } from './billing/punch'
 import { RibbonReveal } from './RibbonReveal'
 
-// The New Year gift, a strip of the card's stamp paper above the top bar on
-// every page, with the punched edge it was torn along. It leads to
-// the note on /pricing that holds the code. Its X sets a week-long cookie read
-// here, so a closed ribbon never flashes back on load.
-
+// Read on the server, so a closed ribbon never flashes back on load.
 const CLOSED_COOKIE = 'ribbon-ny-2027-closed'
 
 export async function NewYearRibbon() {

@@ -30,8 +30,7 @@ export const YEARLY_PER_MONTH = YEARLY_PRICE / 12
  *  the same price is the one thing this file cannot keep honest. */
 export const OFFER_ENDS = new Date('2026-10-14T23:59:59+02:00')
 
-/** The New Year gift: a Paddle code on the Lifetime price only. Percent and
- *  dates mirror the discount in Paddle, which is what charges the buyer. */
+/** Code, percent and end date mirror the Paddle discount, which sets the charge. */
 export const NEW_YEAR = {
   code: 'WELCOME2027',
   percent: 30,

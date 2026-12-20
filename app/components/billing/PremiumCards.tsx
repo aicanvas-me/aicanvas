@@ -81,8 +81,7 @@ export function PremiumCards({
   const threeUp = LIFETIME && showFree && !compact
   const pairUp = LIFETIME && !showFree
   const desc = threeUp ? DESC_3UP : pairUp ? DESC_2UP : ''
-  // The New Year code sits under the Lifetime button; the cards beside it keep
-  // the same gap, so the feature lists still start on one line.
+  // Same height as the code line under Lifetime, so the feature lists stay level.
   const gift = LIFETIME && !hasLifetime && newYearLive()
   const giftGap = !gift ? null : threeUp ? (
     <div aria-hidden className="hidden h-11 lg:block" />

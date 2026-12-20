@@ -8,8 +8,7 @@ const RAYS = Array.from({ length: 12 }, (_, i) => {
   return { from: at(7), to: at(i % 2 ? 12 : 16), dot: at(i % 2 ? 17 : 21.5) }
 })
 
-// The New Year mark, in the fixed Premium cyan that reads on stamp paper. With
-// burst it opens once when the page loads: the rays first, then the sparks.
+// With burst it opens once when the page loads: the rays first, then the sparks.
 export function Firework({ className, burst = false }: { className: string; burst?: boolean }) {
   const still = useReducedMotion() || !burst
   const open = (delay: number) => ({

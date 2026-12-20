@@ -31,9 +31,7 @@ const PERFORATION: CSSProperties = {
   ].join(', '),
 }
 
-// Light paper on both site themes, so the ink and the Premium cyan stay fixed.
-// Two stamps side by side share an edge, so their half holes meet as the full
-// holes of a tear line; stacked on a phone, they meet along the bottom instead.
+// Two stamps that touch turn their half holes into the full holes of a tear line.
 function Stamp({ children, className }: { children: ReactNode; className: string }) {
   return (
     <div className="flex bg-sand-200 p-3.5 dark:bg-sand-50" style={PERFORATION}>
@@ -66,8 +64,6 @@ function Postmark() {
   )
 }
 
-// The New Year card on /pricing: the signed note is one stamp, the gift and its
-// code the next, still joined at the tear line.
 export function NewYearNote() {
   const { lifetime } = usePremiumDetails()
   const reduceMotion = useReducedMotion()
@@ -130,36 +126,37 @@ export function NewYearNote() {
   )
 }
 
-// The same code, one line under the Lifetime button.
 export function NewYearCodeLine() {
   const { copied, onCopy } = useCodeCopy('lifetime-card')
   return (
-    <button
-      type="button"
-      onClick={onCopy}
-      aria-label={`Copy ${NEW_YEAR.code}, then add it at checkout for ${NEW_YEAR.percent}% off Lifetime`}
-      className="flex h-11 w-full items-end justify-center gap-1.5 rounded-control pb-2 text-xs text-sand-600 transition-colors hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-400 dark:hover:text-sand-50"
-    >
-      {copied ? (
-        <span aria-live="polite" className="inline-flex items-center gap-1.5 font-semibold text-success">
-          <Check size={14} aria-hidden />
-          Copied, now add it at checkout
-        </span>
-      ) : (
-        <>
-          <span>
-            Add <span className="font-mono font-semibold text-sand-900 dark:text-sand-50">{NEW_YEAR.code}</span> at
-            checkout for {NEW_YEAR.percent}% off
+    <>
+      <span role="status" className="sr-only">{copied ? 'Code copied' : ''}</span>
+      <button
+        type="button"
+        onClick={onCopy}
+        className="flex h-11 w-full items-end justify-center gap-1.5 rounded-control pb-2 text-xs text-sand-600 transition-colors hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-400 dark:hover:text-sand-50"
+      >
+        {copied ? (
+          <span className="inline-flex items-center gap-1.5 font-semibold text-success">
+            <Check size={14} aria-hidden />
+            Copied, now add it at checkout
           </span>
-          <Copy size={14} aria-hidden />
-        </>
-      )}
-    </button>
+        ) : (
+          <>
+            <span>
+              Add <span className="font-mono font-semibold text-sand-900 dark:text-sand-50">{NEW_YEAR.code}</span> at
+              checkout for {NEW_YEAR.percent}% off
+            </span>
+            <span className="sr-only">, copy code</span>
+            <Copy size={14} aria-hidden />
+          </>
+        )}
+      </button>
+    </>
   )
 }
 
-// The reminder in the checkout summary, where the full price would otherwise
-// look like a broken promise. It turns into a confirmation once a code is in.
+// Shown in the checkout summary until a discount is applied, then confirms it.
 export function NewYearCheckoutHint({ applied }: { applied: boolean }) {
   const { copied, onCopy } = useCodeCopy('checkout')
   if (!newYearLive()) return null
@@ -176,9 +173,9 @@ export function NewYearCheckoutHint({ applied }: { applied: boolean }) {
           <p className="mt-1 leading-relaxed text-sand-600 dark:text-sand-400">
             Add this code as a discount in the payment form, and the total updates here.
           </p>
-          <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="mt-3 flex items-center justify-between gap-2">
             <span className="select-all font-mono text-base font-bold tracking-wider">{NEW_YEAR.code}</span>
-            <button type="button" onClick={onCopy} className={buttonClasses({ variant: 'outline', size: 'sm' })}>
+            <button type="button" onClick={onCopy} className={`shrink-0 whitespace-nowrap ${buttonClasses({ variant: 'outline', size: 'sm' })}`}>
               {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
               <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
             </button>
