@@ -115,6 +115,54 @@ describe('hosted MCP: the door', () => {
     expect(res.status).toBe(503)
   })
 
+  it('refuses a body over 1 MB before reading it as a message', async () => {
+    asPlan('free')
+    const res = await rpc('tools/call', { name: 'validate_usage', arguments: { code: 'x'.repeat(1_100_000) } })
+    expect(res.status).toBe(413)
+  })
+
+  it('refuses a batch of more than 100 messages', async () => {
+    asPlan('free')
+    const batch = Array.from({ length: 101 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' }))
+    const res = await POST(
+      new Request('https://mcp.aicanvas.me/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify(batch),
+      }),
+    )
+    expect(res.status).toBe(400)
+  })
+
+  it('refuses a call with more entries than any tool needs', async () => {
+    asPlan('free')
+    const tags = Object.fromEntries(Array.from({ length: 2001 }, (_, i) => [`T${i}`, 'x']))
+    const result = await call('validate_usage', { code: '<T1 />', tags })
+    expect(result.isError).toBe(true)
+    expect(result.content[0].text).toContain('more than the maximum')
+  })
+
+  it('refuses a search text longer than any real search', async () => {
+    asPlan('free')
+    const result = await call('search_components', { query: 'button '.repeat(1000) })
+    expect(result.isError).toBe(true)
+  })
+
+  it.each([
+    ['many tags', '<A />\n'.repeat(30_000)],
+    ['a long run of spaces', 'import' + ' '.repeat(190_000)],
+    ['unclosed imports', 'import {a '.repeat(19_000)],
+  ])('checks a large file with %s in seconds, not minutes', async (_, code) => {
+    asPlan('free')
+    const started = performance.now()
+    await call('validate_usage', { code })
+    expect(performance.now() - started).toBeLessThan(4000)
+  })
+
   it('initializes with instructions for the agent', async () => {
     asPlan('free')
     const res = await rpc('initialize', {

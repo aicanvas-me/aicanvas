@@ -539,10 +539,11 @@ interface ImportBinding {
 
 function scanImports(code: string): ImportBinding[] {
   const out: ImportBinding[] = []
-  const re =
-    /import\s+(?:type\s+)?([A-Za-z_$][\w$]*)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s*['"]([^'"]+)['"]/g
+  // Collapsed spaces keep the match linear; long runs of spaces would backtrack.
+  const flat = code.replace(/\s+/g, ' ')
+  const re = /import (?:type )?([A-Za-z_$][\w$]*)? ?,? ?(?:\{([^{}]*)\})? ?from ?['"]([^'"]+)['"]/g
   let m: RegExpExecArray | null
-  while ((m = re.exec(code))) {
+  while ((m = re.exec(flat))) {
     const [, def, named, path] = m
     if (def) out.push({ local: def, imported: 'default', path })
     if (named) {
@@ -695,7 +696,10 @@ function scanJsx(code: string): JsxUsage[] {
   // identifier (Array<Drawer>) is a type argument, not a tag.
   const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
   let m: RegExpExecArray | null
+  let line = 1
+  let counted = 0
   while ((m = re.exec(code))) {
+    for (; counted < m.index; counted++) if (code[counted] === '\n') line++
     const start = re.lastIndex
     let i = start
     let depth = 0
@@ -715,7 +719,7 @@ function scanJsx(code: string): JsxUsage[] {
       else if (ch === '>' && depth === 0) break
     }
     const { attrs, spread } = parseAttrs(code.slice(start, i))
-    out.push({ tag: m[1], attrs, spread, line: code.slice(0, m.index).split('\n').length })
+    out.push({ tag: m[1], attrs, spread, line })
     re.lastIndex = i
   }
   return out
@@ -847,6 +851,9 @@ const CHECKLIST_COMPONENT = [
 
 // ── Server ───────────────────────────────────────────────────────────────────
 
+// Longest search text, name or path a tool takes; search cost grows with every word.
+const MAX_TEXT = 500
+
 export function createServer(
   ctx: ToolContext,
   info: { version: string; instructions?: string },
@@ -861,6 +868,8 @@ export function createServer(
     },
     {
       capabilities: { tools: {}, logging: {} },
+      // Far above what any tool needs; stops one oversized call from tying up the server.
+      maxToolInputElements: 2000,
       ...(info.instructions ? { instructions: info.instructions } : {}),
     },
   )
@@ -910,6 +919,7 @@ export function createServer(
       inputSchema: {
         category: z
           .string()
+          .max(MAX_TEXT)
           .optional()
           .describe(
             'Optional category label, e.g. "Cards & Modals", "Backgrounds", "Typography". Case-insensitive. Omit to list all components.',
@@ -982,6 +992,7 @@ export function createServer(
       inputSchema: {
         query: z
           .string()
+          .max(MAX_TEXT)
           .min(1)
           .describe(
             'Free-text search query. Multiple words are tokenized and matched independently.',
@@ -1079,6 +1090,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_TEXT)
           .min(1)
           .describe(
             'The component slug, e.g. "ai-job-cards", "wave-lines", "halo-type". Use exact slugs from list/search results.',
@@ -1189,6 +1201,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_TEXT)
           .min(1)
           .describe('The component slug, e.g. "ai-job-cards".'),
       },
@@ -1276,9 +1289,10 @@ export function createServer(
       description:
         'Keyword search across the AI Canvas icon set (React icons, four styles each: Line is free, no account needed; Duotone, Solid and Solid duotone are Premium). Matches on name, tags and category, best match first. Use when the user needs an icon ("a trash icon", "something for settings") or when building UI that needs icons. Then call `get_icon_install` with the chosen name and style.',
       inputSchema: {
-        query: z.string().min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
+        query: z.string().max(MAX_TEXT).min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
         category: z
           .string()
+          .max(MAX_TEXT)
           .optional()
           .describe('Only icons in this category slug, e.g. "arrows", "ai-dev", "interface". Every result carries its category.'),
         limit: z.number().int().min(1).max(100).optional().describe('Max number of matches to return. Default 20.'),
@@ -1324,7 +1338,7 @@ export function createServer(
       description:
         'Return the shadcn command that installs one AI Canvas icon as an editable file (components/icons/<name>.tsx plus the shared IconBase runtime), with the exact import and JSX to use it. Line is free, no account needed; Duotone, Solid and Solid duotone are Premium. Find names with `search_icons` first.',
       inputSchema: {
-        name: z.string().min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
+        name: z.string().max(MAX_TEXT).min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
         style: z.enum(ICON_STYLES).optional().describe('Icon style. Default "line".'),
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
@@ -1507,6 +1521,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_TEXT)
           .min(1)
           .describe('Design system slug, e.g. "andromeda". Use `list_systems` to discover.'),
       },
@@ -1581,6 +1596,7 @@ export function createServer(
       inputSchema: {
         system: z
           .string()
+          .max(MAX_TEXT)
           .optional()
           .describe(
             'Optional design system slug to filter by, e.g. "andromeda". Omit to list templates from every system.',
@@ -1640,6 +1656,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_TEXT)
           .min(1)
           .describe(
             'Template slug, e.g. "andromeda-mission-control", "andromeda-signal-room". Use `list_templates` to discover.',
@@ -1699,6 +1716,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_TEXT)
           .min(1)
           .describe(
             'Registry slug from a search or list result, e.g. "andromeda-button-system", "filter-menu".',
@@ -1758,8 +1776,8 @@ export function createServer(
       description:
         'Check a file\'s JSX against the documented props of the AI Canvas components it imports. Reports props that do not exist on the component, required props that are missing, and string values outside a prop\'s allowed options, each with a line number. Run it on every file that uses AI Canvas components before you finish. Components are matched by import path (components/aicanvas/<slug> for standalones, components/aicanvas/<system>/... for design-system components); pass `tags` to map a tag to a slug by hand.',
       inputSchema: {
-        code: z.string().min(1).describe('The full contents of the file to check.'),
-        path: z.string().optional().describe('The file path, used only in the report.'),
+        code: z.string().min(1).max(200_000).describe('The full contents of the file to check.'),
+        path: z.string().max(MAX_TEXT).optional().describe('The file path, used only in the report.'),
         tags: z
           .record(z.string(), z.string())
           .optional()
