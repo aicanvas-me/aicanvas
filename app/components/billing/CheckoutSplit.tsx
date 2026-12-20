@@ -10,6 +10,7 @@ import { Refresh } from '@/app/_icons/icons/refresh'
 import { ShieldCheck } from '@/app/_icons/icons/shield-check'
 import { BrandIcon } from '../BrandIcon'
 import { buttonClasses } from '../buttonClasses'
+import { NewYearCheckoutHint } from './NewYearGift'
 import { getPaddle, PRICES, subscribePaddleEvents, type BillingCycle } from '../../lib/paddle/client'
 import { LIFETIME_FEATURES, LIFETIME_PRICE, MONTHLY_PRICE, PREMIUM_FEATURES, YEARLY_PRICE } from '../../lib/offer'
 
@@ -169,6 +170,7 @@ export function CheckoutSplit({
               <p className="mt-1.5 text-xs text-sand-600 dark:text-sand-400">
                 + VAT where applicable
               </p>
+              {cycle === 'lifetime' && <NewYearCheckoutHint applied={Boolean(totals && totals.totals.discount > 0)} />}
 
               <dl aria-live="polite" className="mt-6 space-y-2 border-t border-sand-200 pt-5 text-sm dark:border-sand-800">
                 <div className="flex justify-between gap-4">
