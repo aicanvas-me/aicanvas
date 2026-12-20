@@ -250,6 +250,7 @@ describe('hosted MCP: the door', () => {
     ['a generic with a default in a prop', '<Button onClick={<T = string,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
     ['a generic constrained to {} in a prop', '<Button onClick={<T extends{}>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
     ['a component with a prop named extends', '<Dialog footer={<Button extends = "foo" variant="wrong" />} />\n<Button nope />', [1, 2]],
+    ['a component whose last prop is extends', '<Dialog footer={<Button variant="wrong" extends/>} />\n<Button nope />', [1, 2]],
   ])('reads every prop after %s', async (_, code, [first, second]) => {
     asPlan('free')
     const result = await call('validate_usage', { code, tags: TAGS })

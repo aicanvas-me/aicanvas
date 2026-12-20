@@ -719,7 +719,7 @@ function skipString(code: string, i: number, inProps = false): number {
   return j + 1
 }
 
-const typeParams = /(?:const\s+)?[A-Za-z_$][\w$]*(?:\s*,|\s*=(?!=)|\s+extends(?![\w$])(?!\s*=))/y
+const typeParams = /(?:const\s+)?[A-Za-z_$][\w$]*(?:\s*,|\s*=(?!=)|\s+extends(?![\w$])(?!\s*[=>/]))/y
 
 // In code, "<" starts JSX unless it follows a value: a < b, items.map <Button> (x).
 function jsxAt(code: string, i: number): boolean {
