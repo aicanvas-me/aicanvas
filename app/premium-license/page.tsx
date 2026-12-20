@@ -437,8 +437,8 @@ export default function PremiumLicensePage() {
           <h2 className={HEADING}>12. Skills</h2>
           <p className={BODY}>
             <strong className={STRONG}>12.1</strong>{' '}
-            A Skill (such as whoosh or AI Canvas Icons) is a Premium
-            Component. An Installed Skill gets the perpetual licence in
+            A Skill (such as AI Canvas Video, formerly whoosh, or AI Canvas
+            Icons) is a Premium Component. An Installed Skill gets the perpetual licence in
             Section 3, like any Installed Component.
           </p>
           <p className={BODY}>
@@ -465,9 +465,9 @@ export default function PremiumLicensePage() {
           <p className={BODY}>
             <strong className={STRONG}>12.5</strong>{' '}
             Parts made by others keep their own licences, listed in the
-            Skill&apos;s <code>THIRD_PARTY_NOTICES.md</code>. For whoosh:
+            Skill&apos;s <code>THIRD_PARTY_NOTICES.md</code>. For AI Canvas Video:
             three.js and matter-js (MIT), and Playwright (Apache-2.0), which
-            setup installs. whoosh ships no audio. For AI Canvas Icons:
+            setup installs. It ships no audio. For AI Canvas Icons:
             canvaskit-wasm (BSD-3-Clause), fit-curve (MIT) and sharp
             (Apache-2.0) with libvips (LGPL-3.0-or-later), which setup
             installs; it ships no code by others. This License takes nothing

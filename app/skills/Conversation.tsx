@@ -17,7 +17,7 @@ const INK = 'text-sand-900 dark:text-sand-50'
 const AVATAR =
   'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sand-200 bg-sand-100 text-sand-700 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-300'
 // The name behind the chat window, with the footer wordmark's grain.
-// The word is 3.54em wide, so 26cqw leaves it a margin inside its column. The window
+// The word is under 3em wide, so 26cqw leaves it a margin inside its column. The window
 // covers the top third of the letters; they fade in from that edge.
 const MARK_SIZE = 'clamp(4rem, 26cqw, 22rem)'
 const GRAIN =
@@ -82,7 +82,7 @@ const LINES: Line[] = [
     who: 'you',
     body: () => (
       <>
-        Use whoosh and make a promo video for my company. Take the pacing from this video and the look from example.com.
+        Use AI Canvas Video and make a promo video for my company. Take the pacing from this video and the look from example.com.
         <span className="mt-2 flex items-center gap-1.5 font-mono text-[11px] opacity-70">
           <Paperclip size={12} />
           launch-ref.mp4
@@ -120,16 +120,16 @@ const LINES: Line[] = [
     who: 'agent',
     body: () => (
       <div className="space-y-2">
-        <Text>Three questions before I write it. Skip any and I use the default.</Text>
+        <Text>Three ideas. I would make the first. 15 s, 16:9 and sound effects, unless you say otherwise.</Text>
         <ol className={`space-y-0.5 ${MONO} ${DIM}`}>
-          <li>1. How long? <span className={INK}>default 15 s</span></li>
-          <li>2. Which format? <span className={INK}>default 16:9</span></li>
-          <li>3. Sound effects? <span className={INK}>default on</span></li>
+          <li>1. <span className={INK}>Your product builds itself from an empty page</span></li>
+          <li>2. <span className={INK}>One customer&apos;s day, one thing on screen</span></li>
+          <li>3. <span className={INK}>Your line, word by word, in giant type</span></li>
         </ol>
       </div>
     ),
   },
-  { at: 7.2, who: 'you', body: () => <>15 seconds, 16:9, sound on. Make it bold.</> },
+  { at: 7.2, who: 'you', body: () => <>The first one. Make it bold.</> },
   {
     at: 8.2,
     who: 'agent',
@@ -213,27 +213,27 @@ export function Conversation() {
     <div aria-hidden className="mt-10 [container-type:inline-size]">
       <div className="relative" style={{ paddingBottom: `calc(${MARK_SIZE} * 0.555)` }}>
         <style>{`
-          .whoosh-mark {
+          .name-mark {
             background-image: ${GRAIN}, linear-gradient(to bottom, rgb(23 23 26 / 0) 32%, rgb(23 23 26 / 0.28) 100%);
             -webkit-mask-image: linear-gradient(to bottom, transparent 32%, #000 78%);
             mask-image: linear-gradient(to bottom, transparent 32%, #000 78%);
           }
-          .dark .whoosh-mark {
+          .dark .name-mark {
             background-image: ${GRAIN}, linear-gradient(to bottom, rgb(255 255 255 / 0) 32%, rgb(255 255 255 / 0.4) 100%);
           }
         `}</style>
         <p
-          className="whoosh-mark pointer-events-none absolute inset-x-0 bottom-0 select-none whitespace-nowrap bg-clip-text text-center font-extrabold leading-[0.82] tracking-[-0.055em] text-transparent [-webkit-background-clip:text]"
+          className="name-mark pointer-events-none absolute inset-x-0 bottom-0 select-none whitespace-nowrap bg-clip-text text-center font-extrabold leading-[0.82] tracking-[-0.055em] text-transparent [-webkit-background-clip:text]"
           style={{ fontSize: MARK_SIZE }}
         >
-          whoosh
+          Video
         </p>
         <div
           ref={ref}
           className="relative mx-auto flex h-[36rem] max-w-3xl flex-col overflow-hidden rounded-card border border-sand-200 bg-sand-50 sm:h-[34rem] dark:border-sand-800 dark:bg-sand-950"
         >
           <div className="flex items-center justify-between border-b border-sand-200 px-4 py-2.5 dark:border-sand-800">
-            <span className={`${MONO} ${DIM}`}>/whoosh</span>
+            <span className={`${MONO} ${DIM}`}>/aicanvas-video</span>
             <span className={`${MONO} ${DIM}`}>your agent</span>
           </div>
           {/* Anchored to the bottom: each new message pushes the older ones up and out of view. */}

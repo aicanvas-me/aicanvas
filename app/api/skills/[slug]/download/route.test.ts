@@ -46,7 +46,7 @@ import { GET } from './route'
 import { trackPull } from '@/app/lib/track-pull'
 
 const TOKEN = 'aic_' + 'a'.repeat(48)
-const get = (slug = 'whoosh', opts: { token?: string; query?: boolean } = {}) =>
+const get = (slug = 'aicanvas-video', opts: { token?: string; query?: boolean } = {}) =>
   GET(
     new Request(`https://aicanvas.me/api/skills/${slug}/download${opts.query ? `?token=${opts.token}` : ''}`, {
       headers: opts.token && !opts.query ? { Authorization: `Bearer ${opts.token}` } : {},
@@ -61,8 +61,8 @@ beforeEach(() => {
   failing.clear()
   sessionUser = null
   for (const k of Object.keys(files)) delete files[k]
-  files['_skills.json'] = JSON.stringify({ whoosh: { version: '1.0.0', sha256: 'abc', bytes: ZIP.length } })
-  files['whoosh.zip'] = ZIP
+  files['_skills.json'] = JSON.stringify({ 'aicanvas-video': { version: '1.0.0', sha256: 'abc', bytes: ZIP.length } })
+  files['aicanvas-video.zip'] = ZIP
   vi.mocked(trackPull).mockClear()
 })
 afterEach(() => { delete process.env.SKILL_DOWNLOADS })
@@ -75,20 +75,20 @@ const premiumToken = () => {
 describe('GET /api/skills/[slug]/download', () => {
   it('gives a Premium subscriber the zip, never shared-cached, and notes the pull with the version', async () => {
     premiumToken()
-    const res = await get('whoosh', { token: TOKEN })
+    const res = await get('aicanvas-video', { token: TOKEN })
     expect(res.status).toBe(200)
     expect(Buffer.from(await res.arrayBuffer())).toEqual(ZIP)
     expect(res.headers.get('Content-Type')).toBe('application/zip')
     expect(res.headers.get('Cache-Control')).toBe('private, no-store')
     expect(res.headers.get('X-AICanvas-Skill-Version')).toBe('1.0.0')
     expect(res.headers.get('X-AICanvas-Skill-Sha256')).toBe('abc')
-    expect(trackPull).toHaveBeenCalledWith('u1', 'whoosh@1.0.0', 'skill')
+    expect(trackPull).toHaveBeenCalledWith('u1', 'aicanvas-video@1.0.0', 'skill')
   })
 
   it('gives a Lifetime buyer with no subscription the zip', async () => {
     rows.user_api_keys = { user_id: 'u2' }
     lifetimeRows = [{ user_id: 'u2', granted_at: '2026-11-10T00:00:00Z', revoked_at: null }]
-    expect((await get('whoosh', { token: TOKEN })).status).toBe(200)
+    expect((await get('aicanvas-video', { token: TOKEN })).status).toBe(200)
   })
 
   it('gives a signed-in Premium browser session the zip', async () => {
@@ -99,7 +99,7 @@ describe('GET /api/skills/[slug]/download', () => {
 
   it('refuses a free account (403) and a signed-out caller (401), both with the upgrade link', async () => {
     rows.user_api_keys = { user_id: 'u3' }
-    const free = await get('whoosh', { token: TOKEN })
+    const free = await get('aicanvas-video', { token: TOKEN })
     expect(free.status).toBe(403)
     expect((await free.json()).upgrade).toContain('/pricing')
     const anon = await get()
@@ -110,30 +110,45 @@ describe('GET /api/skills/[slug]/download', () => {
   it('refuses a revoked token and a rotated one, saying the token changed', async () => {
     rows.user_api_keys = { user_id: 'u4', revoked: true }
     rows.user_subscriptions = { status: 'active', current_period_end: null }
-    const revoked = await get('whoosh', { token: TOKEN })
+    const revoked = await get('aicanvas-video', { token: TOKEN })
     expect(revoked.status).toBe(401)
     expect((await revoked.json()).error).toBe('token-changed')
     rows.user_api_keys = null
-    expect((await get('whoosh', { token: 'aic_' + 'b'.repeat(48) })).status).toBe(401)
+    expect((await get('aicanvas-video', { token: 'aic_' + 'b'.repeat(48) })).status).toBe(401)
   })
 
   it('answers 503, never free and never a grant, when an entitlement read fails', async () => {
     premiumToken()
     failing.add('user_api_keys')
-    expect((await get('whoosh', { token: TOKEN })).status).toBe(503)
+    expect((await get('aicanvas-video', { token: TOKEN })).status).toBe(503)
     failing.clear()
     rows.user_api_keys = { user_id: 'u6' }
     failing.add('user_subscriptions')
     failing.add('user_lifetime_access')
-    expect((await get('whoosh', { token: TOKEN })).status).toBe(503)
+    expect((await get('aicanvas-video', { token: TOKEN })).status).toBe(503)
     expect(trackPull).not.toHaveBeenCalled()
   })
 
   it('refuses a token in the address, even a Premium one', async () => {
     premiumToken()
-    const res = await get('whoosh', { token: TOKEN, query: true })
+    const res = await get('aicanvas-video', { token: TOKEN, query: true })
     expect(res.status).toBe(400)
     expect((await res.json()).error).toBe('token-in-url')
+  })
+
+  it('tells an older installer the new name of a renamed skill', async () => {
+    premiumToken()
+    const res = await get('whoosh', { token: TOKEN })
+    expect(res.status).toBe(410)
+    const body = await res.json()
+    expect(body.error).toBe('renamed')
+    expect(body.message).toContain('skill add aicanvas-video')
+    expect(body.message).not.toContain(TOKEN)
+    expect(trackPull).not.toHaveBeenCalled()
+  })
+
+  it('names the page that exists when it asks for a sign-in', async () => {
+    expect((await (await get()).json()).message).toContain('aicanvas.me/skills/video.')
   })
 
   it('answers 404 for an unknown or malformed slug, 503 when the build has no skill zips', async () => {
@@ -142,12 +157,12 @@ describe('GET /api/skills/[slug]/download', () => {
     expect((await get('..%2Fsecret', { token: TOKEN })).status).toBe(404)
     expect((await get('__proto__', { token: TOKEN })).status).toBe(404)
     delete files['_skills.json']
-    expect((await get('whoosh', { token: TOKEN })).status).toBe(503)
+    expect((await get('aicanvas-video', { token: TOKEN })).status).toBe(503)
   })
 
   it('the kill switch answers 503 before reading anything', async () => {
     premiumToken()
     process.env.SKILL_DOWNLOADS = 'off'
-    expect((await get('whoosh', { token: TOKEN })).status).toBe(503)
+    expect((await get('aicanvas-video', { token: TOKEN })).status).toBe(503)
   })
 })

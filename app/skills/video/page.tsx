@@ -21,17 +21,17 @@ import { WorkWays } from '../WorkWays'
 import { EntryCard, KindPill, WorksWith } from '../EntryCard'
 import { PremiumBadge } from '../../components/billing/PremiumBadge'
 
-const PAGE_URL = `${SITE_URL}/skills/whoosh`
+const PAGE_URL = `${SITE_URL}/skills/video`
 const DESCRIPTION =
-  'whoosh is an agent skill for Claude Code and Codex. Your agent writes a motion-graphics video in code and renders an mp4 on your machine, up to 4K at 60 fps.'
+  'AI Canvas Video is an agent skill for Claude Code and Codex. Your agent writes a motion-graphics video in code and renders an mp4 on your machine, up to 4K at 60 fps.'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'whoosh: Motion Graphics Videos for Claude Code and Codex',
-  social: 'whoosh: your AI agent makes the video',
+  title: 'AI Canvas Video: Motion Graphics for Claude Code and Codex',
+  social: 'AI Canvas Video: your AI agent makes the video',
   description: DESCRIPTION,
   url: PAGE_URL,
   image: { url: HERO_FILM.poster, width: 960, height: 540 },
-  imageAlt: 'A frame from the whoosh showreel, a motion-graphics video rendered from code',
+  imageAlt: 'A frame from the AI Canvas Video showreel, a motion-graphics video rendered from code',
 })
 
 const FEATURED = ENTRIES.find((e) => e.featured)!
@@ -44,6 +44,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: FEATURED.name,
+    alternateName: 'whoosh',
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'AI agent skill',
     operatingSystem: 'macOS, Windows, Linux',
@@ -63,23 +64,23 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
-    name: 'whoosh showreel',
-    description: 'A motion-graphics video an AI agent wrote in code with whoosh and rendered to mp4: type, physics, 3D and camera moves.',
+    name: 'AI Canvas Video showreel',
+    description: 'A motion-graphics video an AI agent wrote in code with AI Canvas Video and rendered to mp4: type, physics, 3D and camera moves.',
     thumbnailUrl: HERO_FILM.poster,
     contentUrl: HERO_FILM.desktop,
-    uploadDate: '2026-11-25T09:24:32Z',
+    uploadDate: '2026-12-21T09:00:00Z',
     duration: `PT${REEL_LENGTH}S`,
   },
   buildBreadcrumbJsonLd([
     { name: 'AI Canvas', item: SITE_URL },
     { name: 'Skills', item: `${SITE_URL}/skills` },
-    { name: 'whoosh', item: PAGE_URL },
+    { name: FEATURED.name, item: PAGE_URL },
   ]),
 ]
 
 const SPECS = [
   { n: '3D', label: 'three.js and physics built in' },
-  { n: '57', label: 'motion recipes inside' },
+  { n: String(TILE_FILMS.length), label: 'example films inside' },
   { n: '4K', label: 'max resolution' },
   { n: '60', label: 'frames per second' },
 ]
@@ -103,10 +104,10 @@ export default function SkillsPage() {
           pillIcon={<Puzzle size={12} className="text-accent" aria-hidden />}
           title="Teach your agent a new trick."
           accent="New abilities, one command away."
-          sub="Each one teaches your AI agent a job it could not do yesterday. Install it with one command, then just ask. First up is whoosh: one sentence in, a finished video out."
+          sub="AI Canvas Video teaches it to make videos: one sentence in, a finished video out. Install it with one command, then just ask."
         >
           <a href={`#${FEATURED.slug}-install`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-            Install whoosh
+            Install the skill
             <ArrowRight size={14} />
           </a>
           <a href="#next" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
@@ -117,7 +118,7 @@ export default function SkillsPage() {
         {/* Not in a Reveal: a resting transform would pin the fixed copy toast inside the panel. */}
         <section
           id={FEATURED.slug}
-          aria-labelledby="whoosh-name"
+          aria-labelledby="video-name"
           className="skills-stage relative mx-auto mt-12 max-w-6xl overflow-hidden rounded-section p-3 sm:mt-16 sm:p-5"
         >
           <StageLight />
@@ -143,7 +144,7 @@ export default function SkillsPage() {
                 </span>
                 <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-3">
                   <h2
-                    id="whoosh-name"
+                    id="video-name"
                     className="text-5xl font-extrabold tracking-tight text-sand-900 sm:text-7xl dark:text-sand-50"
                   >
                     {FEATURED.name}<span aria-hidden className="text-new">.</span>
@@ -155,6 +156,7 @@ export default function SkillsPage() {
                     <PremiumBadge className="py-1 text-xs" />
                   </span>
                 </div>
+                <p className="mt-2 text-sm text-sand-600 dark:text-sand-400">Formerly whoosh</p>
                 <p className="mt-3 text-xl font-bold tracking-tight text-sand-900 sm:text-2xl dark:text-sand-50">
                   {FEATURED.hook}
                 </p>
@@ -173,8 +175,8 @@ export default function SkillsPage() {
         <section aria-labelledby="skills-films" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-films"
-            eyebrow="Made with whoosh"
-            title="What your agent can make with whoosh"
+            eyebrow="Made with the skill"
+            title="What your agent can make"
             sub="Every video here is one film.js an AI agent wrote, rendered straight from code: no editing, no compositing, no timeline."
           />
           {talls.map((tall, t) => (
@@ -211,7 +213,7 @@ export default function SkillsPage() {
         <section aria-labelledby="skills-ways" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-ways"
-            eyebrow="Working with whoosh"
+            eyebrow="Working with it"
             title="Start from whatever you have"
             sub="A sentence, a video you like, your live product, your brand files. Your agent reads each one differently, and you can mix them."
           />
@@ -222,8 +224,8 @@ export default function SkillsPage() {
           <SectionHead
             id="skills-process"
             eyebrow="The process"
-            title="Your agent asks, plans, and shows you a draft first"
-            sub="Six steps, in the same order every time. It asks once, waits for your answers, and saves the long render for your yes."
+            title="Three ideas, a plan, and a draft first"
+            sub="Six steps, in the same order every time. It offers three ideas, waits for your pick, and saves the long render for your yes."
           />
           <Process />
         </section>
@@ -232,8 +234,8 @@ export default function SkillsPage() {
           <SectionHead
             id="skills-conversation"
             eyebrow="A use case"
-            title="One way to work with whoosh"
-            sub="A video you like and your website in, a 4K promo out. Your agent watches the video, reads your site, asks once, and shows you a draft before the final render."
+            title="One way to work with it"
+            sub="A video you like and your website in, a 4K promo out. Your agent watches the video, reads your site, offers three ideas, and shows you a draft before the final render."
           />
           <Conversation />
         </section>
@@ -243,7 +245,7 @@ export default function SkillsPage() {
             id="skills-craft"
             eyebrow="Inside the skill"
             title="Your agent learns the craft"
-            sub="57 copy-ready motion recipes in seven families, plus the direction a motion designer works by. Your agent reads the ones a video needs and writes the scenes itself."
+            sub="Ready-made moves in ten families, plus how to find an idea and how to direct it. Your agent opens the ones a video needs, changes them and writes the scenes itself."
           />
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {CRAFTS.filter((c) => c.clip).map((c, i) => (
@@ -282,7 +284,7 @@ export default function SkillsPage() {
 
         <CtaBand eyebrow="Ready when you are" title="Your next video is one sentence away.">
           <a href={`#${FEATURED.slug}-install`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-            Install whoosh
+            Install the skill
             <ArrowRight size={14} />
           </a>
         </CtaBand>

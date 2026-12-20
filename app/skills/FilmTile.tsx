@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMedia } from '../home/useMedia'
 
 // An example video. Every tile plays silent and looping while it is on screen;
@@ -24,6 +24,15 @@ export function FilmTile({
 }) {
   const video = useRef<HTMLVideoElement>(null)
   const still = useMedia('(prefers-reduced-motion: reduce)', false)
+  // The poster waits until the tile is close, so a long wall of films does not load at once.
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect() } }, { rootMargin: '1000px' })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     const v = video.current
@@ -72,11 +81,11 @@ export function FilmTile({
         ref={video}
         data-film
         src={src}
-        poster={poster}
+        poster={near ? poster : undefined}
         muted
         playsInline
         loop
-        preload="metadata"
+        preload={clip ? 'metadata' : 'none'}
         className="h-full w-full object-cover"
         aria-hidden
       />

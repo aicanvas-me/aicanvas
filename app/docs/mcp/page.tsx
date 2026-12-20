@@ -311,7 +311,7 @@ export default function McpDocsPage() {
       <H3>Skills</H3>
       <Table
         head={['Tool', 'What it does']}
-        rows={[[<C key="1">get_skill_install</C>, 'The one command that installs a Premium agent skill, such as whoosh, into Claude Code or Codex.']]}
+        rows={[[<C key="1">get_skill_install</C>, 'The one command that installs a Premium agent skill, such as AI Canvas Video, into Claude Code or Codex.']]}
       />
       {hosted && (
         <>

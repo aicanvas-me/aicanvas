@@ -36,7 +36,7 @@ const COMPONENT_LINKS: NavLink[] = [
 const SKILLS: NavLink[] = [
   { label: 'All skills', href: '/skills' },
   { label: 'AI icons skill', href: '/skills/icons' },
-  { label: 'whoosh video skill', href: '/skills/whoosh' },
+  { label: 'AI video skill', href: '/skills/video' },
 ]
 
 const MORE: NavLink[] = [

@@ -22,39 +22,41 @@ export type SkillEntry = {
   requirements?: string
 }
 
-export const WHOOSH: SkillEntry = {
-  slug: 'whoosh',
-  name: 'whoosh',
+// Called whoosh before version 2.0. Its own page at /skills/video, not /skills/<slug>.
+export const VIDEO: SkillEntry = {
+  slug: 'aicanvas-video',
+  path: '/skills/video',
+  name: 'AI Canvas Video',
   kind: 'Skill',
   status: 'live',
   featured: true,
   hook: 'Describe it. Your agent makes the video.',
-  body: 'Motion-graphics videos, written in code by your AI agent. Ask for a launch video, a product promo, an app demo or a reel. Your agent writes one film.js, checks its own frames and renders an mp4 on your machine, up to 4K at 60 fps.',
+  body: 'Motion-graphics videos, written in code by your AI agent. Ask for a launch video, a product promo, an app demo, a reel or a looping video for your website. Your agent offers three ideas, writes one film.js, checks its own frames and renders an mp4 on your machine, up to 4K at 60 fps.',
   // The skill's own path (SKILL.md, The path), in order.
   points: [
     {
       title: 'Reads your subject',
-      body: 'Your agent looks for the one true claim, your real numbers and how your product looks. It never invents a feature, a number or a customer.',
+      body: 'Your agent reads your site, app or repo for the real words, the real numbers and how your product looks. It never invents a feature, a number or a customer.',
     },
     {
-      title: 'Asks once, then waits',
-      body: 'One short message, seven questions, each with a default: purpose, format, feel, length, the line to land, brand, sound. Nothing is built until you answer, and "you decide" is a full answer.',
+      title: 'Offers three ideas',
+      body: 'Three ideas from three different angles, in plain words, with the one it would make. You answer with a number, a mix, or "you pick".',
     },
     {
-      title: 'Shows you the plan',
-      body: 'Before any code, a treatment: the idea in one sentence, 3 to 5 colours, the type, and a beat sheet with one row per scene.',
+      title: 'Writes the plan',
+      body: 'Before any code, a treatment: the idea in one sentence, where the colours, the type and the pace come from, and a beat sheet from first second to last.',
     },
     {
-      title: 'Builds one film.js',
-      body: 'Two or three scenes at a time. It looks at its own frames before writing more.',
+      title: 'Builds the hardest shot first',
+      body: 'One film.js. It starts with the shot the video depends on and looks at it, then builds the rest around it.',
     },
     {
-      title: 'Reviews like an art director',
-      body: 'Contact sheets of every scene, 12-frame filmstrips of the fastest moves and every cut, a check for text cut off or too small. It repeats until clean.',
+      title: 'Reviews its own frames',
+      body: 'Contact sheets of every scene, 12-frame filmstrips of the fastest moves and the cuts, a check for text cut off or too small. It fixes what it sees and looks again.',
     },
     {
       title: 'Drafts it, then renders 4K',
-      body: 'Your agent first renders a quick low-res draft with sound, so you can check it and ask for changes fast. Only after your yes does it render the final in HD or 4K at 60 fps.',
+      body: 'Your agent first renders a quick half-size draft, so you can check it and ask for changes fast. Only after your yes does it render the final in HD or 4K at 60 fps.',
     },
   ],
   worksWith: ['Claude Code', 'Codex'],
@@ -126,7 +128,7 @@ export const ICONS: SkillEntry = {
   requirements: 'Needs Node 20.3 or newer.',
 }
 
-export const ENTRIES: SkillEntry[] = [WHOOSH, MEMORYHD]
+export const ENTRIES: SkillEntry[] = [VIDEO, MEMORYHD]
 
 // Chapter starts in seconds, read from the reel's film.js scene list. The
 // file is 17 s long: the 15 s film plus the held end card.
@@ -143,18 +145,18 @@ export const REEL_CHAPTERS = [
 
 export type WorkWay = { id: 'sentence' | 'film' | 'site' | 'brand'; title: string; body: string; example: string }
 
-// What a brief can be made of (SKILL.md steps 1 and 2). Brand answers the questions; it is not a fourth way in.
+// What a brief can be made of (SKILL.md step 1).
 export const WORK_WAYS: WorkWay[] = [
   {
     id: 'sentence',
     title: 'Type a sentence',
-    body: 'Describe the video you want. That is enough: your agent asks the rest, with a default for every question.',
+    body: 'Describe the video you want. That is enough: your agent comes back with three ideas and builds the one you pick.',
     example: 'Make a 15 second launch video for our invoice app.',
   },
   {
     id: 'film',
     title: 'Bring a video you like',
-    body: 'Hand it a video file. It pulls 12 frames spread across it and takes the pacing, camera, palette and type. The idea, the words and the look stay yours.',
+    body: 'Hand it a video file. It pulls 12 frames spread across it and takes how it starts, how the camera moves and how things enter. The idea, the words and the look stay yours.',
     example: 'Make ours feel like ~/Downloads/reference.mp4',
   },
   {
@@ -179,83 +181,107 @@ export type Craft = {
   clip?: { from: number; to: number }
 }
 
-// What the skill teaches, from references/recipes.md and direction.md: 57 recipes in all.
+// What the skill teaches. Counts are the named moves in references/techniques/*.md.
 export const CRAFTS: Craft[] = [
   {
     title: 'Kinetic type',
-    count: '10 recipes',
+    count: '10 moves',
     body: 'Words that land on the beat: masked rises, one giant word that fills the frame, a strike-through, a word swapped in place, a typewriter with a human rhythm.',
     clip: { from: 2.2, to: 4.55 },
   },
   {
     title: 'Physics and springs',
-    count: '4 recipes',
+    count: '4 moves',
     body: 'Real rigid bodies with matter.js: drops that squash and settle, a pile of pills, confetti and sparks under gravity. Springs for anything that should overshoot.',
     clip: { from: 4.55, to: 7.2 },
   },
   {
     title: '3D and generative',
-    count: '8 recipes',
-    body: 'Lit three.js scenes, chrome and glossy objects, extruded logos, point clouds that morph between forms, flow fields and fields of blocks that breathe.',
+    count: '9 moves',
+    body: 'Lit three.js scenes, chrome and glossy objects, extruded logos, point clouds that morph between forms, flow fields, and shaders with your type inside.',
     clip: { from: 7.2, to: 9.55 },
   },
   {
     title: 'Camera',
-    count: '12 recipes',
+    count: '12 moves',
     body: 'Crane in and out, dive into a tile, whip pan, dolly through layers, orbit a group, fly through a wall of cards, shake on the hit.',
     clip: { from: 9.55, to: 12.15 },
   },
   {
     title: 'A product on screen',
-    count: '12 recipes',
-    body: 'A cursor that travels and presses, spring toggles, counters and odometers, charts that draw, a 3D wall that lands on one card, a phone frame.',
+    count: '13 moves',
+    body: 'A cursor that travels and presses, spring toggles, counters and odometers, charts that draw, a 3D wall that lands on one card, a macro close-up.',
   },
   {
     title: 'Transitions',
-    count: '6 recipes',
-    body: 'Floods from a point, wipes on the beat, a theme flip, hard cuts, colour hits, container morphs.',
+    count: '8 moves',
+    body: 'Floods from a point, wipes on the beat, a theme flip, hard cuts, colour hits, one thing that stays while the world changes.',
+  },
+  {
+    title: 'Loops',
+    count: '5 ways round',
+    body: 'Videos that end where they began, for the top of a website or a feed, and how to hide the restart.',
+  },
+  {
+    title: 'Stickers and paper',
+    count: '5 moves',
+    body: 'Holographic foil, die cuts, a corner that really peels, a dive through a letter, one word with photographs at depth.',
+  },
+  {
+    title: 'Worlds',
+    count: 'One camera',
+    body: 'A background built from the life of your product, which the product then changes. HTML, canvas and 3D share one camera.',
   },
   {
     title: 'Light and finish',
-    count: '5 recipes',
+    count: '5 moves',
     body: 'Soft stage light, a light sweep across a card, glass panels, a vignette, handheld life on a held shot.',
+  },
+  {
+    title: 'Ideas',
+    count: 'Before any code',
+    body: 'How to find an idea that belongs to your subject only, and how to offer you three.',
   },
   {
     title: 'Direction',
     count: 'The judgment',
-    body: 'Finding the idea, story shapes by length, pacing, colour and type, a review checklist, and what makes a video look cheap.',
+    body: 'Pace, colour, type sizes, showing a product, end cards, and the questions your agent asks of its own frames. Each comes with its reason.',
   },
 ]
 
 export const SKILLS_FAQ: FaqRow[] = [
   {
     q: 'What is an agent skill?',
-    a: 'A skill is a folder with a SKILL.md file that teaches an AI agent how to do one job. whoosh follows the open Agent Skills format, so it loads in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents that read SKILL.md. The install command sets it up for Claude Code and Codex.',
+    a: 'A skill is a folder with a SKILL.md file that teaches an AI agent how to do one job. AI Canvas Video follows the open Agent Skills format, so it loads in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents that read SKILL.md. The install command sets it up for Claude Code and Codex.',
   },
   {
-    q: 'Who can install whoosh?',
-    a: 'whoosh comes with AI Canvas Premium and Lifetime, at no extra price. Sign in, copy the install command with your token in it, and run it in any terminal or paste it to your agent.',
+    q: 'Who can install AI Canvas Video?',
+    a: 'It comes with AI Canvas Premium and Lifetime, at no extra price. Sign in, copy the install command with your token in it, and run it in any terminal or paste it to your agent.',
     links: [{ label: 'Premium', href: '/pricing' }],
+  },
+  {
+    q: 'What happened to whoosh?',
+    a: 'AI Canvas Video is whoosh under a new name, with more example films and a new way to find the idea. If you have whoosh, run the install command on this page, or your old one: both install AI Canvas Video and remove the old copy, unless you put files of your own in it. The videos you made still render, and the setup you ran is reused.',
   },
   {
     q: 'What is the difference between a skill and a plugin?',
     a: 'A skill is a set of instructions and tools your agent loads when a task calls for it. A plugin is a package for one agent, such as Claude Code, that can bundle skills, commands and hooks. Every entry on this page says which one it is.',
   },
   {
-    q: 'What does whoosh need on my machine?',
+    q: 'What does AI Canvas Video need on my machine?',
     a: 'macOS, Windows or Linux, with Node 20 or newer and ffmpeg. A one-time setup installs Playwright and headless Chromium, about 215 MB, into a per-user cache. Your agent runs it for you on first use. In a sandboxed agent, such as Codex in its default sandbox, approve its commands to run outside the sandbox so it can start the browser.',
   },
   {
-    q: 'Which formats can whoosh render?',
+    q: 'Which formats can it render?',
     a: 'An mp4 in 16:9, 9:16, 1:1 or 4:5. Your agent first renders a half-size draft for you to check, then the final in 1080p or 4K at 60 fps, with real motion blur.',
   },
   {
-    q: 'Does whoosh use AI-generated footage?',
-    a: 'No. A whoosh video is JavaScript: one film.js that the engine renders frame by frame in a headless browser on your machine. It does not edit existing footage and it does not generate footage with a model.',
+    q: 'Does it use AI-generated footage?',
+    a: 'No. Every video is JavaScript: one film.js that the engine renders frame by frame in a headless browser on your machine. It does not edit existing footage and it does not generate footage with a model.',
   },
   {
-    q: 'Does whoosh add music?',
-    a: 'No. Sound is effects only, and the skill ships no audio files. While it builds a video, your agent fetches CC0 effects from Openverse or uses your own, and a video with no sounds renders silent. Videos are cut on a beat grid, so you can lay your own music under them in any editor.',
+    q: 'Does it add music?',
+    a: 'No. Sound is effects only, and the skill ships no audio files. While it builds a video, your agent fetches CC0 effects from Openverse or uses your own, and a video with no sounds renders silent. You can lay your own music under it in any editor.',
   },
   {
     q: 'Can I change a video after it renders?',
@@ -263,19 +289,19 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the videos commercially?',
-    a: 'Yes. We claim no rights in what you make with whoosh. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and you keep that right after your subscription ends. The skill itself may not be shared or resold.',
+    a: 'Yes. We claim no rights in what you make with AI Canvas Video. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and you keep that right after your subscription ends. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {
     q: 'Do my files leave my machine?',
-    a: 'whoosh renders on your machine and offline: the page loads local files only and blocks any web request. The one download is the Google Fonts a video uses, the first time it renders. Your agent sends what it reads to its own model provider, as it does for any task.',
+    a: 'It renders on your machine and offline: the page loads local files only and blocks any web request. The one download is the Google Fonts a video uses, the first time it renders. Your agent sends what it reads to its own model provider, as it does for any task.',
   },
   {
-    q: 'How do I update whoosh?',
+    q: 'How do I update it?',
     a: 'Run the install command again. It updates the skill in place, and stops first if you changed any of its files, so your edits are never overwritten without your say.',
   },
   {
-    q: 'What happens to whoosh if I cancel Premium?',
+    q: 'What happens to it if I cancel Premium?',
     a: 'The versions you installed keep working, and you keep the right to use every video you made. You stop receiving updates and new skills.',
     links: [{ label: 'Premium License', href: '/premium-license' }],
   },

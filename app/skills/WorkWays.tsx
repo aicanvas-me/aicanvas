@@ -54,7 +54,7 @@ function Stage({ children }: { children: (s: Scene) => ReactNode }) {
 
 function Sentence({ still, at }: Scene) {
   const text = WORK_WAYS[0].example
-  const chips = ['launch video', '16:9', '15 s', 'your line', 'brand from site', 'sound on']
+  const chips = ['launch video', '16:9', '15 s', 'brand from site', 'sound effects']
   return (
     <div className="flex h-full flex-col justify-center gap-5">
       <div className="rounded-inset border border-sand-200 bg-sand-100 px-3 py-2.5 font-mono text-[12px] text-sand-900 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-50">
@@ -98,7 +98,7 @@ function Sentence({ still, at }: Scene) {
 }
 
 function Film({ still, at }: Scene) {
-  const labels = ['pacing', 'camera', 'palette', 'type']
+  const labels = ['opening', 'camera', 'pacing', 'entrances']
   return (
     <div className="flex h-full flex-col justify-center gap-3">
       <div className="relative flex h-7 gap-0.5 overflow-hidden rounded-sm">

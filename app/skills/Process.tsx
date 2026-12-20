@@ -6,12 +6,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Check } from '@/app/_icons/icons/check'
 import { YOU_AVATAR } from './_lib/media'
-import { WHOOSH } from './_lib/entries'
+import { VIDEO } from './_lib/entries'
 
 const STEP_MS = 3800
 const LAST_STEP_MS = 5800
 const EASE = [0.16, 1, 0.3, 1] as const
-const STEPS = WHOOSH.points
+const STEPS = VIDEO.points
 const MONO = 'font-mono text-[12px] leading-relaxed'
 const DIM = 'text-sand-600 dark:text-sand-400'
 const INK = 'text-sand-900 dark:text-sand-50'
@@ -125,36 +125,33 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
       return (
         <div className="space-y-4">
           <Agent cue={cue} delay={0}>
-            <Line cue={cue} delay={0.05} className={INK}>Before I start, seven questions:</Line>
-            <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <Line cue={cue} delay={0.05} className={INK}>Three ideas. I would make the second.</Line>
+            <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
               {[
-                ['purpose', 'launch video'],
-                ['format', '16:9'],
-                ['feel', 'fast and punchy'],
-                ['length', '15 s'],
-                ['the line', 'written from your site'],
-                ['brand', 'taken from your site'],
-                ['sound', 'effects on the motion'],
-              ].map(([q, d], i) => (
-                <Field key={q} cue={cue} delay={0.2 + i * 0.12} label={q}>
+                ['1', 'A desk of unpaid invoices. One stands up and walks to the client.'],
+                ['2', 'One invoice, one take: it travels from sent to paid and never stops.'],
+                ['3', 'A month as a calendar wall. Every paid day lights up.'],
+              ].map(([n, d], i) => (
+                <Field key={n} cue={cue} delay={0.25 + i * 0.3} label={n}>
                   <span className={`${MONO} ${INK}`}>{d}</span>
                 </Field>
               ))}
             </div>
+            <Line cue={cue} delay={1.2} className={DIM}>16:9, 15 s, sound effects, colours from your site</Line>
           </Agent>
-          <You cue={cue} delay={1.5}>you decide</You>
+          <You cue={cue} delay={1.8}>2</You>
         </div>
       )
     case 2:
       return (
         <Agent cue={cue} delay={0}>
           <Line cue={cue} delay={0.05} className={DIM}>treatment.md</Line>
-          <Line cue={cue} delay={0.25} className={INK}>idea: the invoice that gets itself paid</Line>
+          <Line cue={cue} delay={0.25} className={INK}>idea: one invoice travels from sent to paid in one take</Line>
           {[
-            ['0.0 s', 'the pain, already moving'],
-            ['2.5 s', 'hard cut, the claim in giant type'],
-            ['4.5 s', 'the product working, one camera move'],
-            ['11.0 s', 'the promise in 3 to 6 words'],
+            ['0.0 s', 'the invoice leaves the desk, already moving'],
+            ['2.5 s', 'through the inbox, the camera follows'],
+            ['6.0 s', 'the client presses pay, up close'],
+            ['11.0 s', 'paid, and the claim in giant type'],
           ].map(([t, b], i) => (
             <Line key={t} cue={cue} delay={0.6 + i * 0.15}>
               <span className={`inline-block w-14 ${DIM}`}>{t}</span>
@@ -168,14 +165,14 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
         <Agent cue={cue} delay={0}>
           <Line cue={cue} delay={0.05} className={DIM}>film.js</Line>
           <div className="grid grid-cols-3 gap-2">
-            {['hook', 'claim', 'product'].map((x, i) => (
+            {['client pays', 'inbox', 'desk'].map((x, i) => (
               <motion.div key={x} className="rounded-inset border border-sand-200 p-2 dark:border-sand-800" {...cue(0.3 + i * 0.25)}>
-                <p className={`${MONO} ${DIM}`}>scene {i + 1}</p>
+                <p className={`${MONO} ${DIM}`}>{i ? 'next' : 'first'}</p>
                 <p className={`${MONO} ${INK}`}>{x}</p>
               </motion.div>
             ))}
           </div>
-          <Line cue={cue} delay={1.3} className={DIM}>looking at its own frames before writing more</Line>
+          <Line cue={cue} delay={1.3} className={DIM}>looking at the hardest shot before building the rest</Line>
         </Agent>
       )
     case 4:
@@ -294,7 +291,7 @@ export function Process() {
         className="flex min-h-[22rem] flex-col overflow-hidden rounded-card border border-sand-200 bg-sand-50 lg:self-start dark:border-sand-800 dark:bg-sand-950"
       >
         <div className="flex items-center justify-between border-b border-sand-200 px-4 py-2.5 dark:border-sand-800">
-          <span className={`${MONO} ${DIM}`}>/whoosh</span>
+          <span className={`${MONO} ${DIM}`}>/aicanvas-video</span>
           <span className={`${MONO} ${DIM}`}>
             step {step + 1} of {STEPS.length}
           </span>

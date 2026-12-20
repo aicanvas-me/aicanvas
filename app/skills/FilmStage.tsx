@@ -20,10 +20,10 @@ export type StageFilm = {
   sound: boolean
 }
 
-const WHOOSH_REEL: StageFilm = {
+const VIDEO_REEL: StageFilm = {
   ...HERO_FILM,
-  title: 'the whoosh reel',
-  alt: 'whoosh reel: a prompt is typed and becomes a 15 second video',
+  title: 'the AI Canvas Video reel',
+  alt: 'AI Canvas Video reel: a prompt is typed and becomes a 15 second video',
   chapters: REEL_CHAPTERS,
   length: REEL_LENGTH,
   sound: true,
@@ -37,7 +37,7 @@ const saveData = () => !!(navigator as Navigator & { connection?: { saveData?: b
 
 // The hero film: plays muted while half of it is in view, never on its own for
 // reduced motion or data saver, and drives the chapter rail under it.
-export function FilmStage({ film = WHOOSH_REEL }: { film?: StageFilm }) {
+export function FilmStage({ film = VIDEO_REEL }: { film?: StageFilm }) {
   const video = useRef<HTMLVideoElement>(null)
   const fills = useRef<(HTMLSpanElement | null)[]>([])
   const [playing, setPlaying] = useState(false)

@@ -257,7 +257,7 @@ describe('the global top bar', () => {
     expect(wide.parentElement?.parentElement?.className).toBe('hidden lg:block')
     fireEvent.click(compact)
     const links = [...header.querySelectorAll('ul a')].map((a) => a.getAttribute('href'))
-    expect(links).toEqual(['/docs', '/icons', '/skills', '/skills/icons', '/skills/whoosh', '/mcp', '/pricing', '/about', '/faq', '/contact', '/feedback'])
+    expect(links).toEqual(['/docs', '/icons', '/skills', '/skills/icons', '/skills/video', '/mcp', '/pricing', '/about', '/faq', '/contact', '/feedback'])
   })
 
   it('links Icons to /icons and MCP to /mcp, and Pricing is no longer a top-level link', () => {
@@ -277,7 +277,7 @@ describe('the global top bar', () => {
     expect(links).toEqual([
       ['All skills', '/skills'],
       ['AI icons skill', '/skills/icons'],
-      ['whoosh video skill', '/skills/whoosh'],
+      ['AI video skill', '/skills/video'],
     ])
   })
 
