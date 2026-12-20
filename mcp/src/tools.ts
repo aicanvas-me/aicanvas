@@ -592,6 +592,11 @@ function parseAttrs(
       i = skip(i)
       continue
     }
+    // A stray quote is skipped whole, exactly as scanJsx skips it.
+    if (ch === '"' || ch === "'") {
+      i = Math.min(skipString(code, i, true), to)
+      continue
+    }
     nameRe.lastIndex = i
     const nm = nameRe.exec(code)
     if (!nm) {
@@ -702,17 +707,26 @@ function wordBefore(code: string, j: number): string {
   return code.slice(k + 1, j + 1)
 }
 
-// Index just past the string that opens at i; ' and " strings also end at a line break.
-function skipString(code: string, i: number): number {
+// Index past the string at i; in code ' and " end at a line break, a prop value does not.
+function skipString(code: string, i: number, inProps = false): number {
   const q = code[i]
+  if (inProps) {
+    const end = code.indexOf(q, i + 1)
+    return end < 0 ? code.length : end + 1
+  }
   let j = i + 1
   while (j < code.length && code[j] !== q && (q === '`' || code[j] !== '\n')) j += code[j] === '\\' ? 2 : 1
   return j + 1
 }
 
+const typeParams = /[A-Za-z_$][\w$]*\s*(,|extends\s)/y
+
 // In code, "<" starts JSX unless it follows a value: a < b, items.map <Button> (x).
 function jsxAt(code: string, i: number): boolean {
   if (!/[A-Za-z>]/.test(code[i + 1] ?? '')) return false
+  // <T,> and <T extends X> open a generic arrow function, not an element.
+  typeParams.lastIndex = i + 1
+  if (typeParams.test(code)) return false
   const j = prevSolid(code, i)
   if (j < 0) return true
   if (/[\w$]/.test(code[j])) return EXPR_WORDS.has(wordBefore(code, j))
@@ -764,7 +778,7 @@ function scanJsx(code: string): JsxUsage[] {
       continue
     }
     if (top.kind === 'tag') {
-      if (ch === '"' || ch === "'") i = skipString(code, i) - 1
+      if (ch === '"' || ch === "'") i = skipString(code, i, true) - 1
       else if (ch === '{') stack.push({ kind: 'code', open: i })
       else if (ch === '>' || (ch === '/' && code[i + 1] === '>')) {
         close(top, i)

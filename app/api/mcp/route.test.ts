@@ -242,6 +242,27 @@ describe('hosted MCP: the door', () => {
     ])
   })
 
+  it.each([
+    ['a prop value on two lines', '<Button aria-label="Save\nchanges" variant="wrong" />\n<Button nope />', [1, 3]],
+    ['a generic arrow function in a prop', '<Button onClick={<T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a constrained generic in a prop', '<Button onClick={<T extends string>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+  ])('reads every prop after %s', async (_, code, [first, second]) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.issues).toEqual([
+      expect.objectContaining({ line: first, prop: 'variant', severity: 'error' }),
+      expect.objectContaining({ line: second, prop: 'nope' }),
+    ])
+  })
+
+  it('checks unfinished props that open quotes on every line in seconds', async () => {
+    asPlan('free')
+    const started = performance.now()
+    const result = await call('validate_usage', { code: '<A "\nx="\ny={'.repeat(16_000), tags: TAGS })
+    expect(result.isError).toBeFalsy()
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
   it('does not count a component written inside a string in a prop', async () => {
     asPlan('free')
     const code = `<Dialog footer={() => { throw '<Button variant="wrong" />' }} />\n<Button nope />`
