@@ -12,7 +12,8 @@ import { StageLight } from '../StageLight'
 import { useSession } from '../auth/SessionProvider'
 import { usePremiumDetails } from './usePremiumStatus'
 import { UpgradeButton } from './UpgradeButton'
-import { LIFETIME_FEATURES, LIFETIME_PRICE, MONTHLY_PRICE, PREMIUM_FEATURES, YEARLY_ANCHOR, YEARLY_PER_MONTH, YEARLY_PRICE, YEARLY_SAVING_PCT, usd } from '../../lib/offer'
+import { NewYearCodeLine } from './NewYearGift'
+import { LIFETIME_FEATURES, LIFETIME_PRICE, MONTHLY_PRICE, newYearLive, PREMIUM_FEATURES, YEARLY_ANCHOR, YEARLY_PER_MONTH, YEARLY_PRICE, YEARLY_SAVING_PCT, usd } from '../../lib/offer'
 import { lifetimeEnabled } from '../../../lib/flags'
 
 // Single source of truth for the Free / Premium cards. Rendered full-size on
@@ -80,6 +81,13 @@ export function PremiumCards({
   const threeUp = LIFETIME && showFree && !compact
   const pairUp = LIFETIME && !showFree
   const desc = threeUp ? DESC_3UP : pairUp ? DESC_2UP : ''
+  // Same height as the code line under Lifetime, so the feature lists stay level.
+  const gift = LIFETIME && !hasLifetime && newYearLive()
+  const giftGap = !gift ? null : threeUp ? (
+    <div aria-hidden className="hidden h-11 lg:block" />
+  ) : pairUp ? (
+    <div aria-hidden className="hidden h-11 md:block" />
+  ) : null
   const heading = compact ? 'text-2xl' : 'text-3xl'
   const priceText = compact ? 'text-4xl' : 'text-4xl sm:text-5xl'
   const cardPad = compact ? 'px-2 pt-5 pb-5' : 'px-2 pt-6 pb-6 sm:px-2.5 sm:pt-7'
@@ -128,6 +136,7 @@ export function PremiumCards({
             >
               {user ? 'Browse components' : 'Sign up free'}
             </Link>
+            {giftGap}
           </div>
           <div className={`flex-1 rounded-card bg-sand-50/70 dark:bg-sand-950 ${listPad}`}>
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sand-600 dark:text-sand-500">
@@ -256,6 +265,7 @@ export function PremiumCards({
               Go Premium
             </UpgradeButton>
           )}
+          {giftGap}
         </div>
         <div className={`flex-1 rounded-card bg-sand-50/70 dark:bg-sand-950 ${listPad}`}>
           {/* Beside Free the label compares; beside Lifetime in the modal it names the list. */}
@@ -285,6 +295,7 @@ export function PremiumCards({
           priceText={priceText}
           checking={Boolean(user) && premiumState === 'unknown'}
           hasLifetime={hasLifetime}
+          gift={gift}
         />
       )}
     </div>
@@ -306,6 +317,7 @@ function LifetimeCard({
   priceText,
   checking,
   hasLifetime,
+  gift,
 }: {
   desc: string
   cardPad: string
@@ -314,6 +326,7 @@ function LifetimeCard({
   priceText: string
   checking: boolean
   hasLifetime: boolean
+  gift: boolean
 }) {
   return (
     <div className="relative flex flex-col overflow-hidden rounded-section bg-sand-100 p-2 dark:bg-sand-900">
@@ -359,6 +372,7 @@ function LifetimeCard({
             Get Lifetime
           </UpgradeButton>
         )}
+        {gift && <NewYearCodeLine />}
       </div>
       <div className={`relative flex-1 rounded-card bg-sand-50/70 dark:bg-sand-950 ${listPad}`}>
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sand-600 dark:text-sand-500">
