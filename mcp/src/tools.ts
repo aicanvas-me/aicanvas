@@ -720,12 +720,12 @@ function jsxAt(code: string, i: number): boolean {
 }
 
 function scanJsx(code: string): JsxUsage[] {
-  // File level reads PascalCase tags only; a "<" glued to a name (Array<Drawer>) is a type.
+  // File level reads PascalCase tags only; "<" glued to a name (Array<Drawer>) is a type.
   const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
   const starts: number[] = []
   for (let m: RegExpExecArray | null; (m = re.exec(code)); ) starts.push(m.index)
 
-  // Inside a tag, one pass knows if it reads props, code or text, so quotes and "<" read right.
+  // Inside a tag, one pass knows props from code from text, so quotes and "<" read right.
   type Ctx = { kind: 'tag'; slot: number; from: number } | { kind: 'code'; open: number } | { kind: 'text' }
   const out: JsxUsage[] = []
   const braceEnd = new Map<number, number>()
