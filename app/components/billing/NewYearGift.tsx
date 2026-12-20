@@ -6,7 +6,7 @@ import { Check } from '@/app/_icons/icons/check'
 import { Copy } from '@/app/_icons/icons/copy'
 import { lifetimeEnabled } from '../../../lib/flags'
 import { track } from '../../lib/analytics'
-import { NEW_YEAR, newYearLive } from '../../lib/offer'
+import { LIFETIME_PRICE, NEW_YEAR, newYearLive, usd } from '../../lib/offer'
 import { useCopied } from '../useCopied'
 import { usePremiumDetails } from './usePremiumStatus'
 
@@ -121,10 +121,19 @@ export function NewYearNote() {
 
       <Stamp className="justify-between">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-3xl font-extrabold leading-none tracking-tight">{NEW_YEAR.percent}% off</p>
+          <p>
+            <span className="block text-sm leading-4 text-sand-600">
+              Lifetime <span className="sr-only">was</span> <s>{usd(LIFETIME_PRICE)}</s>
+            </span>
+            <span className="sr-only">now </span>
+            <span className="block text-3xl font-extrabold leading-8 tracking-tight">
+              {usd(LIFETIME_PRICE * (1 - NEW_YEAR.percent / 100))}
+            </span>
+          </p>
           <Firework />
         </div>
-        <p className="text-xs font-semibold">Lifetime, until {NEW_YEAR.untilLabel}</p>
+        <p className="mt-1 text-xs font-semibold">{NEW_YEAR.percent}% off, until {NEW_YEAR.untilLabel}</p>
+        <p className="text-xs text-sand-600">+ VAT where applicable</p>
         <p className="mt-3 select-all font-mono text-base font-bold tracking-wider">{NEW_YEAR.code}</p>
         <button
           type="button"
