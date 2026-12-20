@@ -26,9 +26,12 @@ export default async function MemberLayout({ children }: { children: ReactNode }
   // access, so it must render even when the premium check throws.
   let showTier = false
   let isPremium = false
+  let isLifetime = false
   if (premiumEnabled()) {
     try {
-      isPremium = (await getPremiumForUser(supabase, user.id)).premium
+      const premium = await getPremiumForUser(supabase, user.id)
+      isPremium = premium.premium
+      isLifetime = premium.lifetime === true
       showTier = true
     } catch {
       showTier = false
@@ -61,7 +64,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
               isPremium ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-premium/10 px-3 py-1 text-xs font-semibold text-premium ring-1 ring-inset ring-premium/30">
                   <Bolt size={12} />
-                  Premium
+                  {isLifetime ? 'Lifetime' : 'Premium'}
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded-full bg-free/10 px-3 py-1 text-xs font-semibold text-free ring-1 ring-inset ring-free/30">Free</span>

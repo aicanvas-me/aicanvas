@@ -65,10 +65,11 @@ function Postmark() {
 }
 
 export function NewYearNote() {
-  const { lifetime } = usePremiumDetails()
+  const { status, lifetime } = usePremiumDetails()
   const reduceMotion = useReducedMotion()
   const { copied, onCopy } = useCodeCopy('note')
-  if (!lifetimeEnabled() || lifetime || !newYearLive()) return null
+  // A signed-in visitor sees it only once the plan check says no Lifetime, so it never flashes.
+  if (!lifetimeEnabled() || status === 'unknown' || lifetime || !newYearLive()) return null
 
   return (
     <motion.section
