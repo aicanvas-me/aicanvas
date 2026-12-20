@@ -9,6 +9,8 @@ import { track } from '../../lib/analytics'
 import { LIFETIME_PRICE, NEW_YEAR, newYearLive, usd } from '../../lib/offer'
 import { buttonClasses } from '../buttonClasses'
 import { useCopied } from '../useCopied'
+import { Firework } from './Firework'
+import { punch } from './punch'
 import { usePremiumDetails } from './usePremiumStatus'
 
 function useCodeCopy(place: 'note' | 'lifetime-card' | 'checkout') {
@@ -19,10 +21,7 @@ function useCodeCopy(place: 'note' | 'lifetime-card' | 'checkout') {
   }
 }
 
-// Half holes along all four edges. Each layer punches one edge and the browser
-// rounds the count, so the holes stay even and the corners whole at any size.
-const punch = (at: string, tile: string) =>
-  `radial-gradient(circle 6px at ${at}, transparent 5.5px, #000 6px) 0 0 / ${tile} round intersect`
+// Half holes along all four edges.
 const PERFORATION: CSSProperties = {
   mask: [
     punch('50% 0', '20px 100%'),
@@ -40,25 +39,6 @@ function Stamp({ children, className }: { children: ReactNode; className: string
     <div className="flex bg-sand-200 p-3.5 dark:bg-sand-50" style={PERFORATION}>
       <div className={`flex w-full flex-col rounded-lg border-2 border-sand-400 p-4 ${className}`}>{children}</div>
     </div>
-  )
-}
-
-const RAYS = Array.from({ length: 12 }, (_, i) => {
-  const angle = (i * Math.PI) / 6
-  const at = (r: number) => [(24 + r * Math.cos(angle)).toFixed(2), (24 + r * Math.sin(angle)).toFixed(2)]
-  return { from: at(7), to: at(i % 2 ? 12 : 16), dot: at(i % 2 ? 17 : 21.5) }
-})
-
-function Firework() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden className="size-12 shrink-0 text-cyan-700">
-      {RAYS.map(({ from, to, dot }, i) => (
-        <g key={i}>
-          <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" />
-          <circle cx={dot[0]} cy={dot[1]} r={1.5} fill="currentColor" />
-        </g>
-      ))}
-    </svg>
   )
 }
 
@@ -131,7 +111,7 @@ export function NewYearNote() {
               {usd(LIFETIME_PRICE * (1 - NEW_YEAR.percent / 100))}
             </span>
           </p>
-          <Firework />
+          <Firework className="size-12" />
         </div>
         <p className="mt-1 text-xs font-semibold">{NEW_YEAR.percent}% off, until {NEW_YEAR.untilLabel}</p>
         <p className="text-xs text-sand-600">+ VAT where applicable</p>

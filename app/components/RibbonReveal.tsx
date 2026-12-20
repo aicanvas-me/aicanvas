@@ -74,7 +74,7 @@ export function RibbonReveal({ children, closeCookie }: { children: ReactNode; c
             type="button"
             aria-label="Close the offer"
             onClick={close}
-            className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-accent-foreground/70 transition-colors hover:bg-accent-foreground/10 hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-foreground"
+            className="absolute right-2 top-0.5 flex size-7 items-center justify-center rounded-full text-sand-900/70 transition-colors hover:bg-sand-900/10 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-900"
           >
             <X size={14} aria-hidden />
           </button>
