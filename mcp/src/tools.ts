@@ -569,69 +569,70 @@ interface JsxUsage {
   line: number
 }
 
-// Index just past the brace that closes the one opening at `i`.
-function skipBrace(text: string, i: number): number {
-  let depth = 0
-  let quote: string | null = null
-  for (; i < text.length; i++) {
-    const ch = text[i]
-    if (quote) {
-      if (ch === quote && text[i - 1] !== '\\') quote = null
-      continue
-    }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      quote = ch
-      continue
-    }
-    if (ch === '{') depth++
-    else if (ch === '}') {
-      depth--
-      if (depth === 0) return i + 1
-    }
-  }
-  return text.length
-}
-
-function parseAttrs(text: string): { attrs: JsxAttr[]; spread: boolean } {
+// Props of one tag in code[from..to); braceEnd jumps nested JSX, scanJsx reads it itself.
+function parseAttrs(
+  code: string,
+  from: number,
+  to: number,
+  braceEnd: Map<number, number>,
+): { attrs: JsxAttr[]; spread: boolean } {
   const attrs: JsxAttr[] = []
   let spread = false
-  let i = 0
-  const n = text.length
-  while (i < n) {
-    const ch = text[i]
+  const nameRe = /[A-Za-z_$][\w$:.-]*/y
+  const skip = (at: number) => Math.min(braceEnd.get(at) ?? to, to)
+  let i = from
+  while (i < to) {
+    const ch = code[i]
     if (/\s/.test(ch) || ch === '/') {
       i++
       continue
     }
     if (ch === '{') {
-      if (text.slice(i + 1, i + 4) === '...') spread = true
-      i = skipBrace(text, i)
+      if (code.startsWith('...', i + 1)) spread = true
+      i = skip(i)
       continue
     }
-    const nm = /^[A-Za-z_$][\w$:.-]*/.exec(text.slice(i))
+    // A stray quote is skipped whole, exactly as scanJsx skips it.
+    if (ch === '"' || ch === "'") {
+      i = Math.min(skipString(code, i, true), to)
+      continue
+    }
+    nameRe.lastIndex = i
+    const nm = nameRe.exec(code)
     if (!nm) {
       i++
       continue
     }
     const name = nm[0]
     i += name.length
-    while (i < n && /\s/.test(text[i])) i++
-    if (text[i] !== '=') {
+    while (i < to && /\s/.test(code[i])) i++
+    if (code[i] !== '=') {
       attrs.push({ name, value: null, kind: 'bare' })
       continue
     }
     i++
-    while (i < n && /\s/.test(text[i])) i++
-    if (text[i] === '"' || text[i] === "'") {
-      const q = text[i]
-      const end = text.indexOf(q, i + 1)
-      attrs.push({ name, value: text.slice(i + 1, end < 0 ? n : end), kind: 'string' })
-      i = end < 0 ? n : end + 1
+    while (i < to && /\s/.test(code[i])) i++
+    if (code[i] === '"' || code[i] === "'") {
+      const q = code[i]
+      const end = code.indexOf(q, i + 1)
+      const stop = end < 0 || end > to ? to : end
+      attrs.push({ name, value: code.slice(i + 1, stop), kind: 'string' })
+      i = stop + 1
       continue
     }
-    if (text[i] === '{') {
-      const end = skipBrace(text, i)
-      attrs.push({ name, value: text.slice(i + 1, end - 1).trim(), kind: 'expr' })
+    if (code[i] === '{') {
+      const end = braceEnd.get(i)
+      // An unclosed value is unknown; reading it would re-read the tail per tag.
+      if (end === undefined || end > to) {
+        attrs.push({ name, value: null, kind: 'expr' })
+        i = to
+        continue
+      }
+      let j = i + 1
+      while (j < end && /\s/.test(code[j])) j++
+      // Only a quoted value is ever checked, so only that is copied.
+      const quoted = code[j] === '"' || code[j] === "'"
+      attrs.push({ name, value: quoted ? code.slice(i + 1, end - 1).trim() : null, kind: 'expr' })
       i = end
       continue
     }
@@ -689,40 +690,122 @@ function blankNoise(code: string): string {
   return out.join('')
 }
 
+// Words after which a "<" starts JSX rather than a comparison or a type argument.
+const EXPR_WORDS = new Set(['return', 'case', 'typeof', 'in', 'of', 'void', 'yield', 'await', 'default', 'else', 'do', 'throw'])
+
+// Index of the last non-space character before i, or -1.
+function prevSolid(code: string, i: number): number {
+  let j = i - 1
+  while (j >= 0 && /\s/.test(code[j])) j--
+  return j
+}
+
+// The word that ends at index j, read back at most 8 characters.
+function wordBefore(code: string, j: number): string {
+  let k = j
+  while (k >= 0 && j - k < 8 && /[\w$]/.test(code[k])) k--
+  return code.slice(k + 1, j + 1)
+}
+
+// Index past the string at i; in code ' and " end at a line break, a prop value does not.
+function skipString(code: string, i: number, inProps = false): number {
+  const q = code[i]
+  if (inProps) {
+    const end = code.indexOf(q, i + 1)
+    return end < 0 ? code.length : end + 1
+  }
+  let j = i + 1
+  while (j < code.length && code[j] !== q && (q === '`' || code[j] !== '\n')) j += code[j] === '\\' ? 2 : 1
+  return j + 1
+}
+
+const typeParams = /(?:const\s+)?[A-Za-z_$][\w$]*(?:\s*,|\s*=(?!=)|\s+extends(?![\w$])(?!\s*[=>/]))/y
+
+// In code, "<" starts JSX unless it follows a value: a < b, items.map <Button> (x).
+function jsxAt(code: string, i: number): boolean {
+  if (!/[A-Za-z>]/.test(code[i + 1] ?? '')) return false
+  // <T,>, <T = X,> and <T extends X> start a generic function; an extends prop has "=".
+  typeParams.lastIndex = i + 1
+  if (typeParams.test(code)) return false
+  const j = prevSolid(code, i)
+  if (j < 0) return true
+  if (/[\w$]/.test(code[j])) return EXPR_WORDS.has(wordBefore(code, j))
+  return code[j] !== ')' && code[j] !== ']'
+}
+
 function scanJsx(code: string): JsxUsage[] {
-  const out: JsxUsage[] = []
-  // PascalCase tags only: lowercase tags are DOM elements. A "<" glued to an
-  // identifier (Array<Drawer>) is a type argument, not a tag.
+  // File level reads PascalCase tags only; "<" glued to a name (Array<Drawer>) is a type.
   const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
-  let m: RegExpExecArray | null
+  const starts: number[] = []
+  for (let m: RegExpExecArray | null; (m = re.exec(code)); ) starts.push(m.index)
+
+  // Inside a tag, one pass knows props from code from text, so quotes and "<" read right.
+  type Ctx = { kind: 'tag'; slot: number; from: number } | { kind: 'code'; open: number } | { kind: 'text' }
+  const out: JsxUsage[] = []
+  const braceEnd = new Map<number, number>()
+  const stack: Ctx[] = []
+  const nameRe = /[A-Za-z][\w$.:-]*/y
+  let next = 0
   let line = 1
   let counted = 0
-  while ((m = re.exec(code))) {
-    for (; counted < m.index; counted++) if (code[counted] === '\n') line++
-    const start = re.lastIndex
-    let i = start
-    let depth = 0
-    let quote: string | null = null
-    for (; i < code.length; i++) {
-      const ch = code[i]
-      if (quote) {
-        if (ch === quote && code[i - 1] !== '\\') quote = null
-        continue
-      }
-      if (ch === '"' || ch === "'" || ch === '`') {
-        quote = ch
-        continue
-      }
-      if (ch === '{') depth++
-      else if (ch === '}') depth--
-      else if (ch === '>' && depth === 0) break
-    }
-    const { attrs, spread } = parseAttrs(code.slice(start, i))
-    out.push({ tag: m[1], attrs, spread, line })
-    re.lastIndex = i
+  const close = (c: Ctx, to: number) => {
+    if (c.kind === 'tag' && c.slot >= 0) out[c.slot] = { ...out[c.slot], ...parseAttrs(code, c.from, to, braceEnd) }
   }
+  // Opens the element whose "<" is at i; returns the index to go on from.
+  const openTag = (i: number): number => {
+    if (code[i + 1] === '>') {
+      stack.push({ kind: 'text' })
+      return i + 1
+    }
+    nameRe.lastIndex = i + 1
+    const name = nameRe.exec(code)![0]
+    const after = i + 1 + name.length
+    let slot = -1
+    if (/^[A-Z][\w$]*$/.test(name) && /[\s/>]/.test(code[after] ?? '')) {
+      for (; counted < i; counted++) if (code[counted] === '\n') line++
+      out.push({ tag: name, attrs: [], spread: false, line })
+      slot = out.length - 1
+    }
+    stack.push({ kind: 'tag', slot, from: after })
+    return after - 1
+  }
+  for (let i = 0; i < code.length; i++) {
+    const top = stack[stack.length - 1]
+    const ch = code[i]
+    if (!top) {
+      while (next < starts.length && starts[next] < i) next++
+      if (starts[next] === i) i = openTag(i)
+      continue
+    }
+    if (top.kind === 'tag') {
+      if (ch === '"' || ch === "'") i = skipString(code, i, true) - 1
+      else if (ch === '{') stack.push({ kind: 'code', open: i })
+      else if (ch === '>' || (ch === '/' && code[i + 1] === '>')) {
+        close(top, i)
+        stack.pop()
+        if (ch === '/') i++
+        // At file level the children are left to the tag search.
+        else if (stack.length) stack.push({ kind: 'text' })
+      }
+    } else if (top.kind === 'code') {
+      if (ch === '"' || ch === "'" || ch === '`') i = skipString(code, i) - 1
+      else if (ch === '{') stack.push({ kind: 'code', open: i })
+      else if (ch === '}') {
+        braceEnd.set(top.open, i + 1)
+        stack.pop()
+      } else if (ch === '<' && jsxAt(code, i)) i = openTag(i)
+    } else if (ch === '{') stack.push({ kind: 'code', open: i })
+    else if (ch === '<' && code[i + 1] === '/') stack.pop()
+    else if (ch === '<' && /[A-Za-z>]/.test(code[i + 1] ?? '')) i = openTag(i)
+  }
+  // A tag the file never closes reads to the end.
+  while (stack.length) close(stack.pop()!, code.length)
   return out
 }
+
+// Own keys only: a name such as toString or constructor is not a component.
+const tablesOf = (props: PropsPayload, slug: string): PropTable[] =>
+  Object.hasOwn(props.props, slug) ? props.props[slug] : []
 
 // Shortens a name or path in a report, where one value can repeat thousands of times.
 const clip = (s: string) => (s.length > 300 ? `${s.slice(0, 300)}...` : s)
@@ -751,7 +834,7 @@ function resolveTags(
   const systemOf = new Map((meta.systemComponents ?? []).map((c) => [c.slug, c.system]))
 
   const tableFor = (slug: string, name: string): PropTable | undefined => {
-    const tables = props.props[slug] ?? []
+    const tables = tablesOf(props, slug)
     return tables.find((t) => t.table === name) ?? (tables.length === 1 ? tables[0] : undefined)
   }
 
@@ -785,7 +868,7 @@ function resolveTags(
     const name = b.imported === 'default' ? base : b.imported
 
     // 1. Path ends in a registry slug: a standalone or a per-slug install.
-    if (props.props[base]) {
+    if (tablesOf(props, base).length) {
       const ours = b.imported === 'default' && read.inAicanvas
       const table = tableFor(base, name) ?? tableFor(base, b.local) ?? (ours ? tableFor(base, mainTable(base)) : undefined)
       if (table) index.set(b.local, { slug: base, table })
@@ -1758,7 +1841,7 @@ export function createServer(
           )
         }
         const props = await fetchProps(ctx)
-        const tables = props.props[slug] ?? []
+        const tables = tablesOf(props, slug)
         if (tables.length === 0) {
           return {
             content: [
