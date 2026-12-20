@@ -18,9 +18,6 @@ function useCodeCopy(place: 'note' | 'lifetime-card') {
   }
 }
 
-// The stamp's own colours, the same on both site themes: paper, ink and one red.
-const STAMP_COLORS = { '--paper': '#F0E8D8', '--ink': '#221E1A', '--red': '#B93C16' } as CSSProperties
-
 // Half holes along all four edges. Each layer punches one edge and the browser
 // rounds the count, so the holes stay even and the corners whole at any size.
 const punch = (at: string, tile: string) =>
@@ -34,12 +31,13 @@ const PERFORATION: CSSProperties = {
   ].join(', '),
 }
 
+// Light paper on both site themes, so the ink and the Premium cyan stay fixed.
 // Two stamps side by side share an edge, so their half holes meet as the full
 // holes of a tear line; stacked on a phone, they meet along the bottom instead.
 function Stamp({ children, className }: { children: ReactNode; className: string }) {
   return (
-    <div className="flex bg-[var(--paper)] p-3.5" style={PERFORATION}>
-      <div className={`flex w-full flex-col border-2 border-[var(--red)] p-4 ${className}`}>{children}</div>
+    <div className="flex bg-sand-200 p-3.5 dark:bg-sand-50" style={PERFORATION}>
+      <div className={`flex w-full flex-col border-2 border-sand-400 p-4 ${className}`}>{children}</div>
     </div>
   )
 }
@@ -52,7 +50,7 @@ const RAYS = Array.from({ length: 12 }, (_, i) => {
 
 function Firework() {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className="size-12 shrink-0 text-[var(--red)]">
+    <svg viewBox="0 0 48 48" aria-hidden className="size-12 shrink-0 text-cyan-700">
       {RAYS.map(({ from, to, dot }, i) => (
         <g key={i}>
           <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" />
@@ -65,7 +63,7 @@ function Firework() {
 
 function Postmark() {
   return (
-    <svg viewBox="0 0 124 64" aria-hidden className="h-16 shrink-0 -rotate-6 text-[var(--ink)] opacity-70">
+    <svg viewBox="0 0 124 64" aria-hidden className="h-16 shrink-0 -rotate-6 text-sand-900 opacity-70">
       <g fill="none" stroke="currentColor" strokeWidth={1.25}>
         {[17, 27, 37, 47].map((y) => (
           <path key={y} d={`M2 ${y}q7-5 14 0t14 0 14 0 14 0`} strokeLinecap="round" />
@@ -102,8 +100,7 @@ export function NewYearNote() {
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-      style={STAMP_COLORS}
-      className="mx-auto grid max-w-md scroll-mt-10 text-[var(--ink)] md:max-w-3xl md:grid-cols-[minmax(0,1fr)_236px]"
+      className="mx-auto grid max-w-md scroll-mt-10 text-sand-900 md:max-w-3xl md:grid-cols-[minmax(0,1fr)_236px]"
     >
       <Stamp className="md:px-5">
         <h2 id="new-year-title" className="text-lg font-bold leading-6 tracking-tight">
@@ -124,7 +121,7 @@ export function NewYearNote() {
 
       <Stamp className="justify-between">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-3xl font-extrabold leading-none tracking-tight text-[var(--red)]">{NEW_YEAR.percent}% off</p>
+          <p className="text-3xl font-extrabold leading-none tracking-tight">{NEW_YEAR.percent}% off</p>
           <Firework />
         </div>
         <p className="text-xs font-semibold">Lifetime, until {NEW_YEAR.untilLabel}</p>
@@ -132,7 +129,7 @@ export function NewYearNote() {
         <button
           type="button"
           onClick={onCopy}
-          className="mt-2 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-[var(--ink)] text-sm font-semibold text-[var(--paper)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+          className="mt-2 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-sand-900 text-sm font-semibold text-sand-50 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand-900"
         >
           {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
           <span aria-live="polite">{copied ? 'Paste it at checkout' : 'Copy code'}</span>
