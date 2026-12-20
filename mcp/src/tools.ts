@@ -685,8 +685,8 @@ function blankNoise(code: string): string {
   return out.join('')
 }
 
-// Words after which a quote opens a string and a "<" starts JSX, not text or a type.
-const EXPR_WORDS = new Set(['return', 'case', 'typeof', 'in', 'of', 'void', 'yield', 'await', 'default', 'else', 'do'])
+// Words after which a "<" starts JSX rather than a comparison or a type argument.
+const EXPR_WORDS = new Set(['return', 'case', 'typeof', 'in', 'of', 'void', 'yield', 'await', 'default', 'else', 'do', 'throw'])
 
 // Index of the last non-space character before i, or -1.
 function prevSolid(code: string, i: number): number {
@@ -702,70 +702,87 @@ function wordBefore(code: string, j: number): string {
   return code.slice(k + 1, j + 1)
 }
 
-// A quote opens a string only where an expression can start, so Don't in text does not.
-function opensQuote(code: string, i: number): boolean {
-  if (code[i] === '`') return true
+// Index just past the string that opens at i; ' and " strings also end at a line break.
+function skipString(code: string, i: number): number {
+  const q = code[i]
+  let j = i + 1
+  while (j < code.length && code[j] !== q && (q === '`' || code[j] !== '\n')) j += code[j] === '\\' ? 2 : 1
+  return j + 1
+}
+
+// In code, "<" starts JSX unless it follows a value: a < b, items.map <Button> (x).
+function jsxAt(code: string, i: number): boolean {
+  if (!/[A-Za-z>]/.test(code[i + 1] ?? '')) return false
   const j = prevSolid(code, i)
-  if (j < 0 || '=(,:[{?+|&!;}'.includes(code[j])) return true
-  if (code[j] === '>') return code[j - 1] === '='
-  return /[\w$]/.test(code[j]) && EXPR_WORDS.has(wordBefore(code, j))
+  if (j < 0) return true
+  if (/[\w$]/.test(code[j])) return EXPR_WORDS.has(wordBefore(code, j))
+  return code[j] !== ')' && code[j] !== ']'
 }
 
 function scanJsx(code: string): JsxUsage[] {
-  // PascalCase tags only: lowercase tags are DOM elements. A "<" glued to an
-  // identifier (Array<Drawer>) is a type argument, not a tag.
+  // File level reads PascalCase tags only; a "<" glued to a name (Array<Drawer>) is a type.
   const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
-  const starts: Array<{ at: number; tag: string; after: number }> = []
-  // With a space it is still a type argument: items.map <Button> (x => x).
-  const typeCall = /\s*>\s*\(/y
-  for (let m: RegExpExecArray | null; (m = re.exec(code)); ) {
-    const j = prevSolid(code, m.index)
-    typeCall.lastIndex = re.lastIndex
-    if (j >= 0 && /[\w$]/.test(code[j]) && !EXPR_WORDS.has(wordBefore(code, j)) && typeCall.test(code)) continue
-    starts.push({ at: m.index, tag: m[1], after: re.lastIndex })
-  }
+  const starts: number[] = []
+  for (let m: RegExpExecArray | null; (m = re.exec(code)); ) starts.push(m.index)
 
-  // One pass, a stack of open tags: JSX inside a prop ({<Button />}) is its own usage.
-  interface Open { slot: number; from: number; depth: number; quote: string | null; braces: number[] }
+  // Inside a tag, one pass knows if it reads props, code or text, so quotes and "<" read right.
+  type Ctx = { kind: 'tag'; slot: number; from: number } | { kind: 'code'; open: number } | { kind: 'text' }
   const out: JsxUsage[] = []
   const braceEnd = new Map<number, number>()
-  const stack: Open[] = []
-  const close = (o: Open, to: number) => {
-    out[o.slot] = { ...out[o.slot], ...parseAttrs(code, o.from, to, braceEnd) }
-  }
+  const stack: Ctx[] = []
+  const nameRe = /[A-Za-z][\w$.:-]*/y
   let next = 0
   let line = 1
   let counted = 0
+  const close = (c: Ctx, to: number) => {
+    if (c.kind === 'tag' && c.slot >= 0) out[c.slot] = { ...out[c.slot], ...parseAttrs(code, c.from, to, braceEnd) }
+  }
+  // Opens the element whose "<" is at i; returns the index to go on from.
+  const openTag = (i: number): number => {
+    if (code[i + 1] === '>') {
+      stack.push({ kind: 'text' })
+      return i + 1
+    }
+    nameRe.lastIndex = i + 1
+    const name = nameRe.exec(code)![0]
+    const after = i + 1 + name.length
+    let slot = -1
+    if (/^[A-Z][\w$]*$/.test(name) && /[\s/>]/.test(code[after] ?? '')) {
+      for (; counted < i; counted++) if (code[counted] === '\n') line++
+      out.push({ tag: name, attrs: [], spread: false, line })
+      slot = out.length - 1
+    }
+    stack.push({ kind: 'tag', slot, from: after })
+    return after - 1
+  }
   for (let i = 0; i < code.length; i++) {
-    while (next < starts.length && starts[next].at < i) next++
     const top = stack[stack.length - 1]
-    const opens = next < starts.length && starts[next].at === i && (!top || (top.depth > 0 && !top.quote))
-    if (opens) {
-      const s = starts[next++]
-      for (; counted < s.at; counted++) if (code[counted] === '\n') line++
-      out.push({ tag: s.tag, attrs: [], spread: false, line })
-      stack.push({ slot: out.length - 1, from: s.after, depth: 0, quote: null, braces: [] })
-      i = s.after - 1
-      continue
-    }
-    if (!top) continue
     const ch = code[i]
-    if (top.quote) {
-      if (ch === top.quote && code[i - 1] !== '\\') top.quote = null
+    if (!top) {
+      while (next < starts.length && starts[next] < i) next++
+      if (starts[next] === i) i = openTag(i)
       continue
     }
-    if ((ch === '"' || ch === "'" || ch === '`') && opensQuote(code, i)) top.quote = ch
-    else if (ch === '{') {
-      top.depth++
-      top.braces.push(i)
-    } else if (ch === '}') {
-      top.depth--
-      const open = top.braces.pop()
-      if (open !== undefined) braceEnd.set(open, i + 1)
-    } else if (ch === '>' && top.depth === 0) {
-      close(top, i)
-      stack.pop()
-    }
+    if (top.kind === 'tag') {
+      if (ch === '"' || ch === "'") i = skipString(code, i) - 1
+      else if (ch === '{') stack.push({ kind: 'code', open: i })
+      else if (ch === '>' || (ch === '/' && code[i + 1] === '>')) {
+        close(top, i)
+        stack.pop()
+        if (ch === '/') i++
+        // At file level the children are left to the tag search, as they always were.
+        else if (stack.length) stack.push({ kind: 'text' })
+      }
+    } else if (top.kind === 'code') {
+      if (ch === '"' || ch === "'" || ch === '`') i = skipString(code, i) - 1
+      else if (ch === '{') stack.push({ kind: 'code', open: i })
+      else if (ch === '}') {
+        braceEnd.set(top.open, i + 1)
+        stack.pop()
+      } else if (ch === '<' && jsxAt(code, i)) i = openTag(i)
+    } else if (ch === '{') stack.push({ kind: 'code', open: i })
+    else if (ch === '<' && code[i + 1] === '/') stack.pop()
+    else if (ch === '<' && /[A-Za-z>]/.test(code[i + 1] ?? '')) i = openTag(i)
   }
   // A tag the file never closes reads to the end.
   while (stack.length) close(stack.pop()!, code.length)

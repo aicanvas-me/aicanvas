@@ -231,6 +231,8 @@ describe('hosted MCP: the door', () => {
     ['a word with an apostrophe', `<Dialog footer={<Row>Don't forget <Button variant="wrong" /></Row>} />\n<Button nope />`],
     ['an apostrophe in a lowercase tag', `<Dialog footer={<b>Don't</b>} action={<Button variant="wrong" />} />\n<Button nope />`],
     ['quoted text in a prop', `<Dialog footer={<Row>"Done", he said <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['quoted text ending in punctuation', `<Dialog footer={<Row>"OK!" <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['a word and a bracket in text', `<p>Click <Button variant="wrong">(save)</Button></p>\n<Button nope />`],
   ])('checks the components after %s', async (_, code) => {
     asPlan('free')
     const result = await call('validate_usage', { code, tags: TAGS })
@@ -238,6 +240,13 @@ describe('hosted MCP: the door', () => {
       expect.objectContaining({ line: 1, prop: 'variant', severity: 'error' }),
       expect.objectContaining({ line: 2, prop: 'nope' }),
     ])
+  })
+
+  it('does not count a component written inside a string in a prop', async () => {
+    asPlan('free')
+    const code = `<Dialog footer={() => { throw '<Button variant="wrong" />' }} />\n<Button nope />`
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.checked).toEqual([expect.objectContaining({ tag: 'Button', line: 2 })])
   })
 
   it.each([
