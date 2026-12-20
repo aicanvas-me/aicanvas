@@ -192,6 +192,46 @@ describe('hosted MCP: the door', () => {
     expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line, prop: 'nope' })])
   })
 
+  it.each([
+    ['a prop', '<Dialog footer={<Button variant="wrong">Save</Button>} />'],
+    ['a prop two levels down', '<Page aside={<Card footer={<Button variant="wrong" />} />} />'],
+    ['the children of a prop', '<Dialog footer={<Row><Button variant="wrong" /></Row>} />'],
+    ['a list built in a prop', '<List items={rows.map((r) => <Button key={r} variant="wrong" />)} />'],
+  ])('checks a component passed in %s', async (_, code) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ errors: 1 })
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ severity: 'error', prop: 'variant' })])
+  })
+
+  it('checks components passed in props thousands of levels deep in seconds', async () => {
+    asPlan('free')
+    const depth = 19_000
+    const code = '<A x={'.repeat(depth) + '<Button nope="x" />' + '} />'.repeat(depth)
+    const started = performance.now()
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(performance.now() - started).toBeLessThan(4000)
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ prop: 'nope' })])
+  })
+
+  it.each([
+    ['lodash/toString', 'import toString from "lodash/toString"'],
+    ['a path named constructor', 'import x from "./constructor"'],
+    ['a name like hasOwnProperty', 'import { hasOwnProperty } from "@/components/aicanvas/andromeda-pro/button"'],
+  ])('checks a file that imports %s', async (_, line) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: line + WRONG, tags: TAGS })
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line: 2, prop: 'nope' })])
+  })
+
+  it('says a tag forced to a built-in name has no documented API', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: '<Button nope="x" />', tags: { Button: 'toString' } })
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.unresolved).toEqual([expect.stringContaining('no documented API')])
+  })
+
   it('finds nothing wrong in a correct file', async () => {
     asPlan('free')
     const result = await call('validate_usage', { code: '<Button>Save</Button>', tags: TAGS })
