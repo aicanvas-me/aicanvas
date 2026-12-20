@@ -246,13 +246,19 @@ describe('hosted MCP: the door', () => {
     ['a prop value on two lines', '<Button aria-label="Save\nchanges" variant="wrong" />\n<Button nope />', [1, 3]],
     ['a generic arrow function in a prop', '<Button onClick={<T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
     ['a constrained generic in a prop', '<Button onClick={<T extends string>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a const generic in a prop', '<Button onClick={<const T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a generic with a default in a prop', '<Button onClick={<T = string,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a generic constrained to {} in a prop', '<Button onClick={<T extends{}>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a component with a prop named extends', '<Dialog footer={<Button extends = "foo" variant="wrong" />} />\n<Button nope />', [1, 2]],
   ])('reads every prop after %s', async (_, code, [first, second]) => {
     asPlan('free')
     const result = await call('validate_usage', { code, tags: TAGS })
-    expect(result.structuredContent?.issues).toEqual([
+    // An extends prop is itself outside the Button API, so only these two are asserted.
+    expect(result.structuredContent?.issues).toEqual(expect.arrayContaining([
       expect.objectContaining({ line: first, prop: 'variant', severity: 'error' }),
       expect.objectContaining({ line: second, prop: 'nope' }),
-    ])
+    ]))
+    expect(result.structuredContent?.checked).toHaveLength(2)
   })
 
   it('checks unfinished props that open quotes on every line in seconds', async () => {
