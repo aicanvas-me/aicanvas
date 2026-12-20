@@ -316,7 +316,7 @@ function searchWords(query: string): Map<string, number> {
 // are dropped because they match inside unrelated words ("no" hits
 // "notification").
 function scoreFields(words: Map<string, number>, fields: ScoredField[]): number {
-  // Normalized text holds only words and single spaces, so a space on each side is a whole word.
+  // Normalized text has single spaces only, so a space on each side marks a whole word.
   const padded = fields.map((f) => ` ${f.text} `)
   const all = padded.join('')
   let score = 0
@@ -724,7 +724,7 @@ function scanJsx(code: string): JsxUsage[] {
   return out
 }
 
-// Shortens a name or path in a report, where one long value could repeat thousands of times.
+// Shortens a name or path in a report, where one value can repeat thousands of times.
 const clip = (s: string) => (s.length > 300 ? `${s.slice(0, 300)}...` : s)
 
 interface ResolvedTag {
@@ -1885,7 +1885,7 @@ export function createServer(
         const where = path ?? 'the file'
         const rank = { error: 0, warning: 1, info: 2 }
         const cut = issues.length > MAX_REPORTED
-        // Line order, with errors first when the list is cut, so a cut never hides one behind a hint.
+        // Line order; a cut list puts errors first, so none is hidden behind hints.
         const shown = issues
           .sort((a, b) => (cut ? rank[a.severity] - rank[b.severity] : 0) || a.line - b.line)
           .slice(0, MAX_REPORTED)
