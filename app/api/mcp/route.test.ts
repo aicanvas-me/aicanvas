@@ -214,6 +214,42 @@ describe('hosted MCP: the door', () => {
     expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ prop: 'nope' })])
   })
 
+  // Unfinished props once re-read a blank tail per prop; a letter tail was always fast.
+  it('checks an unfinished file with a long blank tail as fast as one without', async () => {
+    asPlan('free')
+    const time = async (fill: string) => {
+      const head = "<A x={''||".repeat(10_000)
+      const started = performance.now()
+      expect((await call('validate_usage', { code: head + fill.repeat(199_000 - head.length) })).isError).toBeFalsy()
+      return performance.now() - started
+    }
+    const letters = await time('x')
+    expect(await time(' ')).toBeLessThan(3 * letters + 100)
+  })
+
+  it.each([
+    ['a word with an apostrophe', `<Dialog footer={<Row>Don't forget <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['an apostrophe in a lowercase tag', `<Dialog footer={<b>Don't</b>} action={<Button variant="wrong" />} />\n<Button nope />`],
+    ['quoted text in a prop', `<Dialog footer={<Row>"Done", he said <Button variant="wrong" /></Row>} />\n<Button nope />`],
+  ])('checks the components after %s', async (_, code) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.issues).toEqual([
+      expect.objectContaining({ line: 1, prop: 'variant', severity: 'error' }),
+      expect.objectContaining({ line: 2, prop: 'nope' }),
+    ])
+  })
+
+  it.each([
+    ['with a space', 'items.map <Button> (x => x)'],
+    ['without a space', 'items.map<Button>(x => x)'],
+  ])('does not count a type argument %s as a component', async (_, expr) => {
+    asPlan('free')
+    const code = `<Dialog footer={${expr}} />\n<List items={items.map((x) => <Button variant="wrong" />)} />`
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.checked).toEqual([expect.objectContaining({ tag: 'Button', line: 2 })])
+  })
+
   it.each([
     ['lodash/toString', 'import toString from "lodash/toString"'],
     ['a path named constructor', 'import x from "./constructor"'],

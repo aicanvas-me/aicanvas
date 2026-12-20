@@ -616,7 +616,13 @@ function parseAttrs(
       continue
     }
     if (code[i] === '{') {
-      const end = skip(i)
+      const end = braceEnd.get(i)
+      // An unclosed value is unknown; reading it would re-read the tail per tag.
+      if (end === undefined || end > to) {
+        attrs.push({ name, value: null, kind: 'expr' })
+        i = to
+        continue
+      }
       let j = i + 1
       while (j < end && /\s/.test(code[j])) j++
       // Only a quoted value is ever checked, so only that is copied.
@@ -679,12 +685,45 @@ function blankNoise(code: string): string {
   return out.join('')
 }
 
+// Words after which a quote opens a string and a "<" starts JSX, not text or a type.
+const EXPR_WORDS = new Set(['return', 'case', 'typeof', 'in', 'of', 'void', 'yield', 'await', 'default', 'else', 'do'])
+
+// Index of the last non-space character before i, or -1.
+function prevSolid(code: string, i: number): number {
+  let j = i - 1
+  while (j >= 0 && /\s/.test(code[j])) j--
+  return j
+}
+
+// The word that ends at index j, read back at most 8 characters.
+function wordBefore(code: string, j: number): string {
+  let k = j
+  while (k >= 0 && j - k < 8 && /[\w$]/.test(code[k])) k--
+  return code.slice(k + 1, j + 1)
+}
+
+// A quote opens a string only where an expression can start, so Don't in text does not.
+function opensQuote(code: string, i: number): boolean {
+  if (code[i] === '`') return true
+  const j = prevSolid(code, i)
+  if (j < 0 || '=(,:[{?+|&!;}'.includes(code[j])) return true
+  if (code[j] === '>') return code[j - 1] === '='
+  return /[\w$]/.test(code[j]) && EXPR_WORDS.has(wordBefore(code, j))
+}
+
 function scanJsx(code: string): JsxUsage[] {
   // PascalCase tags only: lowercase tags are DOM elements. A "<" glued to an
   // identifier (Array<Drawer>) is a type argument, not a tag.
   const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
   const starts: Array<{ at: number; tag: string; after: number }> = []
-  for (let m: RegExpExecArray | null; (m = re.exec(code)); ) starts.push({ at: m.index, tag: m[1], after: re.lastIndex })
+  // With a space it is still a type argument: items.map <Button> (x => x).
+  const typeCall = /\s*>\s*\(/y
+  for (let m: RegExpExecArray | null; (m = re.exec(code)); ) {
+    const j = prevSolid(code, m.index)
+    typeCall.lastIndex = re.lastIndex
+    if (j >= 0 && /[\w$]/.test(code[j]) && !EXPR_WORDS.has(wordBefore(code, j)) && typeCall.test(code)) continue
+    starts.push({ at: m.index, tag: m[1], after: re.lastIndex })
+  }
 
   // One pass, a stack of open tags: JSX inside a prop ({<Button />}) is its own usage.
   interface Open { slot: number; from: number; depth: number; quote: string | null; braces: number[] }
@@ -715,7 +754,7 @@ function scanJsx(code: string): JsxUsage[] {
       if (ch === top.quote && code[i - 1] !== '\\') top.quote = null
       continue
     }
-    if (ch === '"' || ch === "'" || ch === '`') top.quote = ch
+    if ((ch === '"' || ch === "'" || ch === '`') && opensQuote(code, i)) top.quote = ch
     else if (ch === '{') {
       top.depth++
       top.braces.push(i)
