@@ -1,14 +1,12 @@
 'use client'
 
+import type { CSSProperties, ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Check } from '@/app/_icons/icons/check'
 import { Copy } from '@/app/_icons/icons/copy'
-import { Gift } from '@/app/_icons/icons/gift'
 import { lifetimeEnabled } from '../../../lib/flags'
 import { track } from '../../lib/analytics'
 import { NEW_YEAR, newYearLive } from '../../lib/offer'
-import { buttonClasses } from '../buttonClasses'
-import { StageLight } from '../StageLight'
 import { useCopied } from '../useCopied'
 import { usePremiumDetails } from './usePremiumStatus'
 
@@ -20,8 +18,77 @@ function useCodeCopy(place: 'note' | 'lifetime-card') {
   }
 }
 
-// The New Year card on /pricing, laid out like a postcard: the signed note on
-// the left, the gift and its code on the right.
+// The stamp's own colours, the same on both site themes: paper, ink and one red.
+const STAMP_COLORS = { '--paper': '#F0E8D8', '--ink': '#221E1A', '--red': '#B93C16' } as CSSProperties
+
+// Half holes along all four edges. Each layer punches one edge and the browser
+// rounds the count, so the holes stay even and the corners whole at any size.
+const punch = (at: string, tile: string) =>
+  `radial-gradient(circle 7px at ${at}, transparent 6.5px, #000 7px) 0 0 / ${tile} round intersect`
+const PERFORATION: CSSProperties = {
+  mask: [
+    punch('50% 0', '20px 100%'),
+    punch('50% 100%', '20px 100%'),
+    punch('0 50%', '100% 20px'),
+    punch('100% 50%', '100% 20px'),
+  ].join(', '),
+}
+
+// Two stamps side by side share an edge, so their half holes meet as the full
+// holes of a tear line; stacked on a phone, they meet along the bottom instead.
+function Stamp({ children, className }: { children: ReactNode; className: string }) {
+  return (
+    <div className="flex bg-[var(--paper)] p-3.5" style={PERFORATION}>
+      <div className={`flex w-full flex-col border-2 border-[var(--red)] p-4 ${className}`}>{children}</div>
+    </div>
+  )
+}
+
+const RAYS = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i * Math.PI) / 6
+  const at = (r: number) => [(24 + r * Math.cos(angle)).toFixed(2), (24 + r * Math.sin(angle)).toFixed(2)]
+  return { from: at(7), to: at(i % 2 ? 12 : 16), dot: at(i % 2 ? 17 : 21.5) }
+})
+
+function Firework() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden className="size-12 shrink-0 text-[var(--red)]">
+      {RAYS.map(({ from, to, dot }, i) => (
+        <g key={i}>
+          <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" />
+          <circle cx={dot[0]} cy={dot[1]} r={1.5} fill="currentColor" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Postmark() {
+  return (
+    <svg viewBox="0 0 124 64" aria-hidden className="h-16 shrink-0 -rotate-6 text-[var(--ink)] opacity-70">
+      <g fill="none" stroke="currentColor" strokeWidth={1.25}>
+        {[17, 27, 37, 47].map((y) => (
+          <path key={y} d={`M2 ${y}q7-5 14 0t14 0 14 0 14 0`} strokeLinecap="round" />
+        ))}
+        <circle cx={92} cy={32} r={30} />
+        <circle cx={92} cy={32} r={18} />
+      </g>
+      <path id="new-year-postmark" d="M92 54.5a22.5 22.5 0 1 1 .01 0" fill="none" />
+      <g fill="currentColor" className="font-sans font-bold">
+        <text fontSize={7}>
+          <textPath href="#new-year-postmark" textLength={138}>
+            HAPPY NEW YEAR · AI CANVAS ·
+          </textPath>
+        </text>
+        <text x={92} y={31} fontSize={8} textAnchor="middle">1 JAN</text>
+        <text x={92} y={40} fontSize={8} textAnchor="middle">2027</text>
+      </g>
+    </svg>
+  )
+}
+
+// The New Year card on /pricing: the signed note is one stamp, the gift and its
+// code the next, still joined at the tear line.
 export function NewYearNote() {
   const { lifetime } = usePremiumDetails()
   const reduceMotion = useReducedMotion()
@@ -35,39 +102,42 @@ export function NewYearNote() {
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-      className="relative mx-auto grid max-w-4xl scroll-mt-10 overflow-hidden rounded-section bg-sand-100 md:grid-cols-[1.5fr_1fr] dark:bg-sand-900"
+      style={STAMP_COLORS}
+      className="mx-auto grid max-w-md scroll-mt-10 text-[var(--ink)] md:max-w-3xl md:grid-cols-[minmax(0,1fr)_236px]"
     >
-      <StageLight />
-      <div className="relative flex flex-col px-6 py-8 sm:px-10 sm:py-10">
-        <h2 id="new-year-title" className="text-balance text-2xl font-bold tracking-tight text-sand-900 sm:text-3xl dark:text-sand-50">
+      <Stamp className="md:px-5">
+        <h2 id="new-year-title" className="text-lg font-bold leading-6 tracking-tight">
           Happy New Year, and welcome.
         </h2>
-        <div className="mt-5 max-w-[46ch] space-y-4 text-base leading-relaxed text-sand-700 dark:text-sand-300">
-          <p>Whatever you make in 2027, I hope you love making it.</p>
-          <p>
-            Here is a small gift to start the year: {NEW_YEAR.percent}% off Lifetime. Pay once, and everything we
-            release next is yours too.
+        <p className="mt-2 text-sm leading-relaxed">
+          Whatever you make in 2027, I hope you love making it. Here is a small gift to start the year:{' '}
+          {NEW_YEAR.percent}% off Lifetime. Pay once, and everything we release next is yours too.
+        </p>
+        <div className="mt-auto flex items-end justify-between gap-4 pt-3">
+          <p className="text-xs">
+            <span className="block text-sm font-bold">Alex</span>
+            AI Canvas
           </p>
+          <Postmark />
         </div>
-        <p className="mt-8 text-sm text-sand-600 md:mt-auto md:pt-8 dark:text-sand-400">
-          <span className="block text-base font-semibold text-sand-900 dark:text-sand-50">Alex</span>
-          AI Canvas
-        </p>
-      </div>
+      </Stamp>
 
-      <div className="relative flex flex-col items-center justify-center border-t border-dashed border-sand-300 px-6 py-8 text-center sm:px-8 md:border-l md:border-t-0 md:py-10 dark:border-sand-700">
-        <Gift size={32} aria-hidden className="text-accent" />
-        <p className="mt-4 text-4xl font-bold tracking-tight text-sand-900 dark:text-sand-50">{NEW_YEAR.percent}% off</p>
-        <p className="mt-1 text-sm text-sand-600 dark:text-sand-400">Lifetime, until {NEW_YEAR.untilLabel}</p>
-        <p className="mt-6 select-all font-mono text-lg font-semibold tracking-wider text-sand-900 dark:text-sand-50">
-          {NEW_YEAR.code}
-        </p>
-        <button type="button" onClick={onCopy} className={`mt-3 min-w-36 ${buttonClasses({ variant: 'primary', size: 'lg' })}`}>
-          {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-          <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
+      <Stamp className="justify-between">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-3xl font-extrabold leading-none tracking-tight text-[var(--red)]">{NEW_YEAR.percent}% off</p>
+          <Firework />
+        </div>
+        <p className="text-xs font-semibold">Lifetime, until {NEW_YEAR.untilLabel}</p>
+        <p className="mt-3 select-all font-mono text-base font-bold tracking-wider">{NEW_YEAR.code}</p>
+        <button
+          type="button"
+          onClick={onCopy}
+          className="mt-2 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-control bg-[var(--ink)] text-sm font-semibold text-[var(--paper)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+        >
+          {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+          <span aria-live="polite">{copied ? 'Paste it at checkout' : 'Copy code'}</span>
         </button>
-        <p className="mt-3 text-xs text-sand-600 dark:text-sand-400">Paste it at checkout</p>
-      </div>
+      </Stamp>
     </motion.section>
   )
 }
