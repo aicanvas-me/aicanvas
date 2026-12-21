@@ -291,7 +291,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'What does AI Canvas Video need on my machine?',
-    a: 'macOS, Windows or Linux, with Node 20 or newer and ffmpeg. A one-time setup installs Playwright and headless Chromium, about 215 MB, into a per-user cache. Your agent runs it for you on first use. In a sandboxed agent, such as Codex in its default sandbox, approve its commands to run outside the sandbox so it can start the browser.',
+    a: 'macOS, Windows or Linux, with Node 20 or newer and ffmpeg. A one-time setup installs Playwright and headless Chromium, about 230 MB, into a per-user cache. Your agent runs it for you on first use. In a sandboxed agent, such as Codex in its default sandbox, approve its commands to run outside the sandbox so it can start the browser.',
   },
   {
     q: 'Which formats can it render?',
