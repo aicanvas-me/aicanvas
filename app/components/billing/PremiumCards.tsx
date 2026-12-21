@@ -82,7 +82,7 @@ export function PremiumCards({
   const pairUp = LIFETIME && !showFree
   const desc = threeUp ? DESC_3UP : pairUp ? DESC_2UP : ''
   // Same height as the code line under Lifetime, so the feature lists stay level.
-  const gift = LIFETIME && !hasLifetime && newYearLive()
+  const gift = LIFETIME && premiumState !== 'unknown' && !hasLifetime && newYearLive()
   const giftGap = !gift ? null : threeUp ? (
     <div aria-hidden className="hidden h-11 lg:block" />
   ) : pairUp ? (

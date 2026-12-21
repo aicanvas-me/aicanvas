@@ -192,6 +192,119 @@ describe('hosted MCP: the door', () => {
     expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line, prop: 'nope' })])
   })
 
+  it.each([
+    ['a prop', '<Dialog footer={<Button variant="wrong">Save</Button>} />'],
+    ['a prop two levels down', '<Page aside={<Card footer={<Button variant="wrong" />} />} />'],
+    ['the children of a prop', '<Dialog footer={<Row><Button variant="wrong" /></Row>} />'],
+    ['a list built in a prop', '<List items={rows.map((r) => <Button key={r} variant="wrong" />)} />'],
+  ])('checks a component passed in %s', async (_, code) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ errors: 1 })
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ severity: 'error', prop: 'variant' })])
+  })
+
+  it('checks components passed in props thousands of levels deep in seconds', async () => {
+    asPlan('free')
+    const depth = 19_000
+    const code = '<A x={'.repeat(depth) + '<Button nope="x" />' + '} />'.repeat(depth)
+    const started = performance.now()
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(performance.now() - started).toBeLessThan(4000)
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ prop: 'nope' })])
+  })
+
+  // Unfinished props once re-read a blank tail per prop; a letter tail was always fast.
+  it('checks an unfinished file with a long blank tail as fast as one without', async () => {
+    asPlan('free')
+    const time = async (fill: string) => {
+      const head = "<A x={''||".repeat(10_000)
+      const started = performance.now()
+      expect((await call('validate_usage', { code: head + fill.repeat(199_000 - head.length) })).isError).toBeFalsy()
+      return performance.now() - started
+    }
+    const letters = await time('x')
+    expect(await time(' ')).toBeLessThan(3 * letters + 100)
+  })
+
+  it.each([
+    ['a word with an apostrophe', `<Dialog footer={<Row>Don't forget <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['an apostrophe in a lowercase tag', `<Dialog footer={<b>Don't</b>} action={<Button variant="wrong" />} />\n<Button nope />`],
+    ['quoted text in a prop', `<Dialog footer={<Row>"Done", he said <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['quoted text ending in punctuation', `<Dialog footer={<Row>"OK!" <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['a word and a bracket in text', `<p>Click <Button variant="wrong">(save)</Button></p>\n<Button nope />`],
+  ])('checks the components after %s', async (_, code) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.issues).toEqual([
+      expect.objectContaining({ line: 1, prop: 'variant', severity: 'error' }),
+      expect.objectContaining({ line: 2, prop: 'nope' }),
+    ])
+  })
+
+  it.each([
+    ['a prop value on two lines', '<Button aria-label="Save\nchanges" variant="wrong" />\n<Button nope />', [1, 3]],
+    ['a generic arrow function in a prop', '<Button onClick={<T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a constrained generic in a prop', '<Button onClick={<T extends string>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a const generic in a prop', '<Button onClick={<const T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a generic with a default in a prop', '<Button onClick={<T = string,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a generic constrained to {} in a prop', '<Button onClick={<T extends{}>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a component with a prop named extends', '<Dialog footer={<Button extends = "foo" variant="wrong" />} />\n<Button nope />', [1, 2]],
+    ['a component whose last prop is extends', '<Dialog footer={<Button variant="wrong" extends/>} />\n<Button nope />', [1, 2]],
+  ])('reads every prop after %s', async (_, code, [first, second]) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    // An extends prop is itself outside the Button API, so only these two are asserted.
+    expect(result.structuredContent?.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ line: first, prop: 'variant', severity: 'error' }),
+      expect.objectContaining({ line: second, prop: 'nope' }),
+    ]))
+    expect(result.structuredContent?.checked).toHaveLength(2)
+  })
+
+  it('checks unfinished props that open quotes on every line in seconds', async () => {
+    asPlan('free')
+    const started = performance.now()
+    const result = await call('validate_usage', { code: '<A "\nx="\ny={'.repeat(16_000), tags: TAGS })
+    expect(result.isError).toBeFalsy()
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
+  it('does not count a component written inside a string in a prop', async () => {
+    asPlan('free')
+    const code = `<Dialog footer={() => { throw '<Button variant="wrong" />' }} />\n<Button nope />`
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.checked).toEqual([expect.objectContaining({ tag: 'Button', line: 2 })])
+  })
+
+  it.each([
+    ['with a space', 'items.map <Button> (x => x)'],
+    ['without a space', 'items.map<Button>(x => x)'],
+  ])('does not count a type argument %s as a component', async (_, expr) => {
+    asPlan('free')
+    const code = `<Dialog footer={${expr}} />\n<List items={items.map((x) => <Button variant="wrong" />)} />`
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.checked).toEqual([expect.objectContaining({ tag: 'Button', line: 2 })])
+  })
+
+  it.each([
+    ['lodash/toString', 'import toString from "lodash/toString"'],
+    ['a path named constructor', 'import x from "./constructor"'],
+    ['a name like hasOwnProperty', 'import { hasOwnProperty } from "@/components/aicanvas/andromeda-pro/button"'],
+  ])('checks a file that imports %s', async (_, line) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: line + WRONG, tags: TAGS })
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line: 2, prop: 'nope' })])
+  })
+
+  it('says a tag forced to a built-in name has no documented API', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: '<Button nope="x" />', tags: { Button: 'toString' } })
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.unresolved).toEqual([expect.stringContaining('no documented API')])
+  })
+
   it('finds nothing wrong in a correct file', async () => {
     asPlan('free')
     const result = await call('validate_usage', { code: '<Button>Save</Button>', tags: TAGS })
