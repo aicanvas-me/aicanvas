@@ -8,9 +8,12 @@ import { Copy } from '@/app/_icons/icons/copy'
 import { useCopied } from '../components/useCopied'
 import { STYLES, WORK_WAYS, type WorkWay } from './_lib/entries'
 import { TILE_FILMS } from './_lib/media'
+import { RetryImg } from './retry'
 
 const LOOP_MS = 6000
 const EASE = [0.16, 1, 0.3, 1] as const
+// Parts wait faded, never hidden, so a panel is never an empty box.
+const WAITING = 0.25
 const SPRING: Transition = { type: 'spring', stiffness: 420, damping: 30 }
 const CHIP =
   'rounded-chip border border-sand-200 bg-sand-100 px-2 py-1 font-mono text-[11px] text-sand-700 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-300'
@@ -18,7 +21,7 @@ const CHIP =
 // Each loop replays from a new key while on screen; reduced motion shows its last frame, still.
 function useLoop() {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { margin: '-15% 0px' })
+  const inView = useInView(ref)
   const still = useMedia('(prefers-reduced-motion: reduce)', false)
   const [cycle, setCycle] = useState(0)
   useEffect(() => {
@@ -46,7 +49,7 @@ function Stage({ children }: { children: (s: Scene) => ReactNode }) {
           key={cycle}
           className="absolute inset-0 p-4 sm:p-5"
           initial={{ opacity: 1 }}
-          animate={still ? { opacity: 1 } : { opacity: [1, 1, 0] }}
+          animate={still ? { opacity: 1 } : { opacity: [1, 1, WAITING] }}
           transition={still ? { duration: 0 } : { duration: LOOP_MS / 1000, times: [0, 0.92, 1] }}
         >
           {children({ still, at })}
@@ -72,12 +75,11 @@ function Ideas({ still, at }: Scene) {
         {STYLES.map((s, i) => (
           <motion.li
             key={s.name}
-            initial={still ? false : { opacity: 0, y: 8 }}
+            initial={still ? false : { opacity: WAITING, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(1.7 + i * 0.2, SPRING)}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- a ready-sized picture from R2 */}
-            <img src={s.picture} alt="" loading="lazy" className="aspect-square w-full rounded-inset object-cover" />
+            <RetryImg src={s.picture} alt="" loading="lazy" className="aspect-square w-full rounded-inset object-cover" />
             <p className="mt-1.5 text-[11px] leading-snug text-sand-900 dark:text-sand-50">
               <span className="mr-1 font-mono text-sand-600 dark:text-sand-400">{i + 1}</span>
               {s.name}
@@ -95,8 +97,7 @@ function Loved({ still, at }: Scene) {
   return (
     <div className="flex h-full flex-col justify-center gap-3">
       <div className="relative mx-auto aspect-video w-[78%] overflow-hidden rounded-inset bg-sand-950">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a ready-sized film still from R2 */}
-        <img src={LOVED.poster} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <RetryImg src={LOVED.poster} alt="" loading="lazy" className="h-full w-full object-cover" />
         <motion.span
           className="absolute bottom-2 right-2 rounded-full bg-sand-950/80 px-2.5 py-1 text-[11px] font-semibold text-sand-50 ring-1 ring-sand-50/25"
           initial={still ? false : { scale: 1 }}
@@ -108,7 +109,7 @@ function Loved({ still, at }: Scene) {
       </div>
       <motion.p
         className="truncate rounded-inset border border-sand-200 bg-sand-100 px-3 py-2 font-mono text-[12px] text-sand-900 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-50"
-        initial={still ? false : { opacity: 0, y: -14 }}
+        initial={still ? false : { opacity: WAITING, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={at(1.5, SPRING)}
       >
@@ -141,7 +142,7 @@ function Reference({ still, at }: Scene) {
           <motion.span
             key={i}
             className="relative aspect-video overflow-hidden rounded-sm bg-sand-200 dark:bg-sand-800"
-            initial={still ? false : { opacity: 0, y: -10 }}
+            initial={still ? false : { opacity: WAITING, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(0.3 + ((i + 0.5) / 12) * 2, { duration: 0.25, ease: EASE })}
           >
@@ -157,7 +158,7 @@ function Reference({ still, at }: Scene) {
           <motion.span
             key={l}
             className={CHIP}
-            initial={still ? false : { opacity: 0, y: 6 }}
+            initial={still ? false : { opacity: WAITING, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(2.6 + i * 0.15, SPRING)}
           >
@@ -197,7 +198,7 @@ function Own({ still, at }: Scene) {
           <motion.div
             key={i}
             className={`relative flex aspect-[9/16] w-[45%] max-w-28 flex-col items-center justify-center gap-2 rounded-inset border ${l.frame}`}
-            initial={still ? false : { opacity: 0, y: 10 }}
+            initial={still ? false : { opacity: WAITING, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(1 + i * 0.35, SPRING)}
           >

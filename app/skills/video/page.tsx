@@ -14,6 +14,7 @@ import { CRAFTS, ENTRIES, REEL_LENGTH, SKILLS_FAQ, STYLES } from '../_lib/entrie
 import { HERO_FILM, TILE_FILMS } from '../_lib/media'
 import { FilmStage } from '../FilmStage'
 import { FilmTile } from '../FilmTile'
+import { FilmWall } from '../FilmWall'
 import { InstallPanel } from '../InstallPanel'
 import { Process } from '../Process'
 import { WorkWays } from '../WorkWays'
@@ -92,9 +93,6 @@ const PAIR = [
 ]
 
 export default function SkillsPage() {
-  // Each 9:16 film stands beside two wide ones, sides alternating; the rest run below.
-  const talls = TILE_FILMS.filter((f) => f.tall)
-  const wide = TILE_FILMS.filter((f) => !f.tall)
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -116,7 +114,7 @@ export default function SkillsPage() {
             Install the skill
             <ArrowRight size={14} />
           </a>
-          <a href="#skills-ways" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+          <a href="#how" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
             See how it works
           </a>
         </PageHero>
@@ -163,11 +161,13 @@ export default function SkillsPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-sand-600 dark:text-sand-400">Formerly whoosh</p>
-                <p className="mt-3 text-xl font-bold tracking-tight text-sand-900 sm:text-2xl dark:text-sand-50">
-                  {FEATURED.hook}
-                </p>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-sand-600 dark:text-sand-400">{FEATURED.body}</p>
-                <div className="mt-8">
+                <div className="mt-3 grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-12">
+                  <div>
+                    <p className="text-xl font-bold tracking-tight text-sand-900 sm:text-2xl dark:text-sand-50">
+                      {FEATURED.hook}
+                    </p>
+                    <p className="mt-4 max-w-xl text-base leading-relaxed text-sand-600 dark:text-sand-400">{FEATURED.body}</p>
+                  </div>
                   <WorksWith entry={FEATURED} />
                 </div>
               </div>
@@ -185,12 +185,13 @@ export default function SkillsPage() {
             title="Which style feels right?"
             sub="It is the first thing your agent asks, with four pictures. Answer with a number. The style sets the look, and the idea is always new."
           />
-          <ol className="mt-10 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
             {STYLES.map((s, i) => (
               <li key={s.name}>
                 <Reveal delay={i * 0.08}>
-                  <FilmTile src={s.film.src} poster={s.film.poster} label={s.name} chip={String(i + 1)} request={s.request} className="aspect-square" />
-                  <h3 className="mt-4 text-lg font-bold text-sand-900 dark:text-sand-50">
+                  <FilmTile src={s.film.src} poster={s.film.poster} label={s.name} chip={null} request={s.request} className="aspect-square" />
+                  <h3 className="mt-4 text-base font-bold text-sand-900 sm:text-lg dark:text-sand-50">
+                    <span className="mr-2 font-mono text-xs font-normal text-sand-600 dark:text-sand-400">{i + 1}</span>
                     {s.name}
                   </h3>
                   <p className="mt-1 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{s.body}</p>
@@ -201,6 +202,16 @@ export default function SkillsPage() {
           <p className="mt-8 text-center text-[15px] text-sand-600 dark:text-sand-400">
             Or say &quot;surprise me&quot;. Your own look works too: describe it, or hand over a video you like.
           </p>
+        </section>
+
+        <section id="how" aria-labelledby="skills-process" className="mx-auto mt-20 max-w-6xl scroll-mt-24 sm:mt-32">
+          <SectionHead
+            id="skills-process"
+            eyebrow="The process"
+            title="Pick a style, pick a picture, get a draft"
+            sub="Six steps, in the same order every time. You make three easy choices: the style, the picture, and whether the draft is good."
+          />
+          <Process />
         </section>
 
         <section aria-labelledby="skills-pair" className="mx-auto mt-20 max-w-6xl sm:mt-32">
@@ -221,6 +232,16 @@ export default function SkillsPage() {
           </div>
         </section>
 
+        <section aria-labelledby="skills-films" className="mx-auto mt-20 max-w-6xl sm:mt-32">
+          <SectionHead
+            id="skills-films"
+            eyebrow="Made with the skill"
+            title="See one you love? Use its style."
+            sub={`An AI agent wrote every film here in code, and all ${TILE_FILMS.length} ship inside the skill with their code and their plan. Press Use this style on one to start from it.`}
+          />
+          <FilmWall />
+        </section>
+
         <section aria-labelledby="skills-ways" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-ways"
@@ -229,55 +250,6 @@ export default function SkillsPage() {
             sub="Copy a request, change the words, paste it to your agent."
           />
           <WorkWays />
-        </section>
-
-        <section aria-labelledby="skills-films" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-          <SectionHead
-            id="skills-films"
-            eyebrow="Made with the skill"
-            title="See one you love? Use its style."
-            sub={`An AI agent wrote every film here in code, and all ${TILE_FILMS.length} ship inside the skill with their code and their plan. Press Use this style on one to start from it.`}
-          />
-          {talls.map((tall, t) => (
-            <div
-              key={tall.id}
-              className={`${t ? 'mt-4' : 'mt-10'} grid gap-4 ${t % 2 ? 'lg:grid-cols-[1fr_1.58fr]' : 'lg:grid-cols-[1.58fr_1fr]'}`}
-            >
-              <div className={`grid gap-4 ${t % 2 ? 'lg:order-2' : ''}`}>
-                {wide.slice(t * 2, t * 2 + 2).map((f, i) => (
-                  <Reveal key={f.id} delay={i * 0.08}>
-                    <FilmTile src={f.src} poster={f.poster} label={f.label} request={f.request} className="aspect-video" />
-                  </Reveal>
-                ))}
-              </div>
-              <Reveal delay={0.16} className="mx-auto w-full max-w-xs lg:max-w-none">
-                <FilmTile
-                  src={tall.src}
-                  poster={tall.poster}
-                  label={tall.label}
-                  request={tall.request}
-                  className="aspect-[9/16] lg:aspect-auto lg:h-full"
-                />
-              </Reveal>
-            </div>
-          ))}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {wide.slice(talls.length * 2).map((f, i, all) => (
-              <Reveal key={f.id} delay={(i % 2) * 0.08} className={i === all.length - 1 && all.length % 2 ? 'sm:col-span-2' : undefined}>
-                <FilmTile src={f.src} poster={f.poster} label={f.label} request={f.request} className="aspect-video" />
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="skills-process" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-          <SectionHead
-            id="skills-process"
-            eyebrow="The process"
-            title="Pick a style, pick a picture, get a draft"
-            sub="Six steps, in the same order every time. You make three easy choices: the style, the picture, and whether the draft is good."
-          />
-          <Process />
         </section>
 
         <section aria-labelledby="skills-craft" className="mx-auto mt-20 max-w-6xl sm:mt-32">
@@ -323,6 +295,13 @@ export default function SkillsPage() {
           </div>
         </section>
 
+        <section aria-labelledby="skills-faq" className="mx-auto mt-20 max-w-4xl sm:mt-32">
+          <SectionHead id="skills-faq" eyebrow="Questions" title="AI Canvas Video, explained" />
+          <div className="mt-8">
+            <FaqRows items={SKILLS_FAQ} idPrefix="skills-faq-row" />
+          </div>
+        </section>
+
         <CtaBand eyebrow="Ready when you are" title="Your next video is one sentence away.">
           <a href={`#${FEATURED.slug}-install`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
             Install the skill
@@ -347,13 +326,6 @@ export default function SkillsPage() {
                 <EntryCard entry={e} intro={!SOLO} />
               </Reveal>
             ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="skills-faq" className="mx-auto mt-20 max-w-4xl sm:mt-32">
-          <SectionHead id="skills-faq" eyebrow="Questions" title="AI Canvas Video, explained" />
-          <div className="mt-8">
-            <FaqRows items={SKILLS_FAQ} idPrefix="skills-faq-row" />
           </div>
         </section>
 

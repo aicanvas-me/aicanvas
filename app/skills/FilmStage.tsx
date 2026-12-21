@@ -8,6 +8,7 @@ import { VolumeHigh } from '@/app/_icons/icons/volume-high'
 import { VolumeOff } from '@/app/_icons/icons/volume-off'
 import { HERO_FILM } from './_lib/media'
 import { REEL_CHAPTERS, REEL_LENGTH } from './_lib/entries'
+import { useFilmRetry } from './retry'
 
 export type StageFilm = {
   desktop: string
@@ -52,6 +53,7 @@ export function FilmStage({ film = VIDEO_REEL }: { film?: StageFilm }) {
   const client = useSyncExternalStore(never, () => true, () => false)
   const wide = useMedia('(min-width: 1024px)', false)
   const src = client ? (wide ? film.desktop : film.mobile) : null
+  useFilmRetry(video, src)
   const reduce = useMedia('(prefers-reduced-motion: reduce)', false)
   const lowData = useSyncExternalStore(never, saveData, () => false)
   const manual = reduce || lowData

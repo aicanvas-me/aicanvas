@@ -8,6 +8,7 @@ import { Check } from '@/app/_icons/icons/check'
 import { IDEAS_TALLYROOM, YOU_AVATAR } from './_lib/media'
 import { VIDEO } from './_lib/entries'
 import { StyleSheet, TwoPictures } from './Choices'
+import { RetryImg } from './retry'
 
 const STEP_MS = 3800
 const LAST_STEP_MS = 5800
@@ -36,8 +37,7 @@ function You({ cue, delay, children }: { cue: Cue; delay: number; children: Reac
         {children}
       </p>
       <span className={`${AVATAR} overflow-hidden`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- a ready-sized 160px avatar from R2 */}
-        <img src={YOU_AVATAR} alt="" width={24} height={24} className="h-full w-full object-cover" />
+        <RetryImg src={YOU_AVATAR} alt="" width={24} height={24} className="h-full w-full object-cover" />
       </span>
     </motion.div>
   )
