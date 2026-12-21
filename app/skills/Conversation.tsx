@@ -6,7 +6,7 @@ import { useMedia } from '../home/useMedia'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Check } from '@/app/_icons/icons/check'
 import { LoaderCircle } from '@/app/_icons/icons/loader-circle'
-import { DRAFT_NOONISH, IDEAS_NOONISH, YOU_AVATAR } from './_lib/media'
+import { IDEAS_NOONISH, TILE_FILMS, YOU_AVATAR } from './_lib/media'
 import { StyleSheet, TwoPictures } from './Choices'
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -22,6 +22,7 @@ const AVATAR =
 const MARK_SIZE = 'clamp(4rem, 26cqw, 22rem)'
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")"
+const DRAFT = TILE_FILMS.find((f) => f.id === 'saas-launch')!
 
 // A task row: a spinner while it works, a check once `after` seconds have passed.
 function Task({ label, detail, after, still }: { label: string; detail?: ReactNode; after: number; still: boolean }) {
@@ -111,8 +112,8 @@ const LINES: Line[] = [
         <Text>Here is your draft. Tell me what to change, or say yes and I&apos;ll make the final in HD or 4K.</Text>
         <div className="relative max-w-sm overflow-hidden rounded-inset border border-sand-200 bg-sand-950 dark:border-sand-800">
           <video
-            src={DRAFT_NOONISH.src}
-            poster={DRAFT_NOONISH.poster}
+            src={DRAFT.src}
+            poster={DRAFT.poster}
             muted
             playsInline
             loop

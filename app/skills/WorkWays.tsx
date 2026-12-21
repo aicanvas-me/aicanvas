@@ -196,7 +196,7 @@ function Own({ still, at }: Scene) {
         {LOOKS.map((l, i) => (
           <motion.div
             key={i}
-            className={`relative flex aspect-[9/16] h-full max-h-52 flex-col items-center justify-center gap-2 rounded-inset border ${l.frame}`}
+            className={`relative flex aspect-[9/16] w-[45%] max-w-28 flex-col items-center justify-center gap-2 rounded-inset border ${l.frame}`}
             initial={still ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(1 + i * 0.35, SPRING)}

@@ -37,17 +37,17 @@ const tile = (id: string, label: string, love: string, { tall = false, base = V2
 // The four pictures of the style sheet the skill shows first, in its order.
 export const STYLE_PICTURES = [1, 2, 3, 4].map((n) => at(`style-${n}.jpg`))
 
-// A real run: the two pictures the agent made for a made-up company, and the draft of the one picked.
+// A real run: the two pictures the agent made for a made-up company. The first became saas-launch.
 export const IDEAS_NOONISH = [
   { picture: at('noonish-idea-1.jpg'), name: 'The overprint', line: 'Four workdays, printed as four suns, slide over each other until one dark sliver is left: the hour they share.' },
   { picture: at('noonish-idea-2.jpg'), name: 'One table', line: 'Four chairs in four cities. Their shadows swing round like sundials until they meet and draw one table.' },
 ]
-export const DRAFT_NOONISH = { src: at('noonish-540.mp4'), poster: at('noonish-poster.jpg') }
 
 // The films that ship inside the skill, in page order. `tall` marks a 9:16 film.
 export const TILE_FILMS = [
   tile('tool-launch', 'Tool launch', 'the pen plotter drawing on a long roll of paper, the morning light, the single take with no cuts'),
   tile('seasonal-offer', 'Seasonal offer', 'the paper stamps coming through a letterbox, the real 3D hall, the calm winter light'),
+  tile('saas-launch', 'SaaS launch', 'the four suns printed in four inks, the colours that mix where they overlap, the dive into the dark sliver'),
   tile('glintwave', 'Festival drop', 'the shiny foil stickers that peel, the dive through a letter, the photos hanging in the air', { tall: true }),
   tile('product-loop', 'Product loop', 'the dark red theatre, the warm light, the card floating over a real 3D world'),
   tile('product-launch', 'Product launch', 'the dark stage lit from above, the wall of cards in depth, the 3D drum of words', { base: V1 }),
