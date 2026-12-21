@@ -1,7 +1,7 @@
 import { STYLES } from './_lib/entries'
-import type { IDEAS_NOONISH } from './_lib/media'
+import type { IDEAS_TALLYROOM } from './_lib/media'
 
-type Idea = (typeof IDEAS_NOONISH)[number]
+type Idea = (typeof IDEAS_TALLYROOM)[number]
 const MONO = 'font-mono text-[11px] leading-snug'
 const DIM = 'text-sand-600 dark:text-sand-400'
 const INK = 'text-sand-900 dark:text-sand-50'

@@ -16,7 +16,6 @@ import { FilmStage } from '../FilmStage'
 import { FilmTile } from '../FilmTile'
 import { InstallPanel } from '../InstallPanel'
 import { Process } from '../Process'
-import { Conversation } from '../Conversation'
 import { WorkWays } from '../WorkWays'
 import { EntryCard, KindPill, WorksWith } from '../EntryCard'
 import { PremiumBadge } from '../../components/billing/PremiumBadge'
@@ -279,16 +278,6 @@ export default function SkillsPage() {
             sub="Six steps, in the same order every time. You make three easy choices: the style, the picture, and whether the draft is good."
           />
           <Process />
-        </section>
-
-        <section aria-labelledby="skills-conversation" className="mx-auto mt-20 max-w-6xl sm:mt-32">
-          <SectionHead
-            id="skills-conversation"
-            eyebrow="An example"
-            title="From one sentence to a finished video"
-            sub="One line about a made-up app. The two pictures and the film are from a real run: the film is SaaS launch, on this page."
-          />
-          <Conversation />
         </section>
 
         <section aria-labelledby="skills-craft" className="mx-auto mt-20 max-w-6xl sm:mt-32">
