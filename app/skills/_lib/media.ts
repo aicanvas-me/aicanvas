@@ -46,6 +46,7 @@ export const IDEAS_NOONISH = [
 // The films that ship inside the skill, in page order. `tall` marks a 9:16 film.
 export const TILE_FILMS = [
   tile('tool-launch', 'Tool launch', 'the pen plotter drawing on a long roll of paper, the morning light, the single take with no cuts'),
+  tile('brand-film', 'Brand film', 'the brass press stamping words into dough, the oven light that turns it gold, the last cookie that becomes the logo'),
   tile('seasonal-offer', 'Seasonal offer', 'the paper stamps coming through a letterbox, the real 3D hall, the calm winter light'),
   tile('saas-launch', 'SaaS launch', 'the four suns printed in four inks, the colours that mix where they overlap, the dive into the dark sliver'),
   tile('glintwave', 'Festival drop', 'the shiny foil stickers that peel, the dive through a letter, the photos hanging in the air', { tall: true }),
