@@ -34,6 +34,16 @@ const tile = (id: string, label: string, love: string, { tall = false, base = V2
   tall,
 })
 
+// The four pictures of the style sheet the skill shows first, in its order.
+export const STYLE_PICTURES = [1, 2, 3, 4].map((n) => at(`style-${n}.jpg`))
+
+// A real run: the two pictures the agent made for a made-up company, and the draft of the one picked.
+export const IDEAS_NOONISH = [
+  { picture: at('noonish-idea-1.jpg'), name: 'The overprint', line: 'Four workdays, printed as four suns, slide over each other until one dark sliver is left: the hour they share.' },
+  { picture: at('noonish-idea-2.jpg'), name: 'One table', line: 'Four chairs in four cities. Their shadows swing round like sundials until they meet and draw one table.' },
+]
+export const DRAFT_NOONISH = { src: at('noonish-540.mp4'), poster: at('noonish-poster.jpg') }
+
 // The films that ship inside the skill, in page order. `tall` marks a 9:16 film.
 export const TILE_FILMS = [
   tile('tool-launch', 'Tool launch', 'the pen plotter drawing on a long roll of paper, the morning light, the single take with no cuts'),
@@ -57,4 +67,10 @@ export const TILE_FILMS = [
   tile('camera-moves', 'Camera moves', 'the camera that cranes, dives and whips over one still set', { base: V1 }),
   tile('motion-showcase', 'Motion showcase', 'the chrome object, the falling letters, the bright orange and cobalt'),
   tile('showreel', 'Showreel', 'the huge type, the violet and lime floods, the pile of pills that falls'),
+]
+
+const poster = (id: string) => TILE_FILMS.find((f) => f.id === id)!.poster
+export const IDEAS_TALLYROOM = [
+  { picture: poster('hero-loop'), name: 'The tally', line: 'A crumpled receipt snaps straight, and the camera pulls back to 1,200 of them on a kitchen wall.' },
+  { picture: poster('website-loop'), name: 'The endless receipt', line: 'One long strip of paper runs past, a whole month in one slow move.' },
 ]

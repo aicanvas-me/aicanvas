@@ -30,6 +30,7 @@ export function FilmTile({
   src,
   poster,
   label,
+  chip = label,
   className = '',
   clip,
   framed = true,
@@ -38,6 +39,8 @@ export function FilmTile({
   src: string
   poster?: string
   label: string
+  // The words in the corner, when they are shorter than the label.
+  chip?: string
   className?: string
   // Loop only this stretch of the film, in seconds.
   clip?: { from: number; to: number }
@@ -122,7 +125,7 @@ export function FilmTile({
         />
       )}
       <span className="pointer-events-none absolute bottom-3 left-3 rounded-chip bg-sand-950/60 px-2 py-1 font-mono text-[11px] text-sand-50/80">
-        {label}
+        {chip}
       </span>
       {request && <StyleButton request={request} label={label} />}
     </div>

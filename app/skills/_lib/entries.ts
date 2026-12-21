@@ -1,5 +1,5 @@
 import type { FaqRow } from '../../components/FaqRows'
-import { TILE_FILMS } from './media'
+import { STYLE_PICTURES, TILE_FILMS } from './media'
 
 export type SkillPoint = { title?: string; body: string }
 
@@ -32,32 +32,32 @@ export const VIDEO: SkillEntry = {
   status: 'live',
   featured: true,
   hook: 'Describe it. Your agent makes the video.',
-  body: 'Motion-graphics videos, written in code by your AI agent. Ask for a launch video, a product promo, an app demo, a reel or a looping video for your website. Your agent offers three ideas, writes one film.js, checks its own frames and renders an mp4 on your machine, up to 4K at 60 fps.',
+  body: 'Motion-graphics videos, written in code by your AI agent. Ask for a launch video, a product promo, an app demo, a reel or a looping video for your website. You pick a style and one of two pictures. Your agent writes one film.js, checks its own frames and renders an mp4 on your machine, up to 4K at 60 fps.',
   // The skill's own path (SKILL.md, The path), in order.
   points: [
+    {
+      title: 'Asks which style',
+      body: 'Four pictures and one question: which style feels right? Answer with a number or "surprise me". If you already said how it should look, your agent skips this and starts.',
+    },
     {
       title: 'Reads your subject',
       body: 'Your agent reads your site, app or repo for the real words, the real numbers and how your product looks. It never invents a feature, a number or a customer.',
     },
     {
-      title: 'Offers three ideas',
-      body: 'Three ideas from three different angles, in plain words, with the one it would make. You answer with a number, a mix, or "you pick". If you bring your own idea, it builds yours.',
-    },
-    {
-      title: 'Writes the plan',
-      body: 'Before any code, a treatment: the idea in one sentence, where the colours, the type and the pace come from, and a beat sheet from first second to last.',
+      title: 'Makes two pictures',
+      body: 'Two ideas on one sheet, one sentence each, with the one it would make. Say 1 or 2, ask for a change, or ask for two new ones. No video is made before you choose.',
     },
     {
       title: 'Builds the hardest shot first',
-      body: 'One film.js. It starts with the shot the video depends on and looks at it, then builds the rest around it. Ask to see the look first and it sends you that shot.',
+      body: 'It writes a short plan, second by second. The picture you picked becomes the first shot, the hardest shot comes next, and the rest is built around them.',
     },
     {
       title: 'Reviews its own frames',
       body: 'Contact sheets of every scene, 12-frame filmstrips of the fastest moves and the cuts, a check for text cut off or too small. It fixes what it sees and looks again.',
     },
     {
-      title: 'Drafts it, then renders 4K',
-      body: 'Your agent first renders a quick half-size draft, so you can check it and ask for changes fast. Only after your yes does it render the final in HD or 4K at 60 fps.',
+      title: 'Sends a draft, then the final',
+      body: 'First a half-size draft, made fast so you can check it. Ask for changes as often as you like. Only after your yes does it render the final in HD or 4K at 60 fps.',
     },
   ],
   worksWith: ['Claude Code', 'Codex'],
@@ -144,32 +144,45 @@ export const REEL_CHAPTERS = [
   { label: 'End card', at: 13.55 },
 ]
 
+// The four styles of references/styles.jpg, in its order. `film` is the example that stands for each.
+export const STYLES = [
+  { name: 'Studio', body: 'Your app up close, like a product shoot.', film: 'product-loop' },
+  { name: 'Cinematic 3D', body: 'Real objects, real materials, real light.', film: 'tool-launch' },
+  { name: 'Poster', body: 'A beautiful print that comes alive.', film: 'website-loop' },
+  { name: 'Kinetic', body: 'Big words, bold colour, cut to a beat.', film: 'fashion-drop' },
+].map((s, i) => ({
+  ...s,
+  picture: STYLE_PICTURES[i],
+  film: TILE_FILMS.find((f) => f.id === s.film)!,
+  request: `Use the AI Canvas Video skill. Make a video for this project in the ${s.name} style.`,
+}))
+
 export type WorkWay = { id: 'ideas' | 'loved' | 'reference' | 'own'; title: string; body: string; example: string }
 
-// The ways a person starts (SKILL.md steps 1 and 2).
+// The ways a person starts (SKILL.md, step 4: what they bring decides the two pictures).
 export const WORK_WAYS: WorkWay[] = [
   {
     id: 'ideas',
     title: 'I have no idea',
-    body: 'You do not need one. Your agent reads your project or your site and comes back with three ideas made for your product, and the one it would make.',
+    body: 'You do not need one. Pick one of four styles, or say "surprise me". Your agent reads your project and makes two pictures, each with a different idea for your product.',
     example: 'Use the AI Canvas Video skill. Make a video for this project.',
   },
   {
     id: 'loved',
     title: 'I love one of your films',
-    body: 'Press "Use this style" on any film on this page and paste the text to your agent. It keeps what you love about the film and brings three new ideas for your product.',
+    body: 'Press "Use this style" on any film on this page and paste the text to your agent. It keeps what you love about the film and makes two pictures in that style, each with a new idea for your product.',
     example: TILE_FILMS.find((f) => f.id === 'product-loop')!.request,
   },
   {
     id: 'reference',
     title: 'I have something I like',
-    body: 'Hand it a video file or a website and say what you like about it: the colours, the type, the camera, the pace. It studies still frames, looks closer at the fast moves, and brings three ideas in that style.',
+    body: 'Hand it a video file or a website and say what you like about it: the colours, the type, the camera, the pace. It studies still frames, looks closer at the fast moves, and makes two pictures in that style.',
     example: 'Use the AI Canvas Video skill. Make a video for this project with the camera moves of ~/Downloads/reference.mp4 and the look of our site, example.com.',
   },
   {
     id: 'own',
     title: 'I know what I want',
-    body: 'Tell it your idea, rough or exact, and hand it your logo or font. It skips the three ideas, tells you its plan in a few lines and builds yours.',
+    body: 'Tell it your idea, rough or exact, and hand it your logo or font. You see your own idea twice, in two looks, and pick the one that feels right.',
     example: 'Use the AI Canvas Video skill. Our logo breaks into pieces and the pieces become the app. 10 seconds, vertical. Use logo.svg and Brand.woff2.',
   },
 ]
@@ -234,19 +247,19 @@ export const CRAFTS: Craft[] = [
     body: 'A background built from the life of your product, which the product then changes. HTML, canvas and 3D share one camera.',
   },
   {
+    title: 'Surfaces',
+    count: 'One window',
+    body: 'Glaze, paper, wood, metal and clay you could touch, lit by one window and seen through a macro lens. They can heat, melt or turn to gold.',
+  },
+  {
     title: 'Light and finish',
     count: '5 moves',
     body: 'Soft stage light, a light sweep across a card, glass panels, a vignette, handheld life on a held shot.',
   },
   {
-    title: 'Ideas',
-    count: 'Before any code',
-    body: 'How to find an idea that belongs to your subject only, and how to offer you three.',
-  },
-  {
-    title: 'Direction',
+    title: 'Ideas and direction',
     count: 'The judgment',
-    body: 'Pace, colour, type sizes, showing a product, end cards, and the questions your agent asks of its own frames. Each comes with its reason.',
+    body: 'How to find an idea that belongs to your subject only. Pace, colour, type sizes, end cards, and the questions your agent asks of its own frames.',
   },
 ]
 
@@ -261,12 +274,16 @@ export const SKILLS_FAQ: FaqRow[] = [
     links: [{ label: 'Premium', href: '/pricing' }],
   },
   {
+    q: 'Do I have to pick a style?',
+    a: 'No. Say "surprise me" and you get two ideas in two different styles. Describe your own look, or hand over a video you like, and your agent follows that. Say "just make it" and it goes straight to a draft, with no pictures first.',
+  },
+  {
     q: 'Can it follow a video I like?',
     a: 'Yes. Give your agent the video file and say what you like about it. It studies still frames from the whole video, looks closer at the fast moves, and can follow the colours, the type, the camera and the pace. It does not hear the sound. If you only have a link, it asks for the file. The idea and the words are always new.',
   },
   {
     q: 'What happened to whoosh?',
-    a: 'AI Canvas Video is whoosh under a new name, with more example films and a new way to find the idea. If you have whoosh, run the install command on this page, or your old one: both install AI Canvas Video and remove the old copy, unless you put files of your own in it. The videos you made still render, and the setup you ran is reused.',
+    a: 'AI Canvas Video is whoosh under a new name, with more example films, four styles to pick from, and two pictures to choose between before any video is made. If you have whoosh, run the install command on this page, or your old one: both install AI Canvas Video and remove the old copy, unless you put files of your own in it. The videos you made still render, and the setup you ran is reused.',
   },
   {
     q: 'What is the difference between a skill and a plugin?',
@@ -286,7 +303,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Does it add music?',
-    a: 'No. Sound is effects only, and the skill ships no audio files. While it builds a video, your agent fetches CC0 effects from Openverse or uses your own, and a video with no sounds renders silent. You can lay your own music under it in any editor.',
+    a: 'No. Videos are silent unless you ask for sound, and sound is effects only. The skill ships no audio files: your agent fetches CC0 effects from Openverse while it builds the video, or uses your own. You can lay your own music under it in any editor.',
   },
   {
     q: 'Can I change a video after it renders?',

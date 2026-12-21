@@ -10,7 +10,7 @@ import { SITE_URL } from '../../lib/config'
 import { buildBreadcrumbJsonLd, pageMetadata } from '../../lib/page-metadata'
 import { MONTHLY_PRICE } from '../../lib/offer'
 import { faqJsonLd } from '../../lib/faq'
-import { CRAFTS, ENTRIES, REEL_LENGTH, SKILLS_FAQ } from '../_lib/entries'
+import { CRAFTS, ENTRIES, REEL_LENGTH, SKILLS_FAQ, STYLES } from '../_lib/entries'
 import { HERO_FILM, TILE_FILMS } from '../_lib/media'
 import { FilmStage } from '../FilmStage'
 import { FilmTile } from '../FilmTile'
@@ -86,10 +86,10 @@ const SPECS = [
 ]
 
 const film = (id: string) => TILE_FILMS.find((f) => f.id === id)!
-// One brief, two answers: the pair ships inside the skill.
+// One brief, two styles: the pair ships inside the skill.
 const PAIR = [
-  { film: film('hero-loop'), title: 'The tally', body: 'A crumpled receipt snaps straight and becomes a tally mark. The camera pulls back to 1,200 of them, one for each restaurant.' },
-  { film: film('website-loop'), title: 'The endless receipt', body: 'A month of loose paper gets sorted and added up on one long strip. When the total lands, the next month is already falling.' },
+  { film: film('hero-loop'), style: 'Cinematic 3D', title: 'The tally', body: 'A crumpled receipt snaps straight and becomes a tally mark. The camera pulls back to 1,200 of them, one for each restaurant.' },
+  { film: film('website-loop'), style: 'Poster', title: 'The endless receipt', body: 'A month of loose paper gets sorted and added up on one long strip. When the total lands, the next month is already falling.' },
 ]
 
 export default function SkillsPage() {
@@ -111,7 +111,7 @@ export default function SkillsPage() {
           pillIcon={<Puzzle size={12} className="text-accent" aria-hidden />}
           title="You don't need to have an idea."
           accent={<><span className="inline-block">You bring the product.</span> <span className="inline-block">Your agent brings the ideas.</span></>}
-          sub="AI Canvas Video is a skill for Claude Code and Codex. Your agent reads your project, offers you three ideas and turns the one you pick into a finished video."
+          sub="AI Canvas Video is a skill for Claude Code and Codex. Pick a style. Your agent makes two pictures for your product and turns the one you choose into a finished video."
         >
           <a href={`#${FEATURED.slug}-install`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
             Install the skill
@@ -179,17 +179,42 @@ export default function SkillsPage() {
           </div>
         </section>
 
+        <section aria-labelledby="skills-styles" className="mx-auto mt-20 max-w-6xl sm:mt-32">
+          <SectionHead
+            id="skills-styles"
+            eyebrow="Four styles"
+            title="Which style feels right?"
+            sub="It is the first thing your agent asks, with four pictures. Answer with a number. The style sets the look, and the idea is always new."
+          />
+          <ol className="mt-10 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STYLES.map((s, i) => (
+              <li key={s.name}>
+                <Reveal delay={i * 0.08}>
+                  <FilmTile src={s.film.src} poster={s.film.poster} label={s.name} chip={String(i + 1)} request={s.request} className="aspect-square" />
+                  <h3 className="mt-4 text-lg font-bold text-sand-900 dark:text-sand-50">
+                    {s.name}
+                  </h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{s.body}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 text-center text-[15px] text-sand-600 dark:text-sand-400">
+            Or say &quot;surprise me&quot;. Your own look works too: describe it, or hand over a video you like.
+          </p>
+        </section>
+
         <section aria-labelledby="skills-pair" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-pair"
-            eyebrow="Same request, two ideas"
+            eyebrow="Same request, two styles"
             title="One product. Two very different films."
             sub="We asked for a video for the top of a website. The product is Tallyroom, a receipts app for restaurants that we made up."
           />
           <div className="mt-10 grid gap-x-4 gap-y-8 md:grid-cols-2">
             {PAIR.map((p, i) => (
               <Reveal key={p.film.id} delay={i * 0.08}>
-                <FilmTile src={p.film.src} poster={p.film.poster} label={`Idea ${i + 1}`} className="aspect-video" />
+                <FilmTile src={p.film.src} poster={p.film.poster} label={p.style} className="aspect-video" />
                 <h3 className="mt-4 text-lg font-bold text-sand-900 dark:text-sand-50">{p.title}</h3>
                 <p className="mt-1.5 max-w-lg text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{p.body}</p>
               </Reveal>
@@ -212,7 +237,7 @@ export default function SkillsPage() {
             id="skills-films"
             eyebrow="Made with the skill"
             title="See one you love? Use its style."
-            sub="Press the button on a film and paste the text to your agent. You get new ideas for your product in that style. An AI agent wrote every film here in code."
+            sub="Press the button on a film and paste the text to your agent. You get two pictures for your product in that style. An AI agent wrote every film here in code."
           />
           {talls.map((tall, t) => (
             <div
@@ -250,8 +275,8 @@ export default function SkillsPage() {
           <SectionHead
             id="skills-process"
             eyebrow="The process"
-            title="Three ideas, a plan, and a draft first"
-            sub="Six steps, in the same order every time. It offers three ideas, waits for your pick, and saves the long render for your yes."
+            title="Pick a style, pick a picture, get a draft"
+            sub="Six steps, in the same order every time. You make three easy choices: the style, the picture, and whether the draft is good."
           />
           <Process />
         </section>
@@ -261,7 +286,7 @@ export default function SkillsPage() {
             id="skills-conversation"
             eyebrow="An example"
             title="From one sentence to a finished video"
-            sub="The whole conversation: you ask, pick an idea, see a draft, say what to change, and get the final file."
+            sub="The whole conversation: you ask, pick a style, pick a picture, see a draft, and get the final file."
           />
           <Conversation />
         </section>
@@ -271,7 +296,7 @@ export default function SkillsPage() {
             id="skills-craft"
             eyebrow="Inside the skill"
             title="Your agent learns the craft"
-            sub="Ready-made moves in ten families, plus how to find an idea and how to direct it. Your agent opens the ones a video needs, changes them and writes the scenes itself."
+            sub="A workshop of ready-made moves, plus how to find an idea and how to direct it. Your agent opens the ones a video needs, changes them and writes the scenes itself."
           />
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {CRAFTS.filter((c) => c.clip).map((c, i) => (

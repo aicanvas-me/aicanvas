@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check } from '@/app/_icons/icons/check'
 import { Copy } from '@/app/_icons/icons/copy'
 import { useCopied } from '../components/useCopied'
-import { WORK_WAYS, type WorkWay } from './_lib/entries'
+import { STYLES, WORK_WAYS, type WorkWay } from './_lib/entries'
 import { TILE_FILMS } from './_lib/media'
 
 const LOOP_MS = 6000
@@ -58,7 +58,6 @@ function Stage({ children }: { children: (s: Scene) => ReactNode }) {
 
 function Ideas({ still, at }: Scene) {
   const text = 'Make a video for this project.'
-  const ideas = ['A receipt snaps straight and becomes a tally', 'Receipts race along the kitchen rail', 'One receipt, from the delivery to the phone']
   return (
     <div className="flex h-full flex-col justify-center gap-4">
       <div className="rounded-inset border border-sand-200 bg-sand-100 px-3 py-2.5 font-mono text-[12px] text-sand-900 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-50">
@@ -69,17 +68,20 @@ function Ideas({ still, at }: Scene) {
           </motion.span>
         ))}
       </div>
-      <ol className="space-y-1.5">
-        {ideas.map((idea, i) => (
+      <ol className="grid grid-cols-4 gap-2">
+        {STYLES.map((s, i) => (
           <motion.li
-            key={idea}
-            className="flex gap-2.5 rounded-chip border border-sand-200 bg-sand-100 px-2.5 py-1.5 text-[12px] leading-snug text-sand-900 sm:py-2 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-50"
+            key={s.name}
             initial={still ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={at(1.7 + i * 0.35, SPRING)}
+            transition={at(1.7 + i * 0.2, SPRING)}
           >
-            <span className="font-mono text-sand-600 dark:text-sand-400">{i + 1}</span>
-            {idea}
+            {/* eslint-disable-next-line @next/next/no-img-element -- a ready-sized picture from R2 */}
+            <img src={s.picture} alt="" loading="lazy" className="aspect-square w-full rounded-inset object-cover" />
+            <p className="mt-1.5 text-[11px] leading-snug text-sand-900 dark:text-sand-50">
+              <span className="mr-1 font-mono text-sand-600 dark:text-sand-400">{i + 1}</span>
+              {s.name}
+            </p>
           </motion.li>
         ))}
       </ol>
@@ -167,6 +169,12 @@ function Reference({ still, at }: Scene) {
   )
 }
 
+// One idea in two looks, the same in both themes: these are pictures, not interface.
+const LOOKS = [
+  { frame: 'border-sand-800 bg-sand-950', fill: 'bg-sand-50', ink: 'text-sand-400' },
+  { frame: 'border-sand-300 bg-sand-50', fill: 'bg-sand-900', ink: 'text-sand-600' },
+]
+
 function Own({ still, at }: Scene) {
   const files = ['your idea', 'logo.svg', 'Brand.woff2']
   return (
@@ -184,25 +192,30 @@ function Own({ still, at }: Scene) {
           </motion.span>
         ))}
       </div>
-      <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-inset border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900">
-        <motion.span
-          className="h-6 w-6 rounded-md bg-sand-900 dark:bg-sand-50"
-          initial={still ? false : { scale: 0, rotate: -20 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={at(0.9, SPRING)}
-        />
-        <motion.span
-          className="h-2.5 w-3/5 origin-left rounded-full bg-sand-900 dark:bg-sand-50"
-          initial={still ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={at(1.15, { duration: 0.4, ease: EASE })}
-        />
-        <motion.span
-          className="h-0.5 w-1/4 origin-left rounded-full bg-sand-600"
-          initial={still ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={at(1.4, { duration: 0.4, ease: EASE })}
-        />
+      <div className="flex h-full items-center justify-center gap-3">
+        {LOOKS.map((l, i) => (
+          <motion.div
+            key={i}
+            className={`relative flex aspect-[9/16] h-full max-h-52 flex-col items-center justify-center gap-2 rounded-inset border ${l.frame}`}
+            initial={still ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={at(1 + i * 0.35, SPRING)}
+          >
+            <span className={`absolute left-2 top-1.5 font-mono text-[11px] ${l.ink}`}>{i + 1}</span>
+            <motion.span
+              className={`h-6 w-6 rounded-md ${l.fill}`}
+              initial={still ? false : { scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={at(1.3 + i * 0.35, SPRING)}
+            />
+            <motion.span
+              className={`h-2.5 w-3/5 origin-left rounded-full ${l.fill}`}
+              initial={still ? false : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={at(1.55 + i * 0.35, { duration: 0.4, ease: EASE })}
+            />
+          </motion.div>
+        ))}
       </div>
     </div>
   )
@@ -257,7 +270,7 @@ export function WorkWays() {
         ))}
       </ol>
       <p className="mt-6 text-center text-[15px] text-sand-600 dark:text-sand-400">
-        You can mix them. After that it is the same for everyone: a draft, your changes, the final video.
+        You can mix them. After that it is the same for everyone: two pictures, a draft, your changes, the final video.
       </p>
     </>
   )

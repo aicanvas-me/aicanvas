@@ -6,7 +6,8 @@ import { useMedia } from '../home/useMedia'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Check } from '@/app/_icons/icons/check'
 import { LoaderCircle } from '@/app/_icons/icons/loader-circle'
-import { TILE_FILMS, YOU_AVATAR } from './_lib/media'
+import { DRAFT_NOONISH, IDEAS_NOONISH, YOU_AVATAR } from './_lib/media'
+import { StyleSheet, TwoPictures } from './Choices'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 const HOLD_MS = 6000
@@ -21,7 +22,6 @@ const AVATAR =
 const MARK_SIZE = 'clamp(4rem, 26cqw, 22rem)'
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")"
-const DRAFT = TILE_FILMS.find((f) => f.id === 'hero-loop')!
 
 // A task row: a spinner while it works, a check once `after` seconds have passed.
 function Task({ label, detail, after, still }: { label: string; detail?: ReactNode; after: number; still: boolean }) {
@@ -72,39 +72,47 @@ type Line = { at: number; who: 'you' | 'agent'; body: (still: boolean) => ReactN
 
 // One conversation, timed in seconds from the first message.
 const LINES: Line[] = [
-  { at: 0.3, who: 'you', body: () => <>Use the AI Canvas Video skill. Make a video for this project.</> },
+  { at: 0.3, who: 'you', body: () => <>Use the AI Canvas Video skill. Make a video for a SaaS concept.</> },
   {
     at: 1.4,
     who: 'agent',
-    body: (still) => <Task still={still} after={1.4} label="Reading your project" detail="a receipts app for restaurants, 1,200 of them use it" />,
-  },
-  {
-    at: 3.4,
-    who: 'agent',
     body: () => (
-      <div className="space-y-2">
-        <Text>Three ideas. I would make the first.</Text>
-        <ol className={`space-y-1.5 ${MONO} ${DIM}`}>
-          <li>1. <span className={INK}>The tally.</span> A crumpled receipt snaps straight and becomes a tally mark. We pull back: 1,200 of them cover the kitchen wall.</li>
-          <li>2. <span className={INK}>The rail.</span> Receipts race along the steel rail above the counter, and the month adds itself up.</li>
-          <li>3. <span className={INK}>The journey.</span> One receipt, from the fish delivery to an apron pocket to the phone that saves it.</li>
-        </ol>
-        <Text>Say a number, mix them, or &quot;you pick&quot;.</Text>
+      <div className="max-w-md space-y-2">
+        <Text>Which style feels right for your video?</Text>
+        <StyleSheet />
+        <Text>Say a number, or &quot;surprise me&quot;.</Text>
       </div>
     ),
   },
-  { at: 7.4, who: 'you', body: () => <>The first one.</> },
-  { at: 8.4, who: 'agent', body: (still) => <Progress still={still} seconds={2.2} label="Building the video and checking its frames" /> },
+  { at: 5, who: 'you', body: () => <>3</> },
   {
-    at: 11,
+    at: 6,
+    who: 'agent',
+    body: (still) => <Task still={still} after={2} label="Poster it is. I'm making your two pictures now." detail="noonish, a made-up app that finds the hour everyone shares" />,
+  },
+  {
+    at: 8.6,
+    who: 'agent',
+    body: () => (
+      <div className="max-w-lg space-y-2">
+        <Text>Which one feels right? No video is made yet.</Text>
+        <TwoPictures ideas={IDEAS_NOONISH} />
+        <Text>I would make 1. Say 1 or 2, or tell me what to change.</Text>
+      </div>
+    ),
+  },
+  { at: 13.6, who: 'you', body: () => <>1, the overprint.</> },
+  { at: 14.6, who: 'agent', body: (still) => <Progress still={still} seconds={2.2} label="Building the video and checking its frames" /> },
+  {
+    at: 17.2,
     who: 'agent',
     body: (still) => (
       <div className="space-y-2.5">
-        <Text>Your draft is ready. Take a look.</Text>
+        <Text>Here is your draft. Tell me what to change, or say yes and I&apos;ll make the final in HD or 4K.</Text>
         <div className="relative max-w-sm overflow-hidden rounded-inset border border-sand-200 bg-sand-950 dark:border-sand-800">
           <video
-            src={DRAFT.src}
-            poster={DRAFT.poster}
+            src={DRAFT_NOONISH.src}
+            poster={DRAFT_NOONISH.poster}
             muted
             playsInline
             loop
@@ -119,12 +127,12 @@ const LINES: Line[] = [
       </div>
     ),
   },
-  { at: 14.6, who: 'you', body: () => <>Love it. Hold the 1,200 a little longer, then render it in 4K.</> },
-  { at: 15.8, who: 'agent', body: (still) => <Progress still={still} seconds={2.4} label="Changing the ending, then rendering 4K at 60 fps" /> },
+  { at: 25, who: 'you', body: () => <>Yes, in 4K.</> },
+  { at: 26, who: 'agent', body: (still) => <Progress still={still} seconds={2.4} label="Rendering 4K at 60 fps" /> },
   {
-    at: 18.6,
+    at: 28.8,
     who: 'agent',
-    body: (still) => <Task still={still} after={0} label="the-tally-4k.mp4" detail="3840x2160 · 60 fps · on your computer" />,
+    body: (still) => <Task still={still} after={0} label="noonish-4k.mp4" detail="3840x2160 · 60 fps · on your computer" />,
   },
 ]
 const END = LINES[LINES.length - 1].at

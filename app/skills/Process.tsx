@@ -5,8 +5,9 @@ import { useMedia } from '../home/useMedia'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Check } from '@/app/_icons/icons/check'
-import { YOU_AVATAR } from './_lib/media'
+import { IDEAS_TALLYROOM, YOU_AVATAR } from './_lib/media'
 import { VIDEO } from './_lib/entries'
+import { StyleSheet, TwoPictures } from './Choices'
 
 const STEP_MS = 3800
 const LAST_STEP_MS = 5800
@@ -87,92 +88,75 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
     case 0:
       return (
         <div className="space-y-4">
-          <You cue={cue} delay={0}>Make a launch video for our invoice app. The site is example.com. What matters most: clients pay without being chased.</You>
+          <You cue={cue} delay={0}>Make a video for the top of our website. We make a receipts app for restaurants. The site is example.com.</You>
           <Agent cue={cue} delay={0.7}>
-            <Line cue={cue} delay={0.8} className={DIM}>reading example.com, the repo and the README</Line>
-            <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
-              <Field cue={cue} delay={1.2} label="the claim">
-                <span className={`${MONO} ${INK}`}>&quot;the invoice that gets itself paid&quot;</span>
-              </Field>
-              <Field cue={cue} delay={1.5} label="colours">
-                <span className="flex gap-1.5">
-                  {['bg-sand-900 dark:bg-sand-50', 'bg-sand-600', 'bg-sand-300 dark:bg-sand-700', 'border border-sand-300 bg-sand-100 dark:border-sand-700 dark:bg-sand-900'].map((c) => (
-                    <span key={c} className={`h-4 w-4 rounded-full ${c}`} />
-                  ))}
-                </span>
-              </Field>
-              <Field cue={cue} delay={1.8} label="type">
-                <span className={INK}>
-                  <span className="text-lg font-extrabold leading-none">Aa</span>
-                  <span className={`${MONO} ml-2`}>Inter, 800 and 400</span>
-                </span>
-              </Field>
-              <Field cue={cue} delay={2.1} label="to show">
-                <span className="flex flex-wrap gap-1.5">
-                  {['inbox', 'invoice', 'paid'].map((x) => (
-                    <span key={x} className={`${MONO} rounded-chip border border-sand-200 px-2 dark:border-sand-800 ${INK}`}>{x}</span>
-                  ))}
-                </span>
-              </Field>
-            </div>
-            <Line cue={cue} delay={2.5} className={INK}>
-              {OK}only real words and numbers, nothing invented
-            </Line>
+            <Line cue={cue} delay={0.8} className={INK}>Which style feels right for your video?</Line>
+            <motion.div {...cue(1.1)}>
+              <StyleSheet />
+            </motion.div>
           </Agent>
+          <You cue={cue} delay={2.3}>surprise me</You>
         </div>
       )
     case 1:
       return (
-        <div className="space-y-4">
-          <Agent cue={cue} delay={0}>
-            <Line cue={cue} delay={0.05} className={INK}>Three ideas. I would make the second.</Line>
-            <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-              {[
-                ['1', 'A desk of unpaid invoices. One stands up and walks to the client.'],
-                ['2', 'One invoice, one take: it travels from sent to paid and never stops.'],
-                ['3', 'A month as a calendar wall. Every paid day lights up.'],
-              ].map(([n, d], i) => (
-                <Field key={n} cue={cue} delay={0.25 + i * 0.3} label={n}>
-                  <span className={`${MONO} ${INK}`}>{d}</span>
-                </Field>
-              ))}
-            </div>
-            <Line cue={cue} delay={1.2} className={DIM}>16:9, 15 s, sound effects, colours from your site</Line>
-          </Agent>
-          <You cue={cue} delay={1.8}>2</You>
-        </div>
+        <Agent cue={cue} delay={0}>
+          <Line cue={cue} delay={0.05} className={DIM}>reading example.com, the repo and the README</Line>
+          <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
+            <Field cue={cue} delay={0.4} label="the number">
+              <span className={`${MONO} ${INK}`}>1,200 restaurants</span>
+            </Field>
+            <Field cue={cue} delay={0.7} label="colours">
+              <span className="flex gap-1.5">
+                {['#0E3B2C', '#F4ECDB'].map((c) => (
+                  <span key={c} className="h-4 w-4 rounded-full ring-1 ring-sand-300 dark:ring-sand-700" style={{ background: c }} />
+                ))}
+              </span>
+            </Field>
+            <Field cue={cue} delay={1} label="to show">
+              <span className="flex flex-wrap gap-1.5">
+                {['photo', 'sorted', 'added up'].map((x) => (
+                  <span key={x} className={`${MONO} rounded-chip border border-sand-200 px-2 dark:border-sand-800 ${INK}`}>{x}</span>
+                ))}
+              </span>
+            </Field>
+          </div>
+          <Line cue={cue} delay={1.5} className={INK}>
+            {OK}only real words and numbers, nothing invented
+          </Line>
+        </Agent>
       )
     case 2:
       return (
-        <Agent cue={cue} delay={0}>
-          <Line cue={cue} delay={0.05} className={DIM}>treatment.md</Line>
-          <Line cue={cue} delay={0.25} className={INK}>idea: one invoice travels from sent to paid in one take</Line>
-          {[
-            ['0.0 s', 'the invoice leaves the desk, already moving'],
-            ['2.5 s', 'through the inbox, the camera follows'],
-            ['6.0 s', 'the client presses pay, up close'],
-            ['11.0 s', 'paid, and the claim in giant type'],
-          ].map(([t, b], i) => (
-            <Line key={t} cue={cue} delay={0.6 + i * 0.15}>
-              <span className={`inline-block w-14 ${DIM}`}>{t}</span>
-              <span className={INK}>{b}</span>
-            </Line>
-          ))}
-        </Agent>
+        <div className="space-y-4">
+          <Agent cue={cue} delay={0}>
+            <Line cue={cue} delay={0.05} className={INK}>Which one feels right? No video is made yet.</Line>
+            <motion.div {...cue(0.3)}>
+              <TwoPictures ideas={IDEAS_TALLYROOM} />
+            </motion.div>
+            <Line cue={cue} delay={0.9} className={DIM}>wide, no sound, in your colours</Line>
+          </Agent>
+          <You cue={cue} delay={1.8}>1</You>
+        </div>
       )
     case 3:
       return (
         <Agent cue={cue} delay={0}>
-          <Line cue={cue} delay={0.05} className={DIM}>film.js</Line>
-          <div className="grid grid-cols-3 gap-2">
-            {['client pays', 'inbox', 'desk'].map((x, i) => (
-              <motion.div key={x} className="rounded-inset border border-sand-200 p-2 dark:border-sand-800" {...cue(0.3 + i * 0.25)}>
-                <p className={`${MONO} ${DIM}`}>{i ? 'next' : 'first'}</p>
-                <p className={`${MONO} ${INK}`}>{x}</p>
-              </motion.div>
-            ))}
-          </div>
-          <Line cue={cue} delay={1.3} className={DIM}>looking at the hardest shot before building the rest</Line>
+          <Line cue={cue} delay={0.05} className={DIM}>treatment.md</Line>
+          <Line cue={cue} delay={0.25} className={INK}>idea: every receipt snaps straight into one tally mark</Line>
+          {[
+            ['0.0 s', 'crumpled receipts, the phone locks on'],
+            ['2.7 s', 'four upright, the fifth across: a tally'],
+            ['8.6 s', 'one slip prints the month and its total'],
+            ['11.7 s', '1,200 slips, one for every restaurant'],
+          ].map(([t, b], i) => (
+            <Line key={t} cue={cue} delay={0.5 + i * 0.15}>
+              <span className={`inline-block w-14 ${DIM}`}>{t}</span>
+              <span className={INK}>{b}</span>
+            </Line>
+          ))}
+          <Line cue={cue} delay={1.5} className={DIM}>film.js</Line>
+          <Line cue={cue} delay={1.7} className={INK}>your picture is shot one, then the hardest: the 1,200</Line>
         </Agent>
       )
     case 4:
@@ -200,15 +184,15 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
           <Agent cue={cue} delay={0}>
             <Bar cue={cue} delay={0.1} seconds={0.9} label="draft · 960x540 · low res" />
           </Agent>
-          <You cue={cue} delay={1.2}>make the title bigger</You>
+          <You cue={cue} delay={1.2}>hold the 1,200 a little longer</You>
           <Agent cue={cue} delay={1.7}>
-            <Bar cue={cue} delay={1.8} seconds={0.6} label="draft 2 · title bigger" />
+            <Bar cue={cue} delay={1.8} seconds={0.6} label="draft 2 · longer hold" />
           </Agent>
-          <You cue={cue} delay={2.7}>yes</You>
+          <You cue={cue} delay={2.7}>yes, in 4K</You>
           <Agent cue={cue} delay={3.1}>
             <Bar cue={cue} delay={3.2} seconds={1.3} label="4k · 3840x2160 · 60 fps" />
             <Line cue={cue} delay={4.6} className={INK}>
-              {OK}video.mp4
+              {OK}the-tally-4k.mp4
             </Line>
           </Agent>
         </div>
