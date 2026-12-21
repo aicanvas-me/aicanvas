@@ -237,7 +237,7 @@ export default function SkillsPage() {
             id="skills-films"
             eyebrow="Made with the skill"
             title="See one you love? Use its style."
-            sub="Press the button on a film and paste the text to your agent. You get two pictures for your product in that style. An AI agent wrote every film here in code."
+            sub={`An AI agent wrote every film here in code, and all ${TILE_FILMS.length} ship inside the skill with their code and their plan. Press Use this style on one to start from it.`}
           />
           {talls.map((tall, t) => (
             <div
@@ -286,7 +286,7 @@ export default function SkillsPage() {
             id="skills-conversation"
             eyebrow="An example"
             title="From one sentence to a finished video"
-            sub="The whole conversation: you ask, pick a style, pick a picture, see a draft, and get the final file."
+            sub="One line about a made-up app. The two pictures and the film are from a real run: the film is SaaS launch, on this page."
           />
           <Conversation />
         </section>
@@ -305,6 +305,7 @@ export default function SkillsPage() {
                   <FilmTile
                     src={HERO_FILM.mobile}
                     label={c.title}
+                    chip="From the showreel"
                     clip={c.clip}
                     framed={false}
                     className="aspect-video"
@@ -361,7 +362,7 @@ export default function SkillsPage() {
         </section>
 
         <section aria-labelledby="skills-faq" className="mx-auto mt-20 max-w-4xl sm:mt-32">
-          <SectionHead id="skills-faq" eyebrow="Questions" title="Skills and plugins, explained" />
+          <SectionHead id="skills-faq" eyebrow="Questions" title="AI Canvas Video, explained" />
           <div className="mt-8">
             <FaqRows items={SKILLS_FAQ} idPrefix="skills-faq-row" />
           </div>

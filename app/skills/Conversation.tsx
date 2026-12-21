@@ -122,7 +122,7 @@ const LINES: Line[] = [
             className="aspect-video w-full object-cover"
           />
           <span className="absolute bottom-2 left-2 rounded-chip bg-sand-950/60 px-2 py-0.5 font-mono text-[11px] text-sand-50/80">
-            draft · half size · 30 fps
+            draft · 960x540 · 30 fps
           </span>
         </div>
       </div>

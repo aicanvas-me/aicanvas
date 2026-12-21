@@ -72,6 +72,6 @@ export const TILE_FILMS = [
 
 const poster = (id: string) => TILE_FILMS.find((f) => f.id === id)!.poster
 export const IDEAS_TALLYROOM = [
-  { picture: poster('hero-loop'), name: 'The tally', line: 'A crumpled receipt snaps straight, and the camera pulls back to 1,200 of them on a kitchen wall.' },
+  { picture: poster('hero-loop'), name: 'The tally', line: 'A crumpled receipt snaps straight, and the camera pulls back to 1,200 of them on old kitchen tiles.' },
   { picture: poster('website-loop'), name: 'The endless receipt', line: 'One long strip of paper runs past, a whole month in one slow move.' },
 ]

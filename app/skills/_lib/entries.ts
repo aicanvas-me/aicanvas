@@ -32,7 +32,7 @@ export const VIDEO: SkillEntry = {
   status: 'live',
   featured: true,
   hook: 'Describe it. Your agent makes the video.',
-  body: 'Motion-graphics videos, written in code by your AI agent. Ask for a launch video, a product promo, an app demo, a reel or a looping video for your website. You pick a style and one of two pictures. Your agent writes one film.js, checks its own frames and renders an mp4 on your machine, up to 4K at 60 fps.',
+  body: 'Motion-graphics videos, written in code by your AI agent. Ask for a launch video, a product promo, an app demo, a reel or a looping video for your website. Your agent writes one film.js, checks its own frames and renders an mp4 on your machine.',
   // The skill's own path (SKILL.md, The path), in order.
   points: [
     {
@@ -48,8 +48,8 @@ export const VIDEO: SkillEntry = {
       body: 'Two ideas on one sheet, one sentence each, with the one it would make. Say 1 or 2, ask for a change, or ask for two new ones. No video is made before you choose.',
     },
     {
-      title: 'Builds the hardest shot first',
-      body: 'It writes a short plan, second by second. The picture you picked becomes the first shot, the hardest shot comes next, and the rest is built around them.',
+      title: 'Plans, then builds the hardest shot',
+      body: 'It writes a short plan, second by second. It starts from the picture you picked, builds the shot the film depends on next and looks at it, then builds the rest.',
     },
     {
       title: 'Reviews its own frames',
@@ -148,7 +148,7 @@ export const REEL_CHAPTERS = [
 export const STYLES = [
   { name: 'Studio', body: 'Your app up close, like a product shoot.', film: 'product-loop' },
   { name: 'Cinematic 3D', body: 'Real objects, real materials, real light.', film: 'tool-launch' },
-  { name: 'Poster', body: 'A beautiful print that comes alive.', film: 'website-loop' },
+  { name: 'Poster', body: 'A beautiful print that comes alive.', film: 'app-story' },
   { name: 'Kinetic', body: 'Big words, bold colour, cut to a beat.', film: 'fashion-drop' },
 ].map((s, i) => ({
   ...s,
@@ -295,7 +295,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Which formats can it render?',
-    a: 'An mp4 in 16:9, 9:16, 1:1 or 4:5. Your agent first renders a half-size draft for you to check, then the final in 1080p or 4K at 60 fps, with real motion blur.',
+    a: 'An mp4 in 16:9, 9:16, 1:1 or 4:5. Your agent first renders a half-size draft for you to check, then the final in HD or 4K at 60 fps, with real motion blur.',
   },
   {
     q: 'Does it use AI-generated footage?',
@@ -316,7 +316,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Do my files leave my machine?',
-    a: 'It renders on your machine and offline: the page loads local files only and blocks any web request. The one download is the Google Fonts a video uses, the first time it renders. Your agent sends what it reads to its own model provider, as it does for any task.',
+    a: 'It renders on your machine and offline: the page loads local files only and blocks any web request. While it makes a video it fetches two things, and only a name goes out, never a file: the Google Fonts a video uses, the first time it renders, and sound effects from Openverse when you ask for sound. Your agent sends what it reads to its own model provider, as it does for any task.',
   },
   {
     q: 'How do I update it?',

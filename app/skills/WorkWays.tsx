@@ -270,7 +270,7 @@ export function WorkWays() {
         ))}
       </ol>
       <p className="mt-6 text-center text-[15px] text-sand-600 dark:text-sand-400">
-        You can mix them. After that it is the same for everyone: two pictures, a draft, your changes, the final video.
+        You can mix them. Unless you say otherwise, the video is wide, about 15 seconds long and silent.
       </p>
     </>
   )

@@ -156,7 +156,7 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
             </Line>
           ))}
           <Line cue={cue} delay={1.5} className={DIM}>film.js</Line>
-          <Line cue={cue} delay={1.7} className={INK}>your picture is shot one, then the hardest: the 1,200</Line>
+          <Line cue={cue} delay={1.7} className={INK}>starts from your picture, then the hardest shot: the 1,200</Line>
         </Agent>
       )
     case 4:
@@ -182,7 +182,7 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
       return (
         <div className="space-y-3">
           <Agent cue={cue} delay={0}>
-            <Bar cue={cue} delay={0.1} seconds={0.9} label="draft · 960x540 · low res" />
+            <Bar cue={cue} delay={0.1} seconds={0.9} label="draft · 960x540 · 30 fps" />
           </Agent>
           <You cue={cue} delay={1.2}>hold the 1,200 a little longer</You>
           <Agent cue={cue} delay={1.7}>
