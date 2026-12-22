@@ -12,9 +12,6 @@ export const HERO_FILM = {
   poster: at('launch-film-poster.jpg'),
 }
 
-// The reel whose chapters loop in the craft cards.
-export const SHOWREEL = at('showreel-540.mp4')
-
 // The icons skill's film is its own set.
 const ICONS_MEDIA_BASE = `${R2}/icons/v1`
 

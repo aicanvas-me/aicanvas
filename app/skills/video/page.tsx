@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { Puzzle } from '@/app/_icons/icons/puzzle'
+import { VolumeHigh } from '@/app/_icons/icons/volume-high'
 import { buttonClasses } from '../../components/buttonClasses'
 import { FaqRows } from '../../components/FaqRows'
 import { CtaBand, PageHero, PageShell, SectionHead } from '../../components/PageKit'
@@ -11,7 +12,7 @@ import { buildBreadcrumbJsonLd, pageMetadata } from '../../lib/page-metadata'
 import { MONTHLY_PRICE } from '../../lib/offer'
 import { faqJsonLd } from '../../lib/faq'
 import { CRAFTS, ENTRIES, HERO_LENGTH, SKILLS_FAQ, STYLES } from '../_lib/entries'
-import { HERO_FILM, SHOWREEL, TILE_FILMS } from '../_lib/media'
+import { HERO_FILM, TILE_FILMS } from '../_lib/media'
 import { FilmStage } from '../FilmStage'
 import { FilmTile } from '../FilmTile'
 import { FilmWall } from '../FilmWall'
@@ -127,7 +128,9 @@ export default function SkillsPage() {
         >
           <StageLight />
           <div className="relative">
-            <FilmStage />
+            <div id="film" className="scroll-mt-24">
+              <FilmStage />
+            </div>
 
             <Reveal y={12} className="mt-8 grid grid-cols-2 gap-y-6 sm:mt-10 sm:grid-cols-4">
               {SPECS.map((s) => (
@@ -257,42 +260,36 @@ export default function SkillsPage() {
             id="skills-craft"
             eyebrow="Inside the skill"
             title="Your agent learns the craft"
-            sub="A workshop of ready-made moves, plus how to find an idea and how to direct it. Your agent opens the ones a video needs, changes them and writes the scenes itself."
+            sub="The skill teaches your agent what makes a film worth watching. It takes what your video needs and builds every scene new."
           />
           <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {CRAFTS.filter((c) => c.clip).map((c, i) => (
-              <Reveal key={c.title} delay={(i % 2) * 0.08} className="h-full">
-                <article className="flex h-full flex-col overflow-hidden rounded-card border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900">
-                  <FilmTile
-                    src={SHOWREEL}
-                    label={c.title}
-                    chip="From the showreel"
-                    clip={c.clip}
-                    framed={false}
-                    className="aspect-video"
-                  />
-                  <div className="p-5 sm:p-6">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="text-lg font-bold text-sand-900 dark:text-sand-50">{c.title}</h3>
-                      <span className="shrink-0 font-mono text-[11px] tracking-wide text-sand-600 dark:text-sand-400">{c.count}</span>
+            {CRAFTS.map((c, i) => {
+              const film = TILE_FILMS.find((f) => f.id === c.film)!
+              return (
+                <Reveal key={c.title} delay={(i % 2) * 0.08} className="h-full">
+                  <article className="flex h-full flex-col overflow-hidden rounded-card border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900">
+                    <FilmTile src={film.src} label={c.title} chip={null} clip={c.clip} framed={false} className="aspect-video" />
+                    <div className="p-5 sm:p-6">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="text-lg font-bold text-sand-900 dark:text-sand-50">{c.title}</h3>
+                        <span className="shrink-0 font-mono text-[11px] tracking-wide text-sand-600 dark:text-sand-400">{film.label}</span>
+                      </div>
+                      <p className="mt-2 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{c.body}</p>
                     </div>
-                    <p className="mt-2 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{c.body}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+                  </article>
+                </Reveal>
+              )
+            })}
           </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CRAFTS.filter((c) => !c.clip).map((c, i) => (
-              <Reveal key={c.title} delay={(i % 4) * 0.06} className="h-full">
-                <article className="h-full rounded-card border border-sand-200 bg-sand-100 p-5 dark:border-sand-800 dark:bg-sand-900">
-                  <span className="font-mono text-[11px] tracking-wide text-sand-600 dark:text-sand-400">{c.count}</span>
-                  <h3 className="mt-2 text-base font-bold text-sand-900 dark:text-sand-50">{c.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{c.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal className="mt-8">
+            <p className="mx-auto max-w-2xl text-balance text-center text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">
+              <VolumeHigh size={16} aria-hidden className="mr-2 inline align-[-3px]" />
+              Want sound? Your agent makes the effects in code, only for your film.{' '}
+              <a href="#film" className="font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent/70">
+                Hear them in the film at the top
+              </a>
+            </p>
+          </Reveal>
         </section>
 
         <section aria-labelledby="skills-faq" className="mx-auto mt-20 max-w-4xl sm:mt-32">

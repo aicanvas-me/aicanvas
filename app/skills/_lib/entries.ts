@@ -188,77 +188,37 @@ export const WORK_WAYS: WorkWay[] = [
 
 export type Craft = {
   title: string
-  count: string
   body: string
-  // A loop of the matching showreel chapter, in seconds.
-  clip?: { from: number; to: number }
+  // One moment of a film that ships with the skill, in seconds.
+  film: string
+  clip: { from: number; to: number }
 }
 
-// What the skill teaches. Counts are the named moves in references/techniques/*.md.
+// What the skill teaches, each shown by a moment the rest of the page does not dwell on.
 export const CRAFTS: Craft[] = [
   {
-    title: 'Kinetic type',
-    count: '10 moves',
-    body: 'Words that land on the beat: masked rises, one giant word that fills the frame, a strike-through, a word swapped in place, a typewriter with a human rhythm.',
-    clip: { from: 2.2, to: 4.55 },
+    title: 'Materials you could touch',
+    body: 'Dough, paper, glaze and metal, all made in code. Here the dough bakes while you watch.',
+    film: 'brand-film',
+    clip: { from: 4.95, to: 7.75 },
   },
   {
-    title: 'Physics and springs',
-    count: '4 moves',
-    body: 'Real rigid bodies with matter.js: drops that squash and settle, a pile of pills, confetti and sparks under gravity. Springs for anything that should overshoot.',
-    clip: { from: 4.55, to: 7.2 },
+    title: 'Characters that act',
+    body: 'It thinks, its eyes tap faster and faster, and then it jumps with two ideas. You always know what it feels.',
+    film: 'launch-film',
+    clip: { from: 10, to: 15.25 },
   },
   {
-    title: '3D and generative',
-    count: '9 moves',
-    body: 'Lit three.js scenes, chrome and glossy objects, extruded logos, point clouds that morph between forms, flow fields, and shaders with your type inside.',
-    clip: { from: 7.2, to: 9.55 },
+    title: 'Words inside the scene',
+    body: 'The sea pulls back, and the safe hours are written in the sand. Your words become part of the picture.',
+    film: 'app-story',
+    clip: { from: 3.6, to: 8.8 },
   },
   {
-    title: 'Camera',
-    count: '12 moves',
-    body: 'Crane in and out, dive into a tile, whip pan, dolly through layers, orbit a group, fly through a wall of cards, shake on the hit.',
-    clip: { from: 9.55, to: 12.15 },
-  },
-  {
-    title: 'A product on screen',
-    count: '13 moves',
-    body: 'A cursor that travels and presses, spring toggles, counters and odometers, charts that draw, a 3D wall that lands on one card, a macro close-up.',
-  },
-  {
-    title: 'Transitions',
-    count: '8 moves',
-    body: 'Floods from a point, wipes on the beat, a theme flip, hard cuts, colour hits, one thing that stays while the world changes.',
-  },
-  {
-    title: 'Loops',
-    count: '5 ways round',
-    body: 'Videos that end where they began, for the top of a website or a feed, and how to hide the restart.',
-  },
-  {
-    title: 'Stickers and paper',
-    count: '5 moves',
-    body: 'Holographic foil, die cuts, a corner that really peels, a dive through a letter, one word with photographs at depth.',
-  },
-  {
-    title: 'Worlds',
-    count: 'One camera',
-    body: 'A background built from the life of your product, which the product then changes. HTML, canvas and 3D share one camera.',
-  },
-  {
-    title: 'Surfaces',
-    count: 'One window',
-    body: 'Glaze, paper, wood, metal and clay you could touch, lit by one window and seen through a macro lens. They can heat, melt or turn to gold.',
-  },
-  {
-    title: 'Light and finish',
-    count: '5 moves',
-    body: 'Soft stage light, a light sweep across a card, glass panels, a vignette, handheld life on a held shot.',
-  },
-  {
-    title: 'Ideas and direction',
-    count: 'The judgment',
-    body: 'How to find an idea that belongs to your subject only. Pace, colour, type sizes, end cards, and the questions your agent asks of its own frames.',
+    title: 'A camera that travels',
+    body: 'From the tip of a pen to a wall of more than 1,000 icons, in a single take.',
+    film: 'tool-launch',
+    clip: { from: 0.05, to: 6.5 },
   },
 ]
 
