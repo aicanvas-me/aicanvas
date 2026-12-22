@@ -83,7 +83,7 @@ const SKILLS = {
   'aicanvas-video': {
     title: 'AI Canvas Video',
     summary: 'motion-graphics videos in code, rendered to mp4',
-    after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. The skill ships no audio: your agent fetches CC0 sound effects while it builds a video, or uses yours. It needs Node 20+ and ffmpeg.',
+    after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. Sound effects are optional and made in code, so no audio is downloaded. It needs Node 20+ and ffmpeg.',
     path: 'video',
   },
   'aicanvas-icons': {

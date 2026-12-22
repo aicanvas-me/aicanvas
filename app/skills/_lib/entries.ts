@@ -41,7 +41,7 @@ export const VIDEO: SkillEntry = {
     },
     {
       title: 'Reads your subject',
-      body: 'Your agent reads your site, app or repo for the real words, the real numbers and how your product looks. It never invents a feature, a number or a customer.',
+      body: 'Your agent reads your site, app or repo for the real words, the real numbers and how your product looks. The skill tells it never to invent a feature, a number or a customer.',
     },
     {
       title: 'Makes two pictures',
@@ -225,7 +225,7 @@ export const CRAFTS: Craft[] = [
 export const SKILLS_FAQ: FaqRow[] = [
   {
     q: 'What is an agent skill?',
-    a: 'A skill is a folder with a SKILL.md file that teaches an AI agent how to do one job. AI Canvas Video follows the open Agent Skills format, so it loads in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents that read SKILL.md. The install command sets it up for Claude Code and Codex.',
+    a: 'A skill is a folder with a SKILL.md file that teaches an AI agent how to do one job. AI Canvas Video is made for Claude Code and Codex, and the install command sets it up for both. It follows the open Agent Skills format, so other agents that read SKILL.md, such as Cursor, Gemini CLI and GitHub Copilot, can load it too.',
   },
   {
     q: 'Who can install AI Canvas Video?',
@@ -275,7 +275,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Do my files leave my machine?',
-    a: 'It renders on your machine and offline: the page loads local files only and blocks any web request. While it makes a video it fetches one thing, and only a name goes out, never a file: the Google Fonts a video uses, the first time it renders. Your agent sends what it reads to its own model provider, as it does for any task.',
+    a: 'It renders on your machine and offline: a video loads local files only, and any web request in it is blocked. The skill itself goes online for two things: it downloads the Google Fonts a video uses, and it opens a web page you point it to, to see how it looks. Neither sends your files anywhere. Your agent sends what it reads to its own model provider, as it does for any task.',
   },
   {
     q: 'How do I update it?',
@@ -283,7 +283,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'What happens to it if I cancel Premium?',
-    a: 'The versions you installed keep working, and you keep the right to use every video you made. You stop receiving updates and new skills.',
+    a: 'The versions you installed keep working, and we claim no rights in the videos you made, so you can go on using them. You stop receiving updates and new skills.',
     links: [{ label: 'Premium License', href: '/premium-license' }],
   },
 ]

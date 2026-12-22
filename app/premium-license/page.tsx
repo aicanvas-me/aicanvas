@@ -458,7 +458,8 @@ export default function PremiumLicensePage() {
             <strong className={STRONG}>12.3</strong>{' '}
             You may change an Installed Skill for your own use, including the
             films you or your agent write with it. You may use parts of the
-            example films that come with AI Canvas Video in the videos you make.
+            example films that come with AI Canvas Video, their code and their
+            pictures, in the videos you make, but not our names and logos.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.4</strong>{' '}
