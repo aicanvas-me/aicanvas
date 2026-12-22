@@ -54,7 +54,7 @@ const SKILLS: Skill[] = [
     points: [
       'Pick a style, pick one of two pictures, then check a draft.',
       'Real motion blur, physics and 3D.',
-      'Up to 4K at 60 fps, with sound effects if you ask.',
+      'Up to 4K at 60 fps, with sound effects if you want them.',
     ],
   },
 ]

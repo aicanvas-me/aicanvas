@@ -57,7 +57,7 @@ export const VIDEO: SkillEntry = {
     },
     {
       title: 'Sends a draft, then the final',
-      body: 'First a half-size draft, made fast so you can check it. Ask for changes as often as you like. Only after your yes does it render the final in HD or 4K at 60 fps.',
+      body: 'First a half-size draft, made fast so you can check it. Ask for changes as often as you like, and say if you want sound effects. Only after your yes does it render the final in HD or 4K at 60 fps.',
     },
   ],
   worksWith: ['Claude Code', 'Codex'],
@@ -302,7 +302,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Does it add music?',
-    a: 'No. Videos are silent unless you ask for sound, and sound is effects only. Your agent makes them in code for your video, so there are no recordings to license and nobody to credit. You can also use your own, and lay your own music under it in any editor.',
+    a: 'No, only sound effects. When the draft is ready, your agent asks if you want them, and makes them in code for your video, so there are no recordings to license and nobody to credit. You can also use your own, and lay your own music under it in any editor.',
   },
   {
     q: 'Can I change a video after it renders?',
