@@ -186,7 +186,7 @@ export default function SkillsPage() {
             id="skills-styles"
             eyebrow="Five styles"
             title="Which style feels right?"
-            sub="It is the first thing your agent asks, with five pictures. Answer with a number. The style sets the look, and the idea is always new."
+            sub="Your agent asks with five pictures. Answer with a number. The style sets the look, and the idea is always new."
           />
           <ol className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-5">
             {STYLES.map((s, i) => (
@@ -212,7 +212,7 @@ export default function SkillsPage() {
             id="skills-process"
             eyebrow="The process"
             title="Pick a style, pick a picture, get a draft"
-            sub="Six steps, in the same order every time. You decide four things: the style, what the video shows, the picture, and whether the draft is good."
+            sub="Six steps, in the same order every time. You decide four things: what the video shows, the style, the picture, and whether the draft is good."
           />
           <Process />
         </section>

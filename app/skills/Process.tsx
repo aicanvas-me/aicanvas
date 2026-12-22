@@ -89,17 +89,17 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
       return (
         <div className="space-y-4">
           <You cue={cue} delay={0}>Make a video for the top of our website. The site is example.com.</You>
-          <Agent cue={cue} delay={0.7}>
-            <Line cue={cue} delay={0.8} className={INK}>Which style feels right for your video?</Line>
-            <motion.div {...cue(1.1)}>
+          <Agent cue={cue} delay={0.5}>
+            <Line cue={cue} delay={0.55} className={INK}>What should this video show?</Line>
+          </Agent>
+          <You cue={cue} delay={1.1}>how our app adds up a month of receipts</You>
+          <Agent cue={cue} delay={1.6}>
+            <Line cue={cue} delay={1.65} className={INK}>Which style feels right? And how do you want it?</Line>
+            <motion.div {...cue(1.8)}>
               <StyleSheet />
             </motion.div>
           </Agent>
-          <You cue={cue} delay={1.8}>surprise me</You>
-          <Agent cue={cue} delay={2.2}>
-            <Line cue={cue} delay={2.25} className={INK}>What should this video show?</Line>
-          </Agent>
-          <You cue={cue} delay={2.8}>how our app adds up a month of receipts</You>
+          <You cue={cue} delay={2.7}>surprise me, widescreen</You>
         </div>
       )
     case 1:
@@ -138,7 +138,7 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
             <motion.div {...cue(0.3)}>
               <TwoPictures ideas={IDEAS_TALLYROOM} />
             </motion.div>
-            <Line cue={cue} delay={0.9} className={DIM}>wide, no sound, in your colours</Line>
+            <Line cue={cue} delay={0.9} className={DIM}>widescreen, about 15 seconds, in your colours</Line>
           </Agent>
           <You cue={cue} delay={1.8}>1</You>
         </div>

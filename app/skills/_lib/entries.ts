@@ -37,7 +37,7 @@ export const VIDEO: SkillEntry = {
   points: [
     {
       title: 'Asks what you want',
-      body: 'Which style feels right, with five pictures. Then what the video should show: your website, a product, a service or one component. What you already said, it does not ask again.',
+      body: 'First, what the video should show: your website, a product, a service or one component. Then which style, with five pictures, and how you want it: widescreen or portrait, and how long.',
     },
     {
       title: 'Reads your subject',
@@ -163,7 +163,7 @@ export const WORK_WAYS: WorkWay[] = [
   {
     id: 'ideas',
     title: 'I have no idea',
-    body: 'You do not need one. Pick one of five styles, or say "surprise me". When your agent asks what the video should show, name it or say "you choose". You get two pictures, each with a different idea for it.',
+    body: 'You do not need one. When your agent asks what the video should show, name it or say "you choose". Pick one of five styles, or say "surprise me". You get two pictures, each with a different idea.',
     example: 'Use the AI Canvas Video skill. Make a video for this project.',
   },
   {
