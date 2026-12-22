@@ -302,7 +302,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Does it add music?',
-    a: 'No. Videos are silent unless you ask for sound, and sound is effects only. The skill ships no audio files: your agent fetches CC0 effects from Openverse while it builds the video, or uses your own. You can lay your own music under it in any editor.',
+    a: 'No. Videos are silent unless you ask for sound, and sound is effects only. Your agent makes them in code for your video, so there are no recordings to license and nobody to credit. You can also use your own, and lay your own music under it in any editor.',
   },
   {
     q: 'Can I change a video after it renders?',
@@ -315,7 +315,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Do my files leave my machine?',
-    a: 'It renders on your machine and offline: the page loads local files only and blocks any web request. While it makes a video it fetches two things, and only a name goes out, never a file: the Google Fonts a video uses, the first time it renders, and sound effects from Openverse when you ask for sound. Your agent sends what it reads to its own model provider, as it does for any task.',
+    a: 'It renders on your machine and offline: the page loads local files only and blocks any web request. While it makes a video it fetches one thing, and only a name goes out, never a file: the Google Fonts a video uses, the first time it renders. Your agent sends what it reads to its own model provider, as it does for any task.',
   },
   {
     q: 'How do I update it?',
