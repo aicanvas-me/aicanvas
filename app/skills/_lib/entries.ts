@@ -36,8 +36,8 @@ export const VIDEO: SkillEntry = {
   // The skill's own path (SKILL.md, The path), in order.
   points: [
     {
-      title: 'Asks which style',
-      body: 'Five pictures and one question: which style feels right? Answer with a number or "surprise me". If you already said how it should look, your agent skips this and starts.',
+      title: 'Asks what you want',
+      body: 'Which style feels right, with five pictures. Then what the video should show: your website, a product, a service or one component. What you already said, it does not ask again.',
     },
     {
       title: 'Reads your subject',
@@ -158,12 +158,12 @@ export const STYLES = [
 
 export type WorkWay = { id: 'ideas' | 'loved' | 'reference' | 'own'; title: string; body: string; example: string }
 
-// The ways a person starts (SKILL.md, step 4: what they bring decides the two pictures).
+// The ways a person starts (SKILL.md, step 5: what they bring decides the two pictures).
 export const WORK_WAYS: WorkWay[] = [
   {
     id: 'ideas',
     title: 'I have no idea',
-    body: 'You do not need one. Pick one of five styles, or say "surprise me". Your agent reads your project and makes two pictures, each with a different idea for your product.',
+    body: 'You do not need one. Pick one of five styles, or say "surprise me". When your agent asks what the video should show, name it or say "you choose". You get two pictures, each with a different idea for it.',
     example: 'Use the AI Canvas Video skill. Make a video for this project.',
   },
   {

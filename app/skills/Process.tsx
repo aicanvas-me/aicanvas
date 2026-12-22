@@ -88,14 +88,18 @@ function Panel({ step, cue }: { step: number; cue: Cue }) {
     case 0:
       return (
         <div className="space-y-4">
-          <You cue={cue} delay={0}>Make a video for the top of our website. We make a receipts app for restaurants. The site is example.com.</You>
+          <You cue={cue} delay={0}>Make a video for the top of our website. The site is example.com.</You>
           <Agent cue={cue} delay={0.7}>
             <Line cue={cue} delay={0.8} className={INK}>Which style feels right for your video?</Line>
             <motion.div {...cue(1.1)}>
               <StyleSheet />
             </motion.div>
           </Agent>
-          <You cue={cue} delay={2.3}>surprise me</You>
+          <You cue={cue} delay={1.8}>surprise me</You>
+          <Agent cue={cue} delay={2.2}>
+            <Line cue={cue} delay={2.25} className={INK}>What should this video show?</Line>
+          </Agent>
+          <You cue={cue} delay={2.8}>how our app adds up a month of receipts</You>
         </div>
       )
     case 1:

@@ -212,7 +212,7 @@ export default function SkillsPage() {
             id="skills-process"
             eyebrow="The process"
             title="Pick a style, pick a picture, get a draft"
-            sub="Six steps, in the same order every time. You make three easy choices: the style, the picture, and whether the draft is good."
+            sub="Six steps, in the same order every time. You decide four things: the style, what the video shows, the picture, and whether the draft is good."
           />
           <Process />
         </section>
