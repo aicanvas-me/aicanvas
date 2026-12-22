@@ -71,7 +71,7 @@ function Ideas({ still, at }: Scene) {
           </motion.span>
         ))}
       </div>
-      <ol className="grid grid-cols-4 gap-2">
+      <ol className="grid grid-cols-5 gap-2">
         {STYLES.map((s, i) => (
           <motion.li
             key={s.name}

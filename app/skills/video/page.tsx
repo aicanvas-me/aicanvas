@@ -181,15 +181,15 @@ export default function SkillsPage() {
         <section aria-labelledby="skills-styles" className="mx-auto mt-20 max-w-6xl sm:mt-32">
           <SectionHead
             id="skills-styles"
-            eyebrow="Four styles"
+            eyebrow="Five styles"
             title="Which style feels right?"
-            sub="It is the first thing your agent asks, with four pictures. Answer with a number. The style sets the look, and the idea is always new."
+            sub="It is the first thing your agent asks, with five pictures. Answer with a number. The style sets the look, and the idea is always new."
           />
-          <ol className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+          <ol className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-5">
             {STYLES.map((s, i) => (
-              <li key={s.name}>
+              <li key={s.name} className="last:col-span-2 lg:last:col-span-1">
                 <Reveal delay={i * 0.08}>
-                  <FilmTile src={s.film.src} poster={s.film.poster} label={s.name} chip={null} request={s.request} className="aspect-square" />
+                  <FilmTile src={s.film.src} poster={s.film.poster} label={s.name} chip={null} request={s.request} className={i === STYLES.length - 1 ? 'aspect-[2/1] lg:aspect-square' : 'aspect-square'} />
                   <h3 className="mt-4 text-base font-bold text-sand-900 sm:text-lg dark:text-sand-50">
                     <span className="mr-2 font-mono text-xs font-normal text-sand-600 dark:text-sand-400">{i + 1}</span>
                     {s.name}

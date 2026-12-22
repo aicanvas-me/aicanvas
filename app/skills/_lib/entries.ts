@@ -37,7 +37,7 @@ export const VIDEO: SkillEntry = {
   points: [
     {
       title: 'Asks which style',
-      body: 'Four pictures and one question: which style feels right? Answer with a number or "surprise me". If you already said how it should look, your agent skips this and starts.',
+      body: 'Five pictures and one question: which style feels right? Answer with a number or "surprise me". If you already said how it should look, your agent skips this and starts.',
     },
     {
       title: 'Reads your subject',
@@ -142,12 +142,13 @@ export const HERO_CHAPTERS = [
   { label: 'Name', at: 34.8 },
 ]
 
-// The four styles of references/styles.jpg, in its order. `film` is the example that stands for each.
+// The five styles of references/styles.jpg, in its order. `film` is the example that stands for each.
 export const STYLES = [
   { name: 'Studio', body: 'Your app up close, like a product shoot.', film: 'product-loop' },
   { name: 'Cinematic 3D', body: 'Real objects, real materials, real light.', film: 'tool-launch' },
   { name: 'Poster', body: 'A beautiful print that comes alive.', film: 'app-story' },
   { name: 'Kinetic', body: 'Big words, bold colour, cut to a beat.', film: 'fashion-drop' },
+  { name: 'Character', body: 'A 3D character built from scratch. Takes longer.', film: 'launch-film' },
 ].map((s, i) => ({
   ...s,
   picture: STYLE_PICTURES[i],
@@ -162,7 +163,7 @@ export const WORK_WAYS: WorkWay[] = [
   {
     id: 'ideas',
     title: 'I have no idea',
-    body: 'You do not need one. Pick one of four styles, or say "surprise me". Your agent reads your project and makes two pictures, each with a different idea for your product.',
+    body: 'You do not need one. Pick one of five styles, or say "surprise me". Your agent reads your project and makes two pictures, each with a different idea for your product.',
     example: 'Use the AI Canvas Video skill. Make a video for this project.',
   },
   {
@@ -281,7 +282,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'What happened to whoosh?',
-    a: 'AI Canvas Video is whoosh under a new name, with more example films, four styles to pick from, and two pictures to choose between before any video is made. If you have whoosh, run the install command on this page, or your old one: both install AI Canvas Video and remove the old copy, unless you put files of your own in it. The videos you made still render, and the setup you ran is reused.',
+    a: 'AI Canvas Video is whoosh under a new name, with more example films, five styles to pick from, and two pictures to choose between before any video is made. If you have whoosh, run the install command on this page, or your old one: both install AI Canvas Video and remove the old copy, unless you put files of your own in it. The videos you made still render, and the setup you ran is reused.',
   },
   {
     q: 'What is the difference between a skill and a plugin?',

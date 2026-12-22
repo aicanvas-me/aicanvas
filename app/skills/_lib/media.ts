@@ -38,8 +38,8 @@ const tile = (id: string, label: string, love: string, { tall = false, base = V2
   tall,
 })
 
-// The four pictures of the style sheet the skill shows first, in its order.
-export const STYLE_PICTURES = [1, 2, 3, 4].map((n) => at(`style-${n}.jpg`))
+// The five pictures of the style sheet the skill shows first, in its order.
+export const STYLE_PICTURES = [1, 2, 3, 4, 5].map((n) => at(`style-${n}.jpg`))
 
 // The films that ship inside the skill, in page order. `tall` marks a 9:16 film.
 // The first nine are the ones the sections above the wall do not show already.

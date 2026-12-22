@@ -7,10 +7,10 @@ const MONO = 'font-mono text-[11px] leading-snug'
 const DIM = 'text-sand-600 dark:text-sand-400'
 const INK = 'text-sand-900 dark:text-sand-50'
 
-// The style sheet as it lands in the chat: four numbered pictures.
+// The style sheet as it lands in the chat: five numbered pictures.
 export function StyleSheet() {
   return (
-    <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2">
       {STYLES.map((s, i) => (
         <div key={s.name} className="min-w-0">
           <RetryImg src={s.picture} alt="" loading="lazy" className="aspect-square w-full rounded-inset object-cover" />
