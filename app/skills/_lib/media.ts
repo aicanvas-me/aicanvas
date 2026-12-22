@@ -42,6 +42,7 @@ export const STYLE_PICTURES = [1, 2, 3, 4, 5].map((n) => at(`style-${n}.jpg`))
 // The first nine are the ones the sections above the wall do not show already.
 export const TILE_FILMS = [
   tile('brand-film', 'Brand film', 'the brass press stamping words into dough, the oven light that turns it gold, the last cookie that becomes the logo'),
+  tile('design-system', 'Design system', 'the 70 components that turn from dark to light in one wave, the low morning light, the close-ups where every part is a real thing'),
   tile('seasonal-offer', 'Seasonal offer', 'the paper stamps coming through a letterbox, the real 3D hall, the calm winter light'),
   tile('saas-launch', 'SaaS launch', 'the four suns printed in four inks, the colours that mix where they overlap, the dive into the dark sliver'),
   tile('component-loop', 'Component loop', 'the coloured rope behind the dark card and the light that runs along it'),
