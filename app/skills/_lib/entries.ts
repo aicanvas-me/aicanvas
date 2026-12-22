@@ -147,7 +147,7 @@ export const STYLES = [
   { name: 'Studio', body: 'Your app up close, like a product shoot.', film: 'product-loop' },
   { name: 'Cinematic 3D', body: 'Real objects, real materials, real light.', film: 'tool-launch' },
   { name: 'Poster', body: 'A beautiful print that comes alive.', film: 'app-story' },
-  { name: 'Kinetic', body: 'Big words, bold colour, cut to a beat.', film: 'fashion-drop' },
+  { name: 'Kinetic', body: 'Big words, bold colour, cut to a beat.', film: 'social-ad' },
   { name: 'Character', body: 'A 3D character built from scratch. Takes longer.', film: 'launch-film' },
 ].map((s, i) => ({
   ...s,
@@ -175,7 +175,7 @@ export const WORK_WAYS: WorkWay[] = [
   {
     id: 'reference',
     title: 'I have something I like',
-    body: 'Hand it a video file or a website and say what you like about it: the colours, the type, the camera, the pace. It studies still frames, looks closer at the fast moves, and makes two pictures in that style.',
+    body: 'Hand it a video file or a website to learn from, and say what you like about it: the colours, the type, the camera, the pace. It takes those and leaves the rest: the scenes, the idea and the words are made new for your product.',
     example: 'Use the AI Canvas Video skill. Make a video for this project with the camera moves of ~/Downloads/reference.mp4 and the look of our site, example.com.',
   },
   {
@@ -234,11 +234,11 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Do I have to pick a style?',
-    a: 'No. Say "surprise me" and you get two ideas in two different styles. Describe your own look, or hand over a video you like, and your agent follows that. Say "just make it" and it goes straight to a draft, with no pictures first.',
+    a: 'No. Say "surprise me" and you get two ideas in two different styles. Describe your own look, or hand over a video to learn from, and your agent follows that. Say "just make it" and it goes straight to a draft, with no pictures first.',
   },
   {
     q: 'Can it follow a video I like?',
-    a: 'Yes. Give your agent the video file and say what you like about it. It studies still frames from the whole video, looks closer at the fast moves, and can follow the colours, the type, the camera and the pace. It does not hear the sound. If you only have a link, it asks for the file. The idea and the words are always new.',
+    a: 'Yes, to learn from it, not to copy it. Give your agent the video file, one you are allowed to use this way, and say what you like about it. It studies still frames, looks closer at the fast moves, and takes the colours, the type, the camera and the pace. The scenes, the idea and the words are made new for your product. It does not hear the sound.',
   },
   {
     q: 'What happened to whoosh?',
@@ -262,7 +262,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Does it add music?',
-    a: 'No, only sound effects. When the draft is ready, your agent asks if you want them, and makes them in code for your video, so there are no recordings to license and nobody to credit. You can also use your own, and lay your own music under it in any editor.',
+    a: 'No, only sound effects. When the draft is ready, your agent asks if you want them, and makes them in code for your video, so there are no recordings to license and nobody to credit. You can also use your own sounds, and lay music under it in any editor, if you have the rights to them.',
   },
   {
     q: 'Can I change a video after it renders?',
@@ -270,7 +270,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the videos commercially?',
-    a: 'Yes. We claim no rights in what you make with AI Canvas Video. You may use, publish and sell the videos, for yourself or for clients, without credit to us, and you keep that right after your subscription ends. The skill itself may not be shared or resold.',
+    a: 'Yes, as far as our rights go. We claim none in what you make with AI Canvas Video: use, publish and sell the videos, for yourself or for clients, without credit to us, also after your subscription ends. What is in a video is your responsibility, so give your agent only material you have the rights to, and check the video before you publish it. We do not see or check it. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {

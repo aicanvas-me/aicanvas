@@ -203,7 +203,7 @@ export default function SkillsPage() {
             ))}
           </ol>
           <p className="mt-8 text-center text-[15px] text-sand-600 dark:text-sand-400">
-            Or say &quot;surprise me&quot;. Your own look works too: describe it, or hand over a video you like.
+            Or say &quot;surprise me&quot;. Your own look works too: describe it, or hand over a video to learn from.
           </p>
         </section>
 

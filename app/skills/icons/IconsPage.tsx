@@ -95,7 +95,7 @@ const FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the icons commercially?',
-    a: 'Yes. We claim no rights in a new icon you make with the skill. You may use, publish and sell it, for yourself or for clients, and you keep that right after your subscription ends. Icons from the AI Canvas library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
+    a: 'Yes. We claim no rights in a new icon you make with the skill: use, publish and sell it, for yourself or for clients, also after your subscription ends. What you draw is your responsibility, so check that it does not copy somebody else\'s logo or icon. Icons from the AI Canvas library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {

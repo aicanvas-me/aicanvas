@@ -5,7 +5,7 @@ import { PageHero, PageShell } from '../components/PageKit'
 import { LegalArticle } from '../components/LegalArticle'
 
 // ─── /premium-license ─────────────────────────────────────────────────────────
-// The AI Canvas Premium License (a EULA). Versioned v1.2 on its own URL, mirroring
+// The AI Canvas Premium License (a EULA). Versioned v1.3 on its own URL, mirroring
 // the convention used by paid component vendors (Tailwind Plus, CoreUI PRO, MUI).
 // The public Terms (§ 2b, § 4, § 7b) reference this page by link. It governs the
 // proprietary Premium Components, design systems, templates, and agent skills
@@ -26,6 +26,9 @@ const LIST =
 // The term a clause or list item opens with.
 const STRONG = 'font-semibold text-sand-900 dark:text-sand-200'
 
+// Both dates are set on the day this version goes live, never earlier.
+const V1_3 = { from: '2026-12-22', dayBefore: '2026-12-21' }
+
 export default function PremiumLicensePage() {
   return (
     <PageShell>
@@ -36,7 +39,7 @@ export default function PremiumLicensePage() {
         title="AI Canvas Premium License"
         sub={
           <span className="block text-balance">
-            Version 1.2. Effective date: 2026-12-19. This License governs the
+            Version 1.3. Effective date: {V1_3.from}. This License governs the
             AI Canvas Premium Components and, under Section 11, the Line icons.
             It is separate from, and no replacement for, the MIT License that
             covers the free, open-source AI Canvas registry.
@@ -264,7 +267,8 @@ export default function PremiumLicensePage() {
             The Premium Components are licensed, not sold. We and our licensors
             keep all right, title, and interest in and to the Premium Components,
             including all intellectual-property rights. You own the original code
-            you write and the End Products you build. By building them, you do
+            you write and the End Products you build, except for what in them
+            belongs to us or to others. By building them, you do
             not acquire any rights in the underlying Premium Components beyond the
             licence granted here.
           </p>
@@ -340,8 +344,7 @@ export default function PremiumLicensePage() {
           <p className={BODY}>
             Where you are a consumer, your statutory rights for digital products
             under §§ 327 ff. of the German Civil Code (BGB), including the rights
-            to conformity and to updates, apply for the period during which we
-            make the Premium Components available to you under your Subscription.
+            to conformity and to updates, apply for the periods the law sets.
             Nothing in this License limits or excludes those rights.
           </p>
           <p className={BODY}>
@@ -445,15 +448,17 @@ export default function PremiumLicensePage() {
             <strong className={STRONG}>12.2</strong>{' '}
             We claim no rights in what you make with a Skill. Videos, images,
             new icons and other output you make with it are not Premium
-            Components. You may use, publish and sell them, for yourself or
-            for clients, without credit to us, and you keep that right after
-            your Subscription ends. Section 12.7 says what this does not cover
-            for AI Canvas Icons.
+            Components. As far as our rights go, you may use, publish and sell
+            them, for yourself or for clients, without credit to us, and you
+            keep that right after your Subscription ends. Other people&apos;s
+            rights are not ours to give: see Section 12.8. Section 12.7 says
+            what this does not cover for AI Canvas Icons.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.3</strong>{' '}
             You may change an Installed Skill for your own use, including the
-            films you or your agent write with it.
+            films you or your agent write with it. You may use parts of the
+            example films that come with AI Canvas Video in the videos you make.
           </p>
           <p className={BODY}>
             <strong className={STRONG}>12.4</strong>{' '}
@@ -493,18 +498,38 @@ export default function PremiumLicensePage() {
             icon library (Section 4). Library icons you added while your
             Subscription was active stay licensed this way after it ends.
           </p>
+          <p className={BODY}>
+            <strong className={STRONG}>12.8</strong>{' '}
+            Other people&apos;s rights. A Skill is a tool that your own agent
+            uses on your instructions. We do not see, check or clear what you
+            make with it. You choose what you give your agent and what you
+            publish, and you are responsible for having the rights you need for
+            both, for example in films, pictures, music, fonts, logos and
+            designs, and in people&apos;s names and likenesses. You may not use a
+            Skill to infringe someone else&apos;s rights, or to suggest that a
+            person or a company endorses you when they do not. We do not promise
+            that an output is unique, that copyright protects it, or that nobody
+            else has rights in it. This Section does not limit your statutory
+            rights, or our own liability under Sections 8 and 9 for the Skill we
+            supply.
+          </p>
         </section>
 
         {/* ── 13. Versioning ───────────────────────────────────────────── */}
         <section className={SECTION}>
           <h2 className={HEADING}>13. Versioning</h2>
           <p className={BODY}>
-            This is AI Canvas Premium License version 1.2. Compared with version
-            1.1 of 2026-11-10 it adds AI Canvas Icons to the Skills terms
-            (Sections 12.1, 12.5 and 12.7), says that we claim no rights in what
-            you make with a Skill (Section 12.2), and adds Section 12 to the
-            clauses that survive (Section 7.5). Section 12.7 applies to AI
-            Canvas Icons, which is first offered under this version. Compared
+            This is AI Canvas Premium License version 1.3. Compared with version
+            1.2 of 2026-12-19 it says that other people&apos;s rights still apply
+            to what you make, and that you are responsible for them (Sections 6,
+            12.2 and 12.8), lets you use parts of our example films in your
+            videos (Section 12.3), and no longer names a period for your
+            statutory rights: the law sets it (Section 8). Compared with version
+            1.1 of 2026-11-10, version 1.2 added AI Canvas Icons to the Skills
+            terms (Sections 12.1, 12.5 and 12.7), said that we claim no rights
+            in what you make with a Skill (Section 12.2), and added Section 12
+            to the clauses that survive (Section 7.5). Section 12.7 applies to AI
+            Canvas Icons, which was first offered under version 1.2. Compared
             with version 1.0 of 2026-07-01, version 1.1 added Lifetime (Section 2) and the
             Line Icons (Section 11), made a Subscription personal to one developer and
             named more of what counts as a Premium Component (Section 1), added
@@ -517,9 +542,11 @@ export default function PremiumLicensePage() {
             2026-11-10 to 2026-12-18; a Subscription started earlier stays
             under version 1.0 until we have told its holder about version 1.1
             by email with 30 days&apos; notice. Version 1.2 applies to
-            Subscriptions and Lifetime bought from 2026-12-19; one bought
-            earlier stays under the version it had until we have told its
-            holder about version 1.2 by email with 30 days&apos; notice. The version in
+            Subscriptions and Lifetime bought from 2026-12-19 to{' '}
+            {V1_3.dayBefore}. Version 1.3 applies to Subscriptions and Lifetime
+            bought from {V1_3.from}; one bought earlier stays under the version
+            it had until we have told its holder about version 1.3 by email with
+            30 days&apos; notice. The version in
             force for a given Installed Component is the version that applied
             to your Subscription when you installed it. A later
             version will not retroactively reduce the perpetual licence you
