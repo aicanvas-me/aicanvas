@@ -10,8 +10,8 @@ import { SITE_URL } from '../../lib/config'
 import { buildBreadcrumbJsonLd, pageMetadata } from '../../lib/page-metadata'
 import { MONTHLY_PRICE } from '../../lib/offer'
 import { faqJsonLd } from '../../lib/faq'
-import { CRAFTS, ENTRIES, REEL_LENGTH, SKILLS_FAQ, STYLES } from '../_lib/entries'
-import { HERO_FILM, TILE_FILMS } from '../_lib/media'
+import { CRAFTS, ENTRIES, HERO_LENGTH, SKILLS_FAQ, STYLES } from '../_lib/entries'
+import { HERO_FILM, SHOWREEL, TILE_FILMS } from '../_lib/media'
 import { FilmStage } from '../FilmStage'
 import { FilmTile } from '../FilmTile'
 import { FilmWall } from '../FilmWall'
@@ -31,7 +31,7 @@ export const metadata: Metadata = pageMetadata({
   description: DESCRIPTION,
   url: PAGE_URL,
   image: { url: HERO_FILM.poster, width: 960, height: 540 },
-  imageAlt: 'A frame from the AI Canvas Video showreel, a motion-graphics video rendered from code',
+  imageAlt: 'A small metal machine with the keys 1 and 2 for eyes, a frame from the AI Canvas Video launch film',
 })
 
 const FEATURED = ENTRIES.find((e) => e.featured)!
@@ -64,12 +64,12 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
-    name: 'AI Canvas Video showreel',
-    description: 'A motion-graphics video an AI agent wrote in code with AI Canvas Video and rendered to mp4: type, physics, 3D and camera moves.',
+    name: 'AI Canvas Video launch film',
+    description: 'You bring the product, your agent brings the ideas: a small machine gets a cup, shows two ideas for it and winks when you choose one. An AI agent wrote the film in code with AI Canvas Video.',
     thumbnailUrl: HERO_FILM.poster,
     contentUrl: HERO_FILM.desktop,
-    uploadDate: '2026-12-21T09:00:00Z',
-    duration: `PT${REEL_LENGTH}S`,
+    uploadDate: '2026-12-22T09:00:00Z',
+    duration: `PT${HERO_LENGTH}S`,
   },
   buildBreadcrumbJsonLd([
     { name: 'AI Canvas', item: SITE_URL },
@@ -264,7 +264,7 @@ export default function SkillsPage() {
               <Reveal key={c.title} delay={(i % 2) * 0.08} className="h-full">
                 <article className="flex h-full flex-col overflow-hidden rounded-card border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900">
                   <FilmTile
-                    src={HERO_FILM.mobile}
+                    src={SHOWREEL}
                     label={c.title}
                     chip="From the showreel"
                     clip={c.clip}

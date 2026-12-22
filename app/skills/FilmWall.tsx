@@ -44,6 +44,8 @@ export function FilmWall() {
   // The button is gone once pressed, so focus moves to the films it opened.
   useEffect(() => { if (all) more.current?.focus({ preventScroll: true }) }, [all])
   const rest = WIDE.slice(TALLS.length * 2)
+  // Two or four films go in pairs first, so the last row of three is always full.
+  const pairs = [0, 4, 2][rest.length % 3]
   return (
     <div className="mt-10 grid gap-4">
       {TALLS.slice(0, FIRST_ROWS).map((f, t) => <Row key={f.id} t={t} />)}
@@ -55,7 +57,7 @@ export function FilmWall() {
               <Reveal
                 key={f.id}
                 delay={(i % 3) * 0.08}
-                className={`${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'} ${i === rest.length - 1 && rest.length % 2 ? 'sm:col-span-2' : ''}`}
+                className={`${i < pairs ? 'lg:col-span-3' : 'lg:col-span-2'} ${i === rest.length - 1 && rest.length % 2 ? 'sm:col-span-2' : ''}`}
               >
                 <FilmTile src={f.src} poster={f.poster} label={f.label} request={f.request} className="aspect-video" />
               </Reveal>

@@ -7,10 +7,13 @@ const V2 = process.env.NEXT_PUBLIC_SKILL_FILMS || `${R2}/video/v2`
 const at = (file: string) => `${V2}/${file}`
 
 export const HERO_FILM = {
-  desktop: at('showreel-1080.mp4'),
-  mobile: at('showreel-540.mp4'),
-  poster: at('showreel-poster.jpg'),
+  desktop: at('launch-film-1080.mp4'),
+  mobile: at('launch-film-540.mp4'),
+  poster: at('launch-film-poster.jpg'),
 }
+
+// The reel whose chapters loop in the craft cards.
+export const SHOWREEL = at('showreel-540.mp4')
 
 // The icons skill's film is its own set.
 const ICONS_MEDIA_BASE = `${R2}/icons/v1`
@@ -50,6 +53,7 @@ export const TILE_FILMS = [
   tile('component-promo', 'Component promo', 'the dark matte 3D block behind the card and the soft window light'),
   tile('motion-showcase', 'Motion showcase', 'the chrome object, the falling letters, the bright orange and cobalt'),
   tile('food-launch', 'Food launch', 'the wall of tiles with one letter on each and the heat that climbs row by row', { tall: true }),
+  tile('launch-film', 'Launch film', 'the small metal machine with two keys for eyes, the way it thinks and winks, the soft grey studio and the one red cup'),
   tile('tool-launch', 'Tool launch', 'the pen plotter drawing on a long roll of paper, the morning light, the single take with no cuts'),
   tile('product-loop', 'Product loop', 'the dark red theatre, the warm light, the card floating over a real 3D world'),
   tile('fashion-drop', 'Fashion drop', 'the fast cuts, the torn black and white photos, the one violet', { tall: true, base: V1, size: '1080', start: 3 }),

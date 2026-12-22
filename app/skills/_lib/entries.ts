@@ -131,17 +131,15 @@ export const ICONS: SkillEntry = {
 
 export const ENTRIES: SkillEntry[] = [VIDEO, MEMORYHD]
 
-// Chapter starts in seconds, read from the reel's film.js scene list. The
-// file is 17 s long: the 15 s film plus the held end card.
-export const REEL_LENGTH = 17
-export const REEL_CHAPTERS = [
-  { label: 'Prompt', at: 0 },
-  { label: 'Type', at: 2.2 },
-  { label: 'Physics', at: 4.55 },
-  { label: '3D', at: 7.2 },
-  { label: 'Camera', at: 9.55 },
-  { label: 'Specs', at: 12.15 },
-  { label: 'End card', at: 13.55 },
+// Chapter starts in seconds, read from the beat sheet in the launch film's treatment.md.
+export const HERO_LENGTH = 39.5
+export const HERO_CHAPTERS = [
+  { label: 'Your product', at: 0 },
+  { label: 'Two ideas', at: 9.9 },
+  { label: 'Pick', at: 18.45 },
+  { label: 'Draft to 4K', at: 22.35 },
+  { label: '9:16', at: 30.65 },
+  { label: 'Name', at: 34.8 },
 ]
 
 // The four styles of references/styles.jpg, in its order. `film` is the example that stands for each.
@@ -191,7 +189,7 @@ export type Craft = {
   title: string
   count: string
   body: string
-  // A loop of the matching reel chapter, in seconds.
+  // A loop of the matching showreel chapter, in seconds.
   clip?: { from: number; to: number }
 }
 
