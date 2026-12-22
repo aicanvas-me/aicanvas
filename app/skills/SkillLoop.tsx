@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { useMedia } from '../home/useMedia'
+import { useFilmRetry } from './retry'
 
 const noop = () => () => {}
 
@@ -12,6 +13,7 @@ export function SkillLoop({ film }: { film: { desktop: string; mobile: string; p
   const wide = useMedia('(min-width: 640px)', false)
   const still = useMedia('(prefers-reduced-motion: reduce)', false)
   const src = client ? (wide ? film.desktop : film.mobile) : undefined
+  useFilmRetry(video, src)
 
   useEffect(() => {
     const v = video.current

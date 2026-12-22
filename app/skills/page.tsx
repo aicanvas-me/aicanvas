@@ -11,12 +11,12 @@ import { SITE_URL } from '../lib/config'
 import { buildBreadcrumbJsonLd, pageMetadata } from '../lib/page-metadata'
 import { AgentChips, KindPill } from './EntryCard'
 import { SkillLoop } from './SkillLoop'
-import { ICONS, WHOOSH, type SkillEntry } from './_lib/entries'
+import { ICONS, VIDEO, type SkillEntry } from './_lib/entries'
 import { HERO_FILM, ICONS_FILM } from './_lib/media'
 
 const PAGE_URL = `${SITE_URL}/skills`
 const DESCRIPTION =
-  'Agent skills for Claude Code and Codex: AI Canvas Icons adds icons from a library of 1,000+ and draws the missing ones to match, whoosh makes motion-graphics videos. Included with AI Canvas Premium.'
+  'Agent skills for Claude Code and Codex: AI Canvas Icons adds icons from a library of 1,000+ and draws the missing ones to match, AI Canvas Video makes motion-graphics videos. Included with AI Canvas Premium.'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Agent Skills for Claude Code and Codex',
@@ -47,14 +47,14 @@ const SKILLS: Skill[] = [
     ],
   },
   {
-    entry: WHOOSH,
-    href: '/skills/whoosh',
+    entry: VIDEO,
+    href: VIDEO.path ?? '/skills/video',
     job: 'Motion video',
     film: HERO_FILM,
     points: [
+      'Pick a style, pick one of two pictures, then check a draft.',
       'Real motion blur, physics and 3D.',
-      'Up to 4K at 60 fps, with sound effects.',
-      'A draft to check first, then the final render.',
+      'Up to 4K at 60 fps, with sound effects if you want them.',
     ],
   },
 ]

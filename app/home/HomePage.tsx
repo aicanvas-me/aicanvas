@@ -525,7 +525,7 @@ export function HomePage({
               <p className={`mx-auto mt-3 max-w-2xl ${SUB}`}>
                 Every free component ships its full source, installed with one command. Premium adds
                 Andromeda Pro, its templates, the AI Brain, the premium standalones, three more icon styles and two
-                agent skills, AI Canvas Icons and whoosh.
+                agent skills, AI Canvas Icons and AI Canvas Video.
               </p>
             </Reveal>
             <div className="mt-10">

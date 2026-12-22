@@ -80,11 +80,11 @@ const UPGRADE_URL = 'https://aicanvas.me/pricing?ref=mcp'
 
 // Paid agent skills, installed by `npx @aicanvas/mcp skill add <name>`.
 const SKILLS = {
-  whoosh: {
-    title: 'whoosh',
+  'aicanvas-video': {
+    title: 'AI Canvas Video',
     summary: 'motion-graphics videos in code, rendered to mp4',
-    after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. The skill ships no audio: your agent fetches CC0 sound effects while it builds a video, or uses yours. whoosh needs Node 20+ and ffmpeg.',
-    path: 'whoosh',
+    after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. Sound effects are optional and made in code, so no audio is downloaded. It needs Node 20+ and ffmpeg.',
+    path: 'video',
   },
   'aicanvas-icons': {
     title: 'AI Canvas Icons',
@@ -1537,13 +1537,14 @@ export function createServer(
     {
       title: 'Get the install command for an AI Canvas agent skill',
       description:
-        'Return the one command that installs an AI Canvas agent skill (whoosh, which makes motion-graphics videos in code, or aicanvas-icons, which finds, builds and exports icons in the AI Canvas style) into the user-level skills folder of Claude Code or Codex. Skills are AI Canvas Premium. Use when the user asks to install or get a skill such as whoosh.',
+        'Return the one command that installs an AI Canvas agent skill (aicanvas-video, which makes motion-graphics videos in code and was called whoosh, or aicanvas-icons, which finds, builds and exports icons in the AI Canvas style) into the user-level skills folder of Claude Code or Codex. Skills are AI Canvas Premium. Use when the user asks to install or get a skill such as AI Canvas Video.',
       inputSchema: {
-        name: z.enum(SKILL_NAMES).describe('The skill name, e.g. "whoosh".'),
+        name: z.enum([...SKILL_NAMES, 'whoosh']).describe('The skill name, e.g. "aicanvas-video".'),
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
     },
-    async ({ name }) => {
+    async ({ name: asked }) => {
+      const name = asked === 'whoosh' ? 'aicanvas-video' : asked // its name before 2.0
       const skill = SKILLS[name]
       const siteBase = ctx.registryBase.replace(/\/r\/?$/, '')
       const pageUrl = `${siteBase}/skills/${skill.path}`

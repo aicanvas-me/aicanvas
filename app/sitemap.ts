@@ -126,7 +126,7 @@ function entries(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/skills/whoosh`,
+      url: `${SITE_URL}/skills/video`,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
