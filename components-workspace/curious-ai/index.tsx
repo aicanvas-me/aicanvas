@@ -1,6 +1,6 @@
 'use client'
 
-// npm install framer-motion three
+// npm install framer-motion three @types/three
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
