@@ -254,7 +254,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Which formats can it render?',
-    a: 'An mp4 in 16:9, 9:16, 1:1 or 4:5. Your agent first renders a half-size draft for you to check, then the final in HD or 4K at 60 fps, with real motion blur.',
+    a: 'An mp4 in 16:9, 9:16, 1:1 or 4:5. Your agent first renders a half-size draft for you to check, then the final in HD or 4K at 60 fps, with real motion blur. A film built in 3D can take a few hours in 4K on a small computer.',
   },
   {
     q: 'Does it use AI-generated footage?',
@@ -275,7 +275,7 @@ export const SKILLS_FAQ: FaqRow[] = [
   },
   {
     q: 'Do my files leave my machine?',
-    a: 'It renders on your machine and offline: a video loads local files only, and any web request in it is blocked. The skill itself goes online for two things: it downloads the Google Fonts a video uses, and it opens a web page you point it to, to see how it looks. Neither sends your files anywhere. Your agent sends what it reads to its own model provider, as it does for any task.',
+    a: 'It renders on your machine and offline: a video loads local files only, and any web request in it is blocked. After its one-time setup, the skill itself goes online for two things: it downloads the Google Fonts a video uses, and it opens a web page you point it to, to see how it looks. Neither sends your files anywhere. Your agent sends what it reads to its own model provider, as it does for any task.',
   },
   {
     q: 'How do I update it?',
