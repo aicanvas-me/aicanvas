@@ -3,7 +3,13 @@ import { NextRequest } from 'next/server'
 
 // The daily monitor reads this job's log lines, so their wording is a contract:
 // a run that stops early says why, and the counts always add up to `checked`.
-const db = vi.hoisted(() => ({ created: 0, rows: [] as { user_id: string }[], writes: [] as unknown[] }))
+const db = vi.hoisted(() => ({
+  created: 0,
+  rows: [] as { user_id: string }[],
+  asked: [] as unknown[],
+  lastEvent: '2026-12-20T00:00:00Z' as string | null,
+  writes: [] as Record<string, unknown>[],
+}))
 
 vi.mock('@/app/lib/supabase/admin', () => ({
   createAdminClient: () => {
@@ -11,10 +17,13 @@ vi.mock('@/app/lib/supabase/admin', () => ({
     return {
       from: () => ({
         select: () => ({
-          in: () => ({ not: () => ({ limit: async () => ({ data: db.rows, error: null }) }) }),
-          eq: () => ({ maybeSingle: async () => ({ data: { last_event_at: '2026-12-20T00:00:00Z' } }) }),
+          in: (col: string, values: string[]) => {
+            db.asked.push([col, values])
+            return { not: () => ({ limit: async () => ({ data: db.rows, error: null }) }) }
+          },
+          eq: () => ({ maybeSingle: async () => ({ data: { last_event_at: db.lastEvent } }) }),
         }),
-        upsert: async (patch: unknown) => {
+        upsert: async (patch: Record<string, unknown>) => {
           db.writes.push(patch)
           return { error: null }
         },
@@ -38,6 +47,8 @@ const paddle = vi.fn()
 beforeEach(() => {
   lines = []
   db.created = 0
+  db.asked = []
+  db.lastEvent = '2026-12-20T00:00:00Z'
   db.writes = []
   db.rows = ['a', 'b', 'c'].map((id) => ({ user_id: id, paddle_subscription_id: `sub_${id}`, last_event_at: null, status: 'active' }))
   const keep = (...args: unknown[]) => void lines.push(args.map(String).join(' '))
@@ -105,5 +116,46 @@ describe('a run that starts', () => {
     expect(lines).toContain('[reconcile] alerts resent=0 failed=0')
     expect(lines.join('\n')).not.toContain('not run')
     expect(db.writes).toEqual([])
+  })
+
+  it('repairs a row only with what Paddle says, and keeps the time of that change', async () => {
+    db.rows = db.rows.slice(0, 1)
+    const sub = { id: 'sub_a', customer_id: 'ctm_a', next_billed_at: '2027-01-21T00:00:00Z', updated_at: '2026-12-21T00:00:00Z' }
+    for (const status of ['active', 'past_due', 'paused', 'canceled']) {
+      db.writes = []
+      paddle.mockResolvedValueOnce(reply(200, { ...sub, status }))
+      await run()
+      expect(db.writes).toEqual([
+        {
+          user_id: 'a',
+          updated_at: expect.any(String),
+          last_event_at: '2026-12-21T00:00:00Z',
+          status,
+          paddle_customer_id: 'ctm_a',
+          paddle_subscription_id: 'sub_a',
+          current_period_end: '2027-01-21T00:00:00Z',
+        },
+      ])
+    }
+    expect(db.asked[0]).toEqual(['status', ['active', 'trialing', 'past_due', 'paused']])
+  })
+
+  it('never clears the stored change time when Paddle sends none', async () => {
+    db.rows = db.rows.slice(0, 1)
+    paddle.mockResolvedValueOnce(reply(200, { id: 'sub_a', status: 'active' }))
+    await run()
+    expect(db.writes).toHaveLength(1)
+    expect(db.writes[0]).not.toHaveProperty('last_event_at')
+  })
+
+  it('leaves a row alone when a newer event is stored or the status is unknown', async () => {
+    db.rows = db.rows.slice(0, 2)
+    db.lastEvent = '2026-12-22T00:00:00Z'
+    paddle
+      .mockResolvedValueOnce(reply(200, { status: 'canceled', updated_at: '2026-12-21T00:00:00Z' }))
+      .mockResolvedValueOnce(reply(200, { status: 'something_new', updated_at: '2026-12-23T00:00:00Z' }))
+    await run()
+    expect(db.writes).toEqual([])
+    expect(lines[0]).toBe('[reconcile] checked=2 repaired=0 fresh=1 skipped=1 failed=0')
   })
 })
