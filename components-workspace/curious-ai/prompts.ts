@@ -38,7 +38,7 @@ Vertex shader (GLSL)
 - Pass varyings: vNormal, vViewDir, vLocalPos, vViewPos.
 - Save vLocalPos = position (untouched original).
 - Slow anisotropic stretch: pos *= vec3(1 + sin(t*0.27)*0.16, 1 + sin(t*0.19 + 1.7)*0.20, 1 + sin(t*0.23 + 3.1)*0.12).
-- Two octaves of 3D simplex noise (use the Ashima/Stefan Gustavson MIT snoise(vec3) implementation):
+- Two octaves of 3D simplex noise (use the Ashima/Stefan Gustavson MIT snoise(vec3) implementation and keep its copyright and license notice in the file):
   nLow = snoise(pos * 0.55 + vec3(t*0.18, t*0.13, -t*0.15))
   nMid = snoise(pos * 1.45 + vec3(-t*0.22, t*0.20, t*0.18))
 - Look-direction bulge: lookDir = vec3(uLook, 0.55); facing = clamp(dot(normalize(pos), normalize(lookDir)), 0, 1); bulge = pow(facing, 2.5) * (0.08 + uActive*0.10).
