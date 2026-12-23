@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { RotateCcw } from '@/app/_icons/icons/rotate-ccw'
 import { ArrowLeft } from '@/app/_icons/icons/arrow-left'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
@@ -15,11 +15,11 @@ import { useTheme } from '@/app/components/ThemeProvider'
 import { RailFooter } from '@/app/components/RailFooter'
 import { ICON_CATEGORIES, ICON_CATEGORY_COUNTS, ICON_CATEGORY_LABELS, type IconCategorySlug } from '../_lib/categories'
 import { iconInstallCommand, MASKED_INSTALL_TOKEN } from '../_lib/constants'
-import { DARK_PREVIEW_COLOUR, FIXED_WEIGHT, LIGHT_PREVIEW_COLOUR, NO_3D_NOTE } from '../_lib/constants'
+import { DARK_PREVIEW_COLOUR, FIXED_WEIGHT, LIGHT_PREVIEW_COLOUR } from '../_lib/constants'
 import { iconLead, ICON_WEIGHTS, takesStroke, titleCase, type IconWeight } from '../_lib/icon-utils'
 import { add3DQuery, from3DQuery, fromIconQuery, SIZE_MAX, SIZE_MIN, SIZE_MIN_3D, SIZE_STEP, sizeFor, toIconQuery } from '../_lib/settings-query'
-import { ICON_DEFAULTS, isSeeded, storeSettings, storedSettings } from '../_lib/settings-store'
-import { DEFAULT_VIEW_3D, GRADIENTS, gradientId, MOTIONS, type Motion3D } from '../_lib/gradients'
+import { ICON_DEFAULTS, isSeeded, lastMotion, storeSettings, storedSettings } from '../_lib/settings-store'
+import { DEFAULT_VIEW_3D, GRADIENTS, gradientId, MOTIONS } from '../_lib/gradients'
 import { ICON_GRID_CLASS } from '../_lib/tile-grid'
 import type { IconMarkupMap, IconMeta, IconStyle, IconWithMarkup } from '../_lib/types'
 import { ActionBar } from './ActionBar'
@@ -29,7 +29,7 @@ import { ColourControl } from './ColourControl'
 import { Examples3D } from './Examples3D'
 import { IconTile, TileLookContext } from './IconTile'
 import { GridGlow } from './LampGlow'
-import { PreviewStage } from './PreviewStage'
+import { OtherStyleMark, PreviewStage } from './PreviewStage'
 import { MotionPicker, StageIcon3D } from './Stage3D'
 import { StylePicker } from './StylePicker'
 import { TuneSlider } from './TuneSlider'
@@ -99,27 +99,17 @@ export function IconDetail({
   const title = titleCase(icon.name)
   const size = sizeFor(style, pickedSize)
   const in3D = style === '3d'
-  const { restore: restore3D, gradient, setGradient, motion, setMotion, engine, failed: no3D, startWave } = use3D(in3D)
-  const shows3D = in3D && !no3D
+  const { restore: restore3D, gradient, setGradient, motion, setMotion, engine, depth, loading: loading3D, unsupported, flatNote, startWave } = use3D(in3D, theme === 'dark')
+  const shows3D = in3D && !flatNote
   const Icon = engine?.Icon3D ?? null
   const view3D = useMemo(() => ({ gradient, motion }), [gradient, motion])
   // counts the picks of a motion, each of which plays it from the start
   const [replay, setReplay] = useState(0)
-  // what Animated on and Flat styles go back to
-  const [lastMotion, setLastMotion] = useState<Motion3D>(motion ?? 'load')
-  if (motion && motion !== lastMotion) setLastMotion(motion)
-  const [flatStyle, setFlatStyle] = useState<IconStyle>('line')
-  if (!in3D && style !== flatStyle) setFlatStyle(style)
   const query = toIconQuery({ style, size: pickedSize, weight, colour: colourOverride }, ICON_DEFAULTS)
-  const isDefault = in3D
-    ? pickedSize === ICON_DEFAULTS.size && weight === ICON_DEFAULTS.weight && !colourOverride && gradient === DEFAULT_VIEW_3D.gradient && motion === DEFAULT_VIEW_3D.motion
-    : query === ''
+  const isDefault = query === ''
   // the page's address, its links and its markdown also carry the 3D look
   const pageQuery = add3DQuery(query, style, view3D)
-  const gridDepth = useMemo(
-    () => (!in3D ? null : no3D ? 'none' as const : engine && { lamp: engine.gridLamp(), padOf: engine.padOf, gradient, dark: theme === 'dark' }),
-    [engine, in3D, no3D, gradient, theme],
-  )
+  const gridDepth = in3D ? depth : null
   const relatedLook = useMemo(
     () => ({
       size: style === '3d' ? size : Math.min(size, TILE_MAX_SIZE),
@@ -183,26 +173,16 @@ export function IconDetail({
     return () => document.removeEventListener('keydown', walk)
   }, [previousHref, nextHref, router])
 
-  // In and out of 3D the control just used gives way to another, which then takes the focus.
-  const controlsRef = useRef<HTMLDivElement>(null)
-  const refocus = useRef(false)
-  const pickStyle = (next: IconStyle, segment?: HTMLElement) => {
-    refocus.current = (next === '3d') !== in3D
-    if (next === '3d' && segment) {
+  const pickStyle = (next: IconStyle, segment: HTMLElement) => {
+    if (next === '3d') {
       const box = segment.getBoundingClientRect()
       startWave(box.left + box.width / 2, box.bottom)
     }
     setStyle(next)
   }
-  useEffect(() => {
-    if (!refocus.current) return
-    refocus.current = false
-    controlsRef.current?.querySelector<HTMLElement>('[role="switch"], [role="radio"][tabindex="0"]')?.focus({ preventScroll: true })
-  }, [in3D])
 
   const reset = () => {
-    // in 3D the styles are not in this panel, so Reset does not leave it
-    if (!in3D) setStyle(ICON_DEFAULTS.style)
+    setStyle(ICON_DEFAULTS.style)
     setSize(ICON_DEFAULTS.size)
     setWeight(ICON_DEFAULTS.weight)
     setColourOverride(ICON_DEFAULTS.colour)
@@ -221,7 +201,10 @@ export function IconDetail({
         <CopyPage markdown={markdown} markdownHref={`/icons/${icon.name}/md${pageQuery}`} />
         <header>
           <div className="flex items-start justify-between gap-4">
-            <h1 className="min-w-0 break-words text-4xl font-extrabold tracking-tight text-sand-900 dark:text-sand-50 sm:text-5xl">{title}</h1>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+              <h1 className="min-w-0 break-words text-4xl font-extrabold tracking-tight text-sand-900 dark:text-sand-50 sm:text-5xl">{title}</h1>
+              {style !== 'line' && <PremiumBadge className="sm:mt-1.5" />}
+            </div>
             <nav aria-label="Adjacent icons" className="flex shrink-0 items-center gap-2 pt-1 sm:pt-2">
               <AdjacentLink icon={previous} direction="previous" query={pageQuery} />
               <AdjacentLink icon={next} direction="next" query={pageQuery} />
@@ -264,33 +247,14 @@ export function IconDetail({
               )
             }
             corner={
-              in3D && (
-                <div className="flex items-center gap-2">
-                  <span className="hidden sm:block"><PremiumBadge label="3D · Premium" /></span>
-                  <button
-                    type="button"
-                    onClick={() => pickStyle(flatStyle)}
-                    className={`h-8 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
-                      previewSurface === 'dark'
-                        ? 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white'
-                        : 'border-black/10 bg-black/5 text-black/70 hover:bg-black/10 hover:text-black'
-                    }`}
-                  >
-                    Flat styles
-                  </button>
-                </div>
-              )
+              shows3D && <AnimatedSwitch on={motion !== null} onChange={(on) => setMotion(on ? lastMotion() : null)} surface={previewSurface} />
             }
             className={`min-w-0 lg:h-auto lg:min-h-[440px] ${shows3D && motion ? 'h-[420px] sm:h-[460px]' : 'h-[300px] sm:h-[380px]'}`}
           />
           {/* On a phone the controls share the preview card's edges, which
               leaves the style track room for all five styles. */}
-          <div ref={controlsRef} className={`@container flex min-w-0 flex-col gap-2 ${restored ? '' : 'invisible'}`}>
-            {in3D ? (
-              <AnimatedSwitch on={motion !== null} onChange={(on) => setMotion(on ? lastMotion : null)} />
-            ) : (
-              <StylePicker value={style} onChange={pickStyle} loading={loading} no3D={no3D} />
-            )}
+          <div className={`@container flex min-w-0 flex-col gap-2 ${restored ? '' : 'invisible'}`}>
+            <StylePicker value={style} onChange={pickStyle} loading={loading || loading3D} no3D={unsupported} />
             <TuneSlider
               label="Size"
               value={size}
@@ -338,7 +302,7 @@ export function IconDetail({
               </button>
             </div>
             <p className="text-xs font-normal text-sand-600 dark:text-sand-400">
-              {no3D && in3D ? NO_3D_NOTE : in3D ? 'Downloads are transparent. In code, set size, weight and gradient on each icon.' : 'Size, weight and colour apply to SVG downloads. In code, set them on each icon.'}
+              {in3D && flatNote ? flatNote : in3D ? 'Downloads are transparent. In code, set size, weight and gradient on each icon.' : 'Size, weight and colour apply to SVG downloads. In code, set them on each icon.'}
             </p>
             <div aria-hidden className="my-1 h-px bg-sand-200 dark:bg-sand-800" />
             <ActionBar
@@ -352,7 +316,7 @@ export function IconDetail({
               exportReady={ready}
               view3D={view3D}
               shownColour={previewColour}
-              no3D={no3D}
+              no3D={!shows3D}
             />
             <CodeTabs className="mt-1 min-h-[160px] flex-1" name={icon.name} markup={markup} size={size} weight={weight} colour={colourOverride} style={style} installToken={installToken} exportReady={ready} view3D={view3D} />
           </div>
@@ -365,6 +329,7 @@ export function IconDetail({
             related={suggestions.slice(0, 2).map(({ name, markup: drawn }) => ({ name, markup: data[name] ?? drawn ?? '' })).filter((entry) => entry.markup)}
             weight={weight}
             gradient={gradient}
+            animated={motion !== null}
             colour={siteColour}
             picked={colourOverride}
             surface={theme}
@@ -386,8 +351,9 @@ export function IconDetail({
               </Link>
             </div>
             <div data-lamp-area="" className="relative isolate">
+              {!restored && <OtherStyleMark />}
               <TileLookContext.Provider value={relatedLook}>
-                <div className={ICON_GRID_CLASS}>
+                <div className={`${ICON_GRID_CLASS} peer-data-[other]:invisible`}>
                   {suggestions.map((suggestion) => (
                     <IconTile
                       key={suggestion.name}
@@ -435,7 +401,7 @@ const PROPS: { prop: string; type: string; fallback: string; note: string }[] = 
 const PROPS_3D: typeof PROPS = [
   { prop: 'size', type: 'number', fallback: '64', note: 'Width and height in pixels, 24 or more. The tilt and shadow reach a third of it further out.' },
   { prop: 'weight', type: "'thin' | 'light' | 'regular' | 'bold' | 'extrabold'", fallback: "'regular'", note: 'How thick the bars are.' },
-  { prop: 'gradient', type: `${GRADIENTS.map(({ stops }) => `'${gradientId(stops)}'`).join(' | ')} | [four colours]`, fallback: "'ocean'", note: 'Bottom left, top right, edge light below, edge light above.' },
+  { prop: 'gradient', type: `${GRADIENTS.map(({ stops }) => `'${gradientId(stops)}'`).join(' | ')} | [four colours]`, fallback: "'ocean'", note: 'Bottom left, top right, edge light below, edge light above. Your own as hex, rgb() or oklch().' },
   { prop: 'color', type: 'string', fallback: '', note: 'One plain metal colour instead of the gradient.' },
   { prop: 'animate', type: MOTIONS.map(({ id }) => `'${id}'`).join(' | '), fallback: '', note: 'Draws itself in view, on hover, or in a loop. Still when left out.' },
   { prop: 'interactive', type: 'boolean', fallback: 'true', note: 'Tilts towards the cursor. Put data-icon-hover on a parent to react to all of it.' },
@@ -479,9 +445,11 @@ function PropsReference({ name, installToken, in3D }: { name: string; installTok
           </tbody>
         </table>
       </div>
-      <p className={`mt-3 text-xs text-sand-600 dark:text-sand-400 ${in3D ? 'hidden' : ''}`}>
-        Install this icon alone: <code className="break-all font-mono text-sand-900 dark:text-sand-50">{iconInstallCommand(name, 'line', installToken && MASKED_INSTALL_TOKEN)}</code>
-      </p>
+      {!in3D && (
+        <p className="mt-3 text-xs text-sand-600 dark:text-sand-400">
+          Install this icon alone: <code className="break-all font-mono text-sand-900 dark:text-sand-50">{iconInstallCommand(name, 'line', installToken && MASKED_INSTALL_TOKEN)}</code>
+        </p>
+      )}
     </section>
   )
 }

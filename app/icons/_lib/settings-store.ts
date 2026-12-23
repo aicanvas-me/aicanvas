@@ -1,4 +1,4 @@
-import { DEFAULT_VIEW_3D, type View3D } from './gradients'
+import { DEFAULT_VIEW_3D, type Motion3D, type View3D } from './gradients'
 import type { IconSettings } from './settings-query'
 
 // The starting look on the grid and on every icon page; the URL carries only
@@ -25,9 +25,14 @@ export function storeSettings(next: IconSettings) {
 
 // The 3D style's own picks, kept the same way.
 let view3D: View3D = DEFAULT_VIEW_3D
+let motion: Motion3D = 'load'
 
 export const stored3D = () => view3D
 
 export function store3D(next: View3D) {
   view3D = next
+  if (next.motion) motion = next.motion
 }
+
+/** What turning Animated on goes back to. */
+export const lastMotion = () => motion

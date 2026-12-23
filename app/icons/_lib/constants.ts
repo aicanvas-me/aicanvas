@@ -18,6 +18,7 @@ export const LIGHT_TILE = '#EEEEF3'
 export const DARK_TILE = '#1B1B1C'
 // The note on Weight while a solid style is picked.
 export const FIXED_WEIGHT = 'Solid styles are filled shapes with a fixed weight'
+export const NOT_LOADED_NOTE = '3D did not load, so the icons show flat. Check your connection, then pick 3D again.'
 // 3D needs WebGL 2; the installed icons fall back to a flat drawing in the same way.
 export const NO_3D_NOTE = 'This browser cannot draw 3D, so the icons show flat here. In code they turn 3D wherever they can.'
 

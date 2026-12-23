@@ -6,7 +6,7 @@ import { ChevronDown } from '@/app/_icons/icons/chevron-down'
 import { TriangleAlert } from '@/app/_icons/icons/triangle-alert'
 import { SHADE_MAX, SHADE_MIN, contrast, hexToOklch, normalizeHex, oklchToHex, type Oklch } from '../_lib/colour'
 import { COLOUR_SWATCHES, DARK_PREVIEW_COLOUR, LIGHT_PREVIEW_COLOUR } from '../_lib/constants'
-import { GRADIENTS, gradientCss, type Gradient } from '../_lib/gradients'
+import { GRADIENTS, gradientCss, gradientId, type Gradient } from '../_lib/gradients'
 
 // No pick means the theme's own ink, drawn as a split disc: the colour icons
 // take on a dark page and on a light one.
@@ -20,8 +20,6 @@ const COLUMNS = 5
 const MIN_HUE_CHROMA = 0.12
 const HUE_STRIP = `linear-gradient(to right, ${Array.from({ length: 13 }, (_, step) => oklchToHex({ l: 0.7, c: 0.16, h: step * 30 })).join(', ')})`
 const DOT_RING = 'ring-1 ring-inset ring-sand-950/15 dark:ring-sand-50/20'
-
-const gradientName = (gradient: Gradient | null) => GRADIENTS.find(({ stops }) => stops === gradient)?.label
 
 // Next mounts React on the document itself, so an enclosing dialog's own
 // document listener sits beside React's: only stopping the native event
@@ -91,7 +89,7 @@ export function ColourControl({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={`Icon colour, ${gradientName(gradient) ?? value ?? 'theme default'}`}
+        aria-label={`Icon colour, ${gradientId(gradient) ?? value ?? 'theme default'}`}
         onClick={() => setOpen((state) => !state)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && !open) {
@@ -161,13 +159,15 @@ function ColourPanel({
   if (tune.hex !== current) setTune({ hex: current, ...hexToOklch(current) })
   const [draft, setDraft] = useState<string | null>(null)
   const swatchRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const gradientsRef = useRef<HTMLDivElement>(null)
   const checkedIndex = PRESETS.findIndex((preset) => preset.hex === value)
   const tabIndex = checkedIndex === -1 ? 0 : checkedIndex
   const [openOn] = useState(tabIndex)
 
-  // Opening lands on the picked swatch, the way a radio group is entered.
+  // Opening lands on the pick, the way a radio group is entered.
   useEffect(() => {
-    swatchRefs.current[openOn]?.focus()
+    const picked = gradientsRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    ;(picked ?? swatchRefs.current[openOn])?.focus()
   }, [openOn])
 
   const apply = ({ l, c, h }: Oklch) => {
@@ -258,7 +258,7 @@ function ColourPanel({
       </div>
 
       {onGradient && (
-        <div role="group" aria-label="3D gradients" className="mt-3 flex justify-between border-t border-sand-200 px-0.5 pt-3 dark:border-sand-800">
+        <div ref={gradientsRef} role="group" aria-label="3D gradients" className="mt-3 flex justify-between border-t border-sand-200 px-0.5 pt-3 dark:border-sand-800">
           {GRADIENTS.map(({ label, stops }) => (
             <button
               key={label}

@@ -96,6 +96,7 @@ export function ActionBar({
   const jsx = iconJsxLine(name, size, weight, style, colour, view3D)
   const svg = preview ? '' : buildSvg(markup, size, weight, colour, style)
   const { copied, copy } = useCopied(prompt, 2000, promptNoToken)
+  const jsxCopy = useCopied(jsx)
 
   const close = () => {
     setOpen(false)
@@ -128,11 +129,11 @@ export function ActionBar({
   const look3D = { markup, weight, colour: shownColour ?? '#828285', gradient: view3D.gradient }
   const { motion } = view3D
   const save3D = async (what: 'PNG' | 'Animation', action: () => Promise<void>) => {
-    if (gate.blocked() || saving !== null) return
+    if (saving !== null) return
     setFailed(null)
     setSaving(0)
     try {
-      await action()
+      if (await gate.maySave()) await action()
     } catch {
       setFailed(what)
     } finally {
@@ -271,13 +272,15 @@ export function ActionBar({
           </div>
         )}
       </div>
-      <button type="button" onClick={() => void copyText(jsx)} className={`h-8 ${buttonClasses({ variant: 'outline', size: 'xs' })}`}>
-        <Code size={14} />
-        Copy JSX
+      <button type="button" onClick={() => void jsxCopy.copy()} className={`h-8 ${buttonClasses({ variant: 'outline', size: 'xs' })}`}>
+        {jsxCopy.copied ? <Check size={14} /> : <Code size={14} />}
+        {jsxCopy.copied ? 'Copied' : 'Copy JSX'}
       </button>
       <button
         type="button"
-        disabled={in3D ? no3D || saving !== null : preview && !locked}
+        disabled={in3D ? no3D : preview && !locked}
+        // not disabled, which would drop the keyboard's place while it saves
+        aria-disabled={saving !== null || undefined}
         title={in3D ? 'Download a transparent 1024 px PNG' : undefined}
         onClick={in3D ? () => void png3D() : file(() => downloadSvg(name, svg))}
         className={`h-8 ${buttonClasses({ variant: 'outline', size: 'xs' })}`}

@@ -1,5 +1,5 @@
 // Apart from the renderer, so the page loads it only once 3D is picked. In step with
-// ICON_3D_GRADIENTS in the 3D runtime (gradients.test.ts).
+// ICON_3D_GRADIENTS in the 3D runtime (icon3d.test.ts).
 
 /** Bottom left colour, top right colour, edge light below, edge light above. */
 export type Gradient = readonly [string, string, string, string]

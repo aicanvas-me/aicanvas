@@ -52,6 +52,7 @@ export function Examples3D({
   related,
   weight,
   gradient,
+  animated,
   colour,
   picked,
   surface,
@@ -61,6 +62,8 @@ export function Examples3D({
   related: Drawing[]
   weight: IconWeight
   gradient: Gradient | null
+  /** Off keeps every icon here still, so the page can always be paused. */
+  animated: boolean
   /** What a plain icon is drawn in here, and what its code names: null for the text colour. */
   colour: string
   picked: string | null
@@ -68,6 +71,7 @@ export function Examples3D({
 }) {
   const [heroRef, heroSide] = useShortSide()
   const paint = paint3D(gradient, colour)
+  const moves = (motion: Motion3D) => (animated ? motion : null)
   const line = (size: number, motion: Motion3D | null) => iconJsxLine(icon.name, size, weight, '3d', picked, { gradient, motion })
   const three = [icon, ...related, icon, icon].slice(0, 3)
   return (
@@ -85,11 +89,11 @@ export function Examples3D({
               <p className="max-w-[34ch] text-base text-sand-700 dark:text-sand-300">
                 One large icon can be the whole hero. It draws itself, with no video or image to load.
               </p>
-              <CopyLine code={line(280, 'loop')} label="hero" />
+              <CopyLine code={line(280, moves('loop'))} label="hero" />
             </div>
             <div ref={heroRef} className="relative order-1 grid h-[260px] place-items-center sm:order-2 sm:h-auto">
               {Icon && heroSide > 0 && (
-                <Icon markup={icon.markup} size={Math.round(Math.min(300, heroSide * 0.72))} weight={weight} animate="loop" surface={surface} {...paint} />
+                <Icon markup={icon.markup} size={Math.round(Math.min(300, heroSide * 0.72))} weight={weight} animate={moves('loop') ?? undefined} surface={surface} {...paint} />
               )}
             </div>
           </div>
@@ -101,7 +105,7 @@ export function Examples3D({
               {FEATURES.map(({ title, text }, index) => (
                 <div key={title} data-icon-hover="" className="flex items-center gap-5 rounded-card p-3 sm:flex-col sm:items-start sm:gap-8 sm:p-4">
                   <span className="grid size-20 shrink-0 place-items-center sm:mt-2">
-                    {Icon && <Icon markup={three[index].markup} size={80} weight={weight} animate="hover" surface={surface} {...paint} />}
+                    {Icon && <Icon markup={three[index].markup} size={80} weight={weight} animate={moves('hover') ?? undefined} surface={surface} {...paint} />}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-sand-900 dark:text-sand-50">{title}</span>
@@ -111,7 +115,7 @@ export function Examples3D({
               ))}
             </div>
             <div className="flex px-3 pb-2 sm:px-4 sm:pb-0">
-              <CopyLine code={line(80, 'hover')} label="feature" />
+              <CopyLine code={line(80, moves('hover'))} label="feature" />
             </div>
           </div>
         </Card>

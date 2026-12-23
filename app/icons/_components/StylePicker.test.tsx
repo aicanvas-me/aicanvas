@@ -20,6 +20,17 @@ describe('StylePicker', () => {
     expect(radios.map((radio) => radio.tabIndex)).toEqual(ICON_STYLES.map(({ id }) => (id === 'solid' ? 0 : -1)))
   })
 
+  it.runIf(HAS_3D)('lets the keyboard leave 3D where the browser cannot draw it', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<StylePicker value="3d" onChange={onChange} no3D />)
+    const picked = screen.getByRole('radio', { name: '3D, Premium' })
+    expect(picked).toHaveProperty('disabled', false)
+    fireEvent.keyDown(picked, { key: 'ArrowLeft' })
+    expect(onChange.mock.calls[0][0]).toBe('solid-duotone')
+    rerender(<StylePicker value="line" onChange={onChange} no3D />)
+    expect(screen.getByRole('radio', { name: '3D, Premium' })).toHaveProperty('disabled', true)
+  })
+
   it('picks the next style with the arrow keys, wrapping at the ends', () => {
     const onChange = vi.fn()
     render(<StylePicker value={ICON_STYLES.at(-1)!.id} onChange={onChange} />)

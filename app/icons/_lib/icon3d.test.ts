@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as runtime from '../_data/Icon3D'
 import { GRADIENTS, gradientId } from './gradients'
@@ -9,6 +10,13 @@ const last = (points: [number, number][]) => points[points.length - 1]
 
 // The runtime comes with the icon set; without one a stand-in takes its place.
 describe.runIf(HAS_3D)('the 3D runtime', () => {
+  it('has a stand-in with the same names, so a build without it still compiles', () => {
+    const standIn = readFileSync('scripts/icons-data.mjs', 'utf8')
+    const missing = Object.keys(runtime).filter((name) => !new RegExp(`export (const|function) ${name}\\b`).test(standIn))
+    // Only installed icons call this one.
+    expect(missing).toEqual(['createIcon3D'])
+  })
+
   it('has the page\'s gradients, under the names the code box writes', () => {
     expect(Object.entries(ICON_3D_GRADIENTS)).toEqual(GRADIENTS.map(({ stops }) => [gradientId(stops), stops]))
   })

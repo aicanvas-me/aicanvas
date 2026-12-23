@@ -22,5 +22,18 @@ export function useInstallGate(style: IconStyle) {
     return needsPremium
   }
 
-  return { blocked, askForPremium, masked }
+  /** For a file the browser makes itself, which no server gates. Rejects when the plan
+   *  cannot be read, so a subscriber sees an error to retry and never the upgrade box. */
+  const maySave = async () => {
+    let premium = premiumStatus === 'premium'
+    if (premiumStatus === 'unknown') {
+      const response = await fetch('/api/me/entitlement')
+      if (!response.ok) throw new Error('Could not read the plan')
+      premium = (await response.json())?.tier === 'premium'
+    }
+    if (!premium) askForPremium()
+    return premium
+  }
+
+  return { blocked, askForPremium, masked, maySave }
 }

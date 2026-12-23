@@ -10,6 +10,12 @@ const HIDE_OTHER_STYLE = "<script>if(/[?&]style=(?!line)/.test(location.search))
 // 72px fills the stage's shorter side; smaller sizes scale down from it.
 const stageSize = (size: number) => `calc(min(100cqw, 100cqh) * ${size / SIZE_MAX})`
 
+/** The page is built with Line icons. An address that asks for another style hides the
+ *  `peer-data-[other]` siblings before the first paint; a later script would not run. */
+export function OtherStyleMark() {
+  return <div hidden suppressHydrationWarning className="peer" dangerouslySetInnerHTML={{ __html: HIDE_OTHER_STYLE }} />
+}
+
 export function PreviewSizeStrip({
   markup,
   weight,
@@ -90,7 +96,7 @@ export function PreviewStage({
     >
       {/* The surface pill floats in the card's top-left corner, so the icon
           centres on the whole card above the size ladder, not under a bar. */}
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 p-3">
+      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-2 min-[360px]:p-3">
         <div className={`inline-flex rounded-full border p-0.5 ${surface === 'dark' ? 'border-white/10 bg-white/5' : 'border-black/10 bg-black/5'}`}>
           {(['dark', 'light'] as const).map((option) => (
             <button
@@ -114,9 +120,7 @@ export function PreviewStage({
         </div>
         {corner}
       </div>
-      {/* The page is built with the Line icon. An address that asks for another style hides
-          it before the first paint; a script put in later than that does not run. */}
-      {pending && <div hidden suppressHydrationWarning className="peer" dangerouslySetInnerHTML={{ __html: HIDE_OTHER_STYLE }} />}
+      {pending && <OtherStyleMark />}
       {/* data-icon-hover: a 3D icon answers to the whole area, not only to its own box. */}
       <div data-icon-hover="" className="flex min-h-0 flex-1 px-4 pb-4 pt-14 peer-data-[other]:invisible">
         <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">

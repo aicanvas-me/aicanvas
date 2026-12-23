@@ -1,5 +1,5 @@
 import type { Gradient } from './gradients'
-import { drawIcon3D, REST_LIGHT, type Draw3D } from '../_data/Icon3D'
+import { drawIcon3D, isPrepared, REST_LIGHT, type Draw3D } from '../_data/Icon3D'
 
 // Draws a grid's 3D icons and lights them: the cursor is a small lamp, and only the
 // icon under it and its close neighbours turn towards it.
@@ -24,7 +24,6 @@ const ease = (dt: number, time: number) => 1 - Math.exp(-dt / time)
 
 export class Lamp {
   private items = new Set<Item>()
-  private prepared = new Set<string>()
   private glow: HTMLElement | null = null
   private at = { x: 0, y: 0, on: 0 }
   private goal = { x: 0, y: 0, on: 0 }
@@ -183,8 +182,7 @@ export class Lamp {
       }
       const { item } = job
       // an icon's first draw also builds its distance map, about three times the work
-      spent += this.prepared.has(item.next.markup) ? 1 : 3
-      this.prepared.add(item.next.markup)
+      spent += isPrepared(item.next.markup, item.next.size) ? 1 : 3
       item.shown = item.next
       item.due = Infinity
       this.paint(job)

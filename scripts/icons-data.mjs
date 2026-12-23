@@ -79,6 +79,7 @@ export const REST_LIGHT: Vec3 = [0, 0, 1]
 export const LOOP_MS = 0
 export const padOf = (size: number) => size
 export const supports3D = () => false
+export const isPrepared = (markup: string, size: number) => !markup && !size
 export const drawIcon3D = (canvas: HTMLCanvasElement, look: Draw3D) => !canvas && !look
 export const poseAt = (motion: Icon3DMotion, ms: number) => ({ part: [0, 1] as readonly [number, number], yaw: 0, pitch: 0, light: REST_LIGHT, done: !motion || ms >= 0 })
 export const pathPoints = (d: string): [number, number][][] => (d ? [] : [])

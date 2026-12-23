@@ -25,7 +25,6 @@ import {
   LIGHT_PREVIEW_COLOUR,
   LIGHT_TILE,
   MASKED_INSTALL_TOKEN,
-  NO_3D_NOTE,
 } from '../_lib/constants'
 import { ICON_STYLES, ICON_WEIGHTS, PAID_STYLE_COUNT, STYLE_COUNT, takesStroke, type IconWeight } from '../_lib/icon-utils'
 import { DEFAULT_VIEW_3D } from '../_lib/gradients'
@@ -206,7 +205,7 @@ export function IconsOverview({
   const in3D = style === '3d'
   const [minSize, maxSize] = in3D ? [SIZE_MIN_3D, SIZE_MAX] : [SIZE_MIN, GRID_MAX_SIZE]
   const size = Math.min(sizeFor(style, pickedSize), maxSize)
-  const { gradient, setGradient, engine, loading: loading3D, failed: no3D, startWave } = use3D(in3D)
+  const { gradient, setGradient, engine, depth, loading: loading3D, unsupported, flatNote, startWave } = use3D(in3D, theme === 'dark')
   const { data, loading } = useIconVariant(lineIcons, style, loadFullLine)
   const installToken = useInstallToken()
   const gate = useInstallGate(style)
@@ -315,10 +314,6 @@ export function IconsOverview({
   // A style switch redraws every tile, so art and style defer together as one pair.
   const variant = useMemo(() => ({ data, style }), [data, style])
   const gridVariant = useDeferredValue(variant)
-  const depth = useMemo(
-    () => (no3D ? 'none' as const : engine && { lamp: engine.gridLamp(), padOf: engine.padOf, gradient, dark: theme === 'dark' }),
-    [engine, no3D, gradient, theme],
-  )
   const gridLook = useMemo(
     () => ({
       size: gridSize,
@@ -469,7 +464,7 @@ export function IconsOverview({
                 </kbd>
               )}
             </label>
-            <StylePicker value={style} onChange={pickStyle} loading={loading || loading3D} no3D={no3D} />
+            <StylePicker value={style} onChange={pickStyle} loading={loading || loading3D} no3D={unsupported} />
           </div>
           <div aria-hidden className="h-px bg-sand-200 dark:bg-sand-800" />
           <div className="relative grid grid-cols-1 gap-2 p-2 @min-[480px]:grid-cols-2 @min-[640px]:flex @min-[640px]:items-center">
@@ -525,8 +520,8 @@ export function IconsOverview({
             </div>
           </div>
           <p className="px-4 pb-3 text-xs font-normal text-sand-600 dark:text-sand-400">
-            {in3D && no3D ? (
-              NO_3D_NOTE
+            {in3D && flatNote ? (
+              flatNote
             ) : in3D ? (
               <>
                 In code, set size, weight and gradient on each icon.

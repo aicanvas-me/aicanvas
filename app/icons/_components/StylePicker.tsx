@@ -56,7 +56,8 @@ export function StylePicker({
         const selected = value === style.id
         const premium = style.tier === 'Premium'
         const is3D = style.id === '3d'
-        const off = is3D && no3D
+        // a picked one stays on, or the keyboard could not leave it
+        const off = is3D && no3D && !selected
         return (
           <Fragment key={style.id}>
             {index === 1 && <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-sand-300 dark:bg-sand-700" />}
@@ -91,7 +92,7 @@ export function StylePicker({
                 style={style.id}
                 className={`relative hidden @min-[560px]:block ${loading && selected ? 'animate-pulse motion-reduce:animate-none' : ''}`}
               />
-              <span className={`relative ${is3D ? 'bg-linear-to-br from-[#2F7BFF] to-[#0A34F0] bg-clip-text font-extrabold text-transparent dark:from-[#8FE6FF] dark:to-[#5B93FF]' : ''}`}>{style.shortLabel}</span>
+              <span className={`relative ${is3D ? 'bg-linear-to-br from-[#1650E0] to-[#0A34F0] bg-clip-text font-extrabold text-transparent dark:from-[#8FE6FF] dark:to-[#5B93FF]' : ''}`}>{style.shortLabel}</span>
               {/* Line is the free style; the chip says so in the free orange. */}
               {!premium && (
                 <span aria-hidden className="relative hidden rounded-full bg-free/10 px-1.5 py-px text-[10px] font-semibold text-free ring-1 ring-inset ring-free/30 @min-[310px]:block">

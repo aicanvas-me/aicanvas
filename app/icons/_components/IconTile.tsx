@@ -5,6 +5,7 @@ import { createContext, memo, useContext, useRef, useState } from 'react'
 import { Code } from '@/app/_icons/icons/code'
 import { Copy } from '@/app/_icons/icons/copy'
 import { Download } from '@/app/_icons/icons/download'
+import { TriangleAlert } from '@/app/_icons/icons/triangle-alert'
 import { copyText } from '@/app/components/useCopied'
 import { iconJsxLine } from '../_lib/constants'
 import type { IconWeight } from '../_lib/icon-utils'
@@ -128,6 +129,16 @@ const ACTION_CLASS =
 function TileActions({ name, markup, own }: { name: string; markup: string; own: TileLook | null }) {
   const { exportSize, weight, colour, exportColour, style, depth } = useLook(own)
   const gate = useInstallGate(style)
+  const [failed, setFailed] = useState(false)
+  const save = async () => {
+    if (!depth || depth === 'none') return
+    setFailed(false)
+    try {
+      if (await gate.maySave()) await save3DPng(name, { markup, weight, colour, gradient: depth.gradient })
+    } catch {
+      setFailed(true)
+    }
+  }
   return (
     <div className="absolute right-1.5 top-1.5 z-20 flex gap-1">
       {/* A raster preview and a 3D icon have no SVG to copy; JSX stays, its install is gated on /r. */}
@@ -152,10 +163,11 @@ function TileActions({ name, markup, own }: { name: string; markup: string; own:
         <Code size={12} />
       </button>
       {depth && depth !== 'none' && (
-        <button type="button" aria-label={`Download ${name} as a 3D PNG`} title="Download 3D PNG" onClick={() => gate.blocked() || void save3DPng(name, { markup, weight, colour, gradient: depth.gradient }).catch(() => {})} className={ACTION_CLASS}>
-          <Download size={12} />
+        <button type="button" aria-label={`Download ${name} as a 3D PNG`} title={failed ? 'Download failed, try again' : 'Download 3D PNG'} onClick={() => void save()} className={ACTION_CLASS}>
+          {failed ? <TriangleAlert size={12} /> : <Download size={12} />}
         </button>
       )}
+      {failed && <span role="alert" className="sr-only">PNG download failed, try again</span>}
     </div>
   )
 }
