@@ -129,7 +129,8 @@ function TileIcon({ markup, own }: { markup: string; own: TileLook | null }) {
 const ACTION_CLASS =
   'flex h-6 w-6 items-center justify-center rounded-full border border-sand-300 bg-sand-50 text-sand-700 shadow-sm hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-sand-700 dark:bg-sand-800 dark:text-sand-300 dark:hover:text-sand-50'
 
-type Saving = 'saving' | 'failed' | null
+const FAILED = { plan: 'Could not check your plan, try again', PNG: 'PNG download failed, try again' }
+type Saving = 'saving' | keyof typeof FAILED | null
 
 function TileActions({
   name,
@@ -146,16 +147,20 @@ function TileActions({
 }) {
   const { exportSize, weight, colour, exportColour, style, depth } = useLook(own)
   const maySave = useMaySave()
-  const failed = saving === 'failed'
+  const failed = saving && saving !== 'saving' ? FAILED[saving] : null
   const save = async () => {
     if (!depth || depth === 'none' || saving === 'saving') return
     onSaving('saving')
+    let step: keyof typeof FAILED = 'plan'
     try {
-      if (await maySave()) await save3DPng(name, { markup, weight, colour, gradient: depth.gradient })
+      if (await maySave()) {
+        step = 'PNG'
+        await save3DPng(name, { markup, weight, colour, gradient: depth.gradient })
+      }
       onSaving(null)
     } catch {
-      onSaving('failed')
-      setTimeout(() => onSaving((now) => (now === 'failed' ? null : now)), 6000)
+      onSaving(step)
+      setTimeout(() => onSaving((now) => (now === step ? null : now)), 6000)
     }
   }
   return (
@@ -182,11 +187,11 @@ function TileActions({
         <Code size={12} />
       </button>
       {depth && depth !== 'none' && (
-        <button type="button" aria-label={`Download ${name} as a 3D PNG`} title={failed ? 'Download failed, try again' : 'Download 3D PNG'} aria-disabled={saving === 'saving' || undefined} onClick={() => void save()} className={ACTION_CLASS}>
+        <button type="button" aria-label={`Download ${name} as a 3D PNG`} title={failed ?? 'Download 3D PNG'} aria-disabled={saving === 'saving' || undefined} onClick={() => void save()} className={ACTION_CLASS}>
           {failed ? <TriangleAlert size={12} /> : <Download size={12} />}
         </button>
       )}
-      {failed && <span role="alert" className="sr-only">PNG download failed, try again</span>}
+      {failed && <span role="alert" className="sr-only">{failed}</span>}
     </div>
   )
 }

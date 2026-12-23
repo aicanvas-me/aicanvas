@@ -76,7 +76,15 @@ describe('a 3D tile', () => {
     fireEvent.click(screen.getByRole('button', { name: /3D PNG/ }))
     fireEvent.pointerLeave(container.querySelector('[data-icon-tile]')!, { pointerType: 'mouse' })
     await act(async () => fail())
-    expect(screen.getByRole('alert').textContent).toMatch(/failed/)
+    expect(screen.getByRole('alert').textContent).toMatch(/check your plan/)
+  })
+
+  it('names the download when the file itself could not be made', async () => {
+    save.png.mockRejectedValue(new Error('no context'))
+    const { container } = render(tile(look))
+    hover(container)
+    fireEvent.click(screen.getByRole('button', { name: /3D PNG/ }))
+    expect((await screen.findByRole('alert')).textContent).toMatch(/PNG download failed/)
   })
 
   it('leaves for a paid style from its Line drawing, not from an empty tile', () => {

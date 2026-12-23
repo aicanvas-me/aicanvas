@@ -160,7 +160,7 @@ Public JSON over plain GET: no key, no account, read-only, cached for 5 minutes.
   // without the icon set lists no icons.
   const iconsSection = ICON_COUNT
     ? `\n## Icons
-- [Icons](${SITE_URL}/icons): ${ICON_COUNT} React icons in ${STYLE_COUNT} styles: Line, ${PAID_STYLES}. Each icon installs as one editable file plus a shared IconBase runtime in components/icons/.
+- [Icons](${SITE_URL}/icons): ${ICON_COUNT} React icons in ${STYLE_COUNT} styles: Line, ${PAID_STYLES}. Each icon installs as one editable file plus a shared runtime in components/icons/.
 - Install one icon (${installTier('icon-search')}): \`npx shadcn@latest add @aicanvas/icon-<name>\`, for example \`icon-search\`. The other styles add a suffix (${installTier('icon-search-duotone')}): \`icon-<name>-duotone\`, \`icon-<name>-solid\`, \`icon-<name>-solid-duotone\`${HAS_3D ? ', \`icon-<name>-in-3d\`' : ''}.
 - Install every Line icon at once (${installTier('icons')}): \`npx shadcn@latest add @aicanvas/icons\`.
 - Install each paid style as a set (${installTier('icons-duotone')}): \`npx shadcn@latest add @aicanvas/icons-duotone\`, \`npx shadcn@latest add @aicanvas/icons-solid\`, \`npx shadcn@latest add @aicanvas/icons-solid-duotone\`${HAS_3D ? ', \`npx shadcn@latest add @aicanvas/icons-in-3d\`' : ''}.
