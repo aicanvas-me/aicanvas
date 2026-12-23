@@ -135,12 +135,36 @@ describe('ActionBar downloads', () => {
     vi.unstubAllGlobals()
   })
 
+  it('draws a flat PNG at the picked side and names the side in the file', async () => {
+    const sources: Blob[] = []
+    const names: string[] = []
+    const drawn: number[][] = []
+    URL.createObjectURL = (blob: Blob | MediaSource) => {
+      sources.push(blob as Blob)
+      return 'blob:icon'
+    }
+    URL.revokeObjectURL = () => {}
+    vi.stubGlobal('Image', class { src = ''; decode = async () => {} })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: (_: unknown, ...box: number[]) => drawn.push(box) } as never)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob([], { type: 'image/png' })))
+    render(<ActionBar name="heart" markup={MARKUP} size={24} weight="regular" colour={null} style="solid" />)
+    fireEvent.click(screen.getByRole('button', { name: 'More copy and download options' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Download PNG, 2048 pixels' }))
+    await waitFor(() => expect(names).toEqual(['heart-solid-2048.png']))
+    expect(await sources[0].text()).toContain('width="2048" height="2048"')
+    expect(drawn).toEqual([[0, 0, 2048, 2048]])
+    vi.unstubAllGlobals()
+  })
+
   it('says so when the PNG export fails', async () => {
     URL.createObjectURL = () => {
       throw new Error('no blob URLs')
     }
     const { items } = openMenu()
-    fireEvent.click(items.find((item) => item.textContent === 'Download PNG')!)
+    fireEvent.click(items.find((item) => item.textContent === '1024')!)
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/PNG download failed/))
   })
 })
@@ -168,9 +192,9 @@ describe('ActionBar gate', () => {
     fireEvent.click(screen.getByRole('button', { name: 'SVG' }))
     fireEvent.click(screen.getByRole('button', { name: 'More copy and download options' }))
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Copy for agent', 'Copy install command', 'Copy JSX', 'Copy SVG', 'Download SVG', 'Download PNG',
+      'Copy for agent', 'Copy install command', 'Copy JSX', 'Copy SVG', 'Download SVG', '512', '1024', '2048',
     ])
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Download PNG' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Download PNG, 1024 pixels' }))
     expect(gate.askForPremium).toHaveBeenCalledTimes(2)
   })
 
@@ -181,6 +205,9 @@ describe('ActionBar gate', () => {
     const copySvg = screen.getByRole('menuitem', { name: 'Copy SVG' })
     expect(copySvg.getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(copySvg)
+    const png = screen.getByRole('menuitem', { name: 'Download PNG, 1024 pixels' })
+    expect(png.getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(png)
     expect(gate.askForPremium).not.toHaveBeenCalled()
   })
 })

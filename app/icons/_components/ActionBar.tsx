@@ -29,21 +29,20 @@ function downloadSvg(name: string, svg: string) {
 
 const PNG_SIDES = [512, 1024, 2048]
 
-async function downloadPng(name: string, svg: string, size: number) {
+async function downloadPng(name: string, svg: string, side: number) {
   const source = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
   try {
     const image = new Image()
     image.src = source
     await image.decode()
     const canvas = document.createElement('canvas')
-    canvas.width = size * 2
-    canvas.height = size * 2
+    canvas.width = canvas.height = side
     const context = canvas.getContext('2d')
     if (!context) throw new Error('No canvas to draw the PNG on')
-    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+    context.drawImage(image, 0, 0, side, side)
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (!blob) throw new Error('The PNG could not be encoded')
-    saveBlob(blob, `${name}@2x.png`)
+    saveBlob(blob, `${name}-${side}.png`)
   } finally {
     URL.revokeObjectURL(source)
   }
@@ -154,6 +153,9 @@ export function ActionBar({
     }
   }
   const png3D = (side?: number) => save3D('PNG', () => save3DPng(name, look3D, side))
+  // drawn at its final side, so a large PNG is as sharp as the vector
+  const png = (side: number) =>
+    in3D ? png3D(side) : file(() => downloadPng(fileName, buildSvg(markup, side, weight, colour, style), side).catch(() => setFailed('PNG')))()
   const items = [
     { label: 'Copy for agent', icon: Bot, action: () => gate.blocked() || copy(prompt, promptNoToken) },
     { label: 'Copy install command', icon: SquareTerminal, action: () => gate.blocked() || copy(iconInstallCommand(name, style, installToken), iconInstallCommand(name, style, null)) },
@@ -165,10 +167,9 @@ export function ActionBar({
       : [
           { label: 'Copy SVG', icon: Copy, action: file(() => copy(svg)), waits: true },
           { label: 'Download SVG', icon: FileImage, action: file(() => downloadSvg(fileName, svg)), waits: true },
-          { label: 'Download PNG', icon: Download, action: file(() => downloadPng(fileName, svg, size).catch(() => setFailed('PNG'))), waits: true },
         ]),
   ]
-  const sizes = in3D && !no3D
+  const sizes = !(in3D && no3D)
   const stops = items.length + (sizes ? PNG_SIDES.length : 0)
 
   // Arrows stop here, natively too: the page's document listener walks icons on them.
@@ -271,11 +272,14 @@ export function ActionBar({
                       role="menuitem"
                       tabIndex={-1}
                       aria-label={`Download PNG, ${side} pixels`}
+                      aria-disabled={!in3D && waiting ? true : undefined}
                       onClick={() => {
-                        void png3D(side)
+                        if (!in3D && waiting) return
+                        setFailed(null)
+                        void png(side)
                         close()
                       }}
-                      className="rounded-control px-2 py-1 font-mono text-[11px] font-normal tabular-nums hover:bg-sand-200 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:hover:bg-sand-800 dark:hover:text-sand-50"
+                      className="rounded-control px-2 py-1 font-mono text-[11px] font-normal tabular-nums hover:bg-sand-200 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-sand-700 dark:hover:bg-sand-800 dark:hover:text-sand-50 dark:aria-disabled:hover:bg-transparent dark:aria-disabled:hover:text-sand-300"
                     >
                       {side}
                     </button>
