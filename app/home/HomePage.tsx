@@ -35,6 +35,7 @@ import { ValueBento } from './ValueBento'
 import { Wordmark } from '../components/Wordmark'
 import { StageLight } from '../components/StageLight'
 import { ProductHuntBadge } from './ProductHuntBadge'
+import { PAID_STYLE_COUNT } from '../icons/_lib/icon-utils'
 
 interface Props {
   /** Every standalone, free and premium. */
@@ -524,7 +525,7 @@ export function HomePage({
               </h2>
               <p className={`mx-auto mt-3 max-w-2xl ${SUB}`}>
                 Every free component ships its full source, installed with one command. Premium adds
-                Andromeda Pro, its templates, the AI Brain, the premium standalones, three more icon styles and two
+                Andromeda Pro, its templates, the AI Brain, the premium standalones, {PAID_STYLE_COUNT} more icon styles and two
                 agent skills, AI Canvas Icons and AI Canvas Video.
               </p>
             </Reveal>

@@ -6,6 +6,7 @@ import { ActionBar } from './ActionBar'
 
 const gate = vi.hoisted(() => ({ blocked: vi.fn(() => false), askForPremium: vi.fn(), masked: false }))
 vi.mock('./useInstallGate', () => ({ useInstallGate: () => gate }))
+vi.mock('./useMaySave', () => ({ useMaySave: () => async () => true }))
 
 const MARKUP = '<path d="M4 12h16" />'
 

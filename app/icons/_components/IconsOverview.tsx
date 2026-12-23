@@ -205,7 +205,7 @@ export function IconsOverview({
   const in3D = style === '3d'
   const [minSize, maxSize] = in3D ? [SIZE_MIN_3D, SIZE_MAX] : [SIZE_MIN, GRID_MAX_SIZE]
   const size = Math.min(sizeFor(style, pickedSize), maxSize)
-  const { gradient, setGradient, engine, depth, loading: loading3D, unsupported, flatNote, startWave } = use3D(in3D, theme === 'dark')
+  const { restore, gradient, setGradient, engine, depth, loading: loading3D, unsupported, flatNote, startWave } = use3D(in3D, theme === 'dark')
   const { data, loading } = useIconVariant(lineIcons, style, loadFullLine)
   const installToken = useInstallToken()
   const gate = useInstallGate(style)
@@ -288,7 +288,7 @@ export function IconsOverview({
     setSize(ICON_DEFAULTS.size)
     setWeight(ICON_DEFAULTS.weight)
     setColourOverride(ICON_DEFAULTS.colour)
-    setGradient(DEFAULT_VIEW_3D.gradient)
+    restore(DEFAULT_VIEW_3D)
   }
 
   const pickStyle = (next: IconStyle, segment: HTMLElement) => {

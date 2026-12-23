@@ -21,6 +21,7 @@ import { saveBlob } from '../_lib/save-blob'
 import { buildSvg } from '../_lib/svg'
 import type { IconStyle } from '../_lib/types'
 import { useInstallGate } from './useInstallGate'
+import { useMaySave } from './useMaySave'
 
 function downloadSvg(name: string, svg: string) {
   saveBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name}.svg`)
@@ -77,7 +78,7 @@ export function ActionBar({
   no3D?: boolean
 }) {
   const [open, setOpen] = useState(false)
-  const [failed, setFailed] = useState<'PNG' | 'Animation' | null>(null)
+  const [failed, setFailed] = useState<'plan' | 'PNG' | 'Animation' | null>(null)
   // how much of an animation is saved, 0 to 1
   const [saving, setSaving] = useState<number | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -85,6 +86,7 @@ export function ActionBar({
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const menuId = useId()
   const gate = useInstallGate(style)
+  const maySave = useMaySave()
   // A preview has no vector: file actions open the upgrade box, or wait while vectors load.
   const preview = isPreview(markup)
   const locked = preview && exportReady
@@ -132,10 +134,14 @@ export function ActionBar({
     if (saving !== null) return
     setFailed(null)
     setSaving(0)
+    let step: typeof failed = 'plan'
     try {
-      if (await gate.maySave()) await action()
+      if (await maySave()) {
+        step = what
+        await action()
+      }
     } catch {
-      setFailed(what)
+      setFailed(step)
     } finally {
       setSaving(null)
     }
@@ -295,7 +301,7 @@ export function ActionBar({
       )}
       {failed && (
         <p role="alert" className="col-span-2 text-xs text-sand-700 sm:basis-full dark:text-sand-300">
-          {failed === 'PNG' ? 'PNG download failed, try again' : 'Animation download failed. Try Chrome, Edge or Firefox'}
+          {failed === 'plan' ? 'Could not check your plan, try again' : failed === 'PNG' ? 'PNG download failed, try again' : 'Animation download failed. Try Chrome, Edge or Firefox'}
         </p>
       )}
     </div>

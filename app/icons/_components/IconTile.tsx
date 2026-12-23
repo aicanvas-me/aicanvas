@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { createContext, memo, useContext, useRef, useState } from 'react'
+import { createContext, memo, useContext, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { Code } from '@/app/_icons/icons/code'
 import { Copy } from '@/app/_icons/icons/copy'
 import { Download } from '@/app/_icons/icons/download'
@@ -15,9 +15,9 @@ import { ICON_DEFAULTS, stored3D, storedSettings } from '../_lib/settings-store'
 import { save3DPng } from '../_lib/save-3d'
 import { buildSvg } from '../_lib/svg'
 import type { IconGridMeta, IconStyle } from '../_lib/types'
-import { IconSvg } from './IconSvg'
+import { IconSvg, useLineOf3D } from './IconSvg'
 import { TileIcon3D, type Depth } from './TileIcon3D'
-import { useInstallGate } from './useInstallGate'
+import { useMaySave } from './useMaySave'
 import { useNearView } from './useNearView'
 
 export type TileLook = {
@@ -75,7 +75,9 @@ export const IconTile = memo(function IconTile({
   const near = useNearView(tileRef)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const showActions = hovered || focused
+  const [saving, setSaving] = useState<Saving>(null)
+  // A save in progress or a failed one stays in sight after the mouse has left.
+  const showActions = hovered || focused || saving !== null
   const freshenHref = () => {
     if (!liveQuery) return
     const link = tileRef.current?.querySelector('a[data-icon-link]')
@@ -112,31 +114,48 @@ export const IconTile = memo(function IconTile({
         )}
         <span data-icon-name="">{icon.name}</span>
       </Link>
-      {showActions && markup && <TileActions name={icon.name} markup={markup} own={own} />}
+      {showActions && markup && <TileActions name={icon.name} markup={markup} own={own} saving={saving} onSaving={setSaving} />}
     </div>
   )
 })
 
 function TileIcon({ markup, own }: { markup: string; own: TileLook | null }) {
   const { size, weight, colour, style, depth } = useLook(own)
+  const line = useLineOf3D(markup, style === '3d')
   if (style === '3d' && depth !== 'none') return depth ? <TileIcon3D markup={markup} size={size} weight={weight} colour={colour} depth={depth} /> : <span data-icon-placeholder="" aria-hidden />
-  return <IconSvg markup={markup} size={size} weight={weight} colour={colour} />
+  return <IconSvg markup={markup} size={size} weight={weight} colour={colour} first={line} />
 }
 
 const ACTION_CLASS =
   'flex h-6 w-6 items-center justify-center rounded-full border border-sand-300 bg-sand-50 text-sand-700 shadow-sm hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-sand-700 dark:bg-sand-800 dark:text-sand-300 dark:hover:text-sand-50'
 
-function TileActions({ name, markup, own }: { name: string; markup: string; own: TileLook | null }) {
+type Saving = 'saving' | 'failed' | null
+
+function TileActions({
+  name,
+  markup,
+  own,
+  saving,
+  onSaving,
+}: {
+  name: string
+  markup: string
+  own: TileLook | null
+  saving: Saving
+  onSaving: Dispatch<SetStateAction<Saving>>
+}) {
   const { exportSize, weight, colour, exportColour, style, depth } = useLook(own)
-  const gate = useInstallGate(style)
-  const [failed, setFailed] = useState(false)
+  const maySave = useMaySave()
+  const failed = saving === 'failed'
   const save = async () => {
-    if (!depth || depth === 'none') return
-    setFailed(false)
+    if (!depth || depth === 'none' || saving === 'saving') return
+    onSaving('saving')
     try {
-      if (await gate.maySave()) await save3DPng(name, { markup, weight, colour, gradient: depth.gradient })
+      if (await maySave()) await save3DPng(name, { markup, weight, colour, gradient: depth.gradient })
+      onSaving(null)
     } catch {
-      setFailed(true)
+      onSaving('failed')
+      setTimeout(() => onSaving((now) => (now === 'failed' ? null : now)), 6000)
     }
   }
   return (
@@ -163,7 +182,7 @@ function TileActions({ name, markup, own }: { name: string; markup: string; own:
         <Code size={12} />
       </button>
       {depth && depth !== 'none' && (
-        <button type="button" aria-label={`Download ${name} as a 3D PNG`} title={failed ? 'Download failed, try again' : 'Download 3D PNG'} onClick={() => void save()} className={ACTION_CLASS}>
+        <button type="button" aria-label={`Download ${name} as a 3D PNG`} title={failed ? 'Download failed, try again' : 'Download 3D PNG'} aria-disabled={saving === 'saving' || undefined} onClick={() => void save()} className={ACTION_CLASS}>
           {failed ? <TriangleAlert size={12} /> : <Download size={12} />}
         </button>
       )}

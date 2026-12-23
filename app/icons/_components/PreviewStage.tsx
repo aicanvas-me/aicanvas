@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import type { IconWeight } from '../_lib/icon-utils'
 import { SIZE_MAX } from '../_lib/settings-query'
-import { IconSvg } from './IconSvg'
+import { IconSvg, useLineOf3D } from './IconSvg'
 
 const PREVIEW_SIZES = [16, 20, 24, 32, 48]
 const HIDE_OTHER_STYLE = "<script>if(/[?&]style=(?!line)/.test(location.search))document.currentScript.parentNode.dataset.other=''</script>"
@@ -22,12 +22,14 @@ export function PreviewSizeStrip({
   colour,
   surface,
   embedded = false,
+  first,
 }: {
   markup: string
   weight: IconWeight
   colour: string
   surface: 'dark' | 'light'
   embedded?: boolean
+  first?: string
 }) {
   return (
     <div
@@ -39,7 +41,7 @@ export function PreviewSizeStrip({
     >
       {PREVIEW_SIZES.map((previewSize) => (
         <div key={previewSize} className="flex min-w-6 flex-col items-center gap-2 text-[10px]">
-          <IconSvg markup={markup} size={previewSize} weight={weight} colour={colour} />
+          <IconSvg markup={markup} size={previewSize} weight={weight} colour={colour} first={first} />
           <span>{previewSize}</span>
         </div>
       ))}
@@ -82,6 +84,7 @@ export function PreviewStage({
 }) {
   const [internalSurface, setInternalSurface] = useState<'dark' | 'light'>('dark')
   const surface = controlledSurface ?? internalSurface
+  const line = useLineOf3D(markup, Boolean(icon3D))
   const setSurface = (next: 'dark' | 'light') => {
     setInternalSurface(next)
     onSurfaceChange?.(next)
@@ -125,13 +128,13 @@ export function PreviewStage({
       <div data-icon-hover="" className="flex min-h-0 flex-1 px-4 pb-4 pt-14 peer-data-[other]:invisible">
         <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
           {icon3D || (
-            <IconSvg markup={markup} size={stageSize(size)} weight={weight} colour={colour} label={name} large />
+            <IconSvg markup={markup} size={stageSize(size)} weight={weight} colour={colour} label={name} large first={line} />
           )}
         </div>
       </div>
       {icon3D ? footer : showSizes && (
         <div className="peer-data-[other]:invisible">
-          <PreviewSizeStrip markup={markup} weight={weight} colour={colour} surface={surface} embedded />
+          <PreviewSizeStrip markup={markup} weight={weight} colour={colour} surface={surface} embedded first={line} />
         </div>
       )}
     </section>
