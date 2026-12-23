@@ -325,13 +325,11 @@ export function IconDetail({
         {shows3D && (
           <Examples3D
             Icon={Icon}
-            icon={{ name: icon.name, markup }}
-            related={suggestions.slice(0, 2).map(({ name, markup: drawn }) => ({ name, markup: data[name] ?? drawn ?? '' })).filter((entry) => entry.markup)}
+            markup={markup}
             weight={weight}
             gradient={gradient}
             animated={motion !== null}
             colour={siteColour}
-            picked={colourOverride}
             surface={theme}
           />
         )}
