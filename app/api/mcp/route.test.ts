@@ -38,6 +38,18 @@ const premiumInjected = existsSync(join(process.cwd(), 'registry-data', `${PREMI
 const itPremium = premiumInjected ? it : it.skip
 const describePremium = premiumInjected ? describe : describe.skip
 
+// registry-data/ only holds the catalog when the icon set is present; the MCP fixture stands in.
+const catalog = join(process.cwd(), 'registry-data/icons-index.json')
+let wrote = false
+beforeAll(() => {
+  if (existsSync(catalog)) return
+  copyFileSync(join(process.cwd(), 'mcp/test/fixtures/icons-index.json'), catalog)
+  wrote = true
+})
+afterAll(() => {
+  if (wrote) rmSync(catalog)
+})
+
 function rpc(method: string, params: unknown, auth: string | null = `Bearer ${TOKEN}`, url = 'https://mcp.aicanvas.me/') {
   const headers: Record<string, string> = {
     'content-type': 'application/json',
@@ -566,18 +578,6 @@ describePremium('hosted MCP: a premium account', () => {
 })
 
 describe('hosted MCP: icons', () => {
-  // registry-data/ only holds the catalog when the icon set is present; the MCP fixture stands in.
-  const catalog = join(process.cwd(), 'registry-data/icons-index.json')
-  let wrote = false
-  beforeAll(() => {
-    if (existsSync(catalog)) return
-    copyFileSync(join(process.cwd(), 'mcp/test/fixtures/icons-index.json'), catalog)
-    wrote = true
-  })
-  afterAll(() => {
-    if (wrote) rmSync(catalog)
-  })
-
   it('refuses a paid style to a free account and points at the free Line style', async () => {
     asPlan('free')
     const r = await call('get_icon_install', { name: 'search', style: 'solid' })
