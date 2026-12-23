@@ -27,12 +27,18 @@ const MAX_ROWS = 500 // far above current volume; logged (never silently truncat
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET
-  if (!secret) return NextResponse.json({ error: 'cron not configured' }, { status: 503 })
+  if (!secret) {
+    console.error('[reconcile] not run: CRON_SECRET is not set')
+    return NextResponse.json({ error: 'cron not configured' }, { status: 503 })
+  }
   if (req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
   const apiKey = process.env.PADDLE_API_KEY
-  if (!apiKey) return NextResponse.json({ error: 'paddle not configured' }, { status: 503 })
+  if (!apiKey) {
+    console.error('[reconcile] not run: PADDLE_API_KEY is not set')
+    return NextResponse.json({ error: 'paddle not configured' }, { status: 503 })
+  }
 
   const admin = createAdminClient()
 
