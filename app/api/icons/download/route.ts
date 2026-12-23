@@ -23,8 +23,22 @@ const inRange = (value: unknown, min: number, max: number, step: number): value 
 
 // Each read is scoped to its own folder: a free-form path makes the bundler trace the whole repo.
 const readJson = async <T,>(path: string): Promise<T> => JSON.parse(await readFile(path, 'utf8')) as T
-const registryItem = (slug: string) =>
-  readJson<{ files: { content: string }[] }>(join(process.cwd(), 'registry-data', `${slug}.json`)).then((i) => i.files[0].content)
+// One file per style: a server opens 1,024 files at most, about as many as one style has icons.
+const reactFiles = async (suffix: string, names: string[]) => {
+  const { files } = await readJson<{ files: { target: string; content: string }[] }>(
+    join(process.cwd(), 'registry-data', `icons${suffix}.json`),
+  )
+  const sources = new Map(files.map(({ target, content }) => [target.split('/').pop(), content]))
+  const source = (file: string) => {
+    const content = sources.get(file)
+    if (content === undefined) throw new Error(`icons download: ${file} is missing from icons${suffix}.json`)
+    return content
+  }
+  return {
+    base: source('IconBase.tsx'),
+    files: Object.fromEntries(names.map((name) => `${name}${suffix}.tsx`).map((file) => [file, source(file)])),
+  }
+}
 const styleMarkup = (style: IconStyle) =>
   readJson<Record<string, string>>(
     style === 'line'
@@ -61,15 +75,7 @@ export async function POST(req: Request) {
   if (!names.length) return fail(404, 'no-icons')
   const suffix = iconStyle === 'line' ? '' : `-${iconStyle}`
   const markup = await styleMarkup(iconStyle)
-  const react =
-    format === 'react'
-      ? {
-          base: await registryItem('icon-base'),
-          files: Object.fromEntries(
-            await Promise.all(names.map(async (name) => [`${name}${suffix}.tsx`, await registryItem(`icon-${name}${suffix}`)] as const)),
-          ),
-        }
-      : { base: '', files: {} }
+  const react = format === 'react' ? await reactFiles(suffix, names) : { base: '', files: {} }
 
   const zip = await buildIconZip({
     style: iconStyle,

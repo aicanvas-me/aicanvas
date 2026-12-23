@@ -2,6 +2,11 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+const reads = vi.hoisted(() => ({ count: 0 }))
+vi.mock('node:fs/promises', async (original) => {
+  const fs = await original<typeof import('node:fs/promises')>()
+  return { ...fs, readFile: (...args: Parameters<typeof fs.readFile>) => (reads.count++, fs.readFile(...args)) }
+})
 vi.mock('@/app/lib/entitlement', () => ({ getEntitlement: vi.fn() }))
 vi.mock('@/app/icons/_lib/zip-export', () => ({
   buildIconZip: vi.fn(async () => new Uint8Array([80, 75, 5, 6])),
@@ -21,12 +26,13 @@ const post = (body: unknown) =>
 beforeEach(() => {
   entitlement.mockReset()
   build.mockClear()
+  reads.count = 0
 })
 
 // The ZIP build and the category narrowing read the icon set the vault builds;
 // the 401, 403 and 503 gates do not, and they are the cases worth running in CI.
-const iconsBuilt = existsSync(join(process.cwd(), '.icons-source'))
-const itIcons = iconsBuilt ? it : it.skip
+const iconsBuilt = existsSync(join(process.cwd(), 'registry-data', 'icons-solid.json'))
+const itIcons = it.runIf(iconsBuilt)
 
 describe('POST /api/icons/download', () => {
   it('refuses a signed-out caller with 401 and a free account with 403, building nothing', async () => {
@@ -61,6 +67,16 @@ describe('POST /api/icons/download', () => {
     expect(input.names.length).toBeLessThan(100)
     expect(Object.keys(input.react.files)).toEqual(input.names.map((name) => `${name}-duotone.tsx`))
     expect(input.react.base).toContain('createIcon')
+  })
+
+  // A server opens 1,024 files at most, about as many as one style has icons.
+  itIcons.each(['line', 'duotone', 'solid', 'solid-duotone'])('reads a whole %s React set from a couple of files', async (style) => {
+    entitlement.mockResolvedValue({ tier: 'premium', userId: 'u2' })
+    expect((await post({ ...SETTINGS, format: 'react', style })).status).toBe(200)
+    const input = build.mock.calls[0][0]
+    expect(Object.keys(input.react.files)).toHaveLength(input.names.length)
+    expect(Object.values(input.react.files).every((source) => source.includes('createIcon('))).toBe(true)
+    expect(reads.count).toBeLessThanOrEqual(2)
   })
 
   it('rejects settings the toolbar cannot produce', async () => {
