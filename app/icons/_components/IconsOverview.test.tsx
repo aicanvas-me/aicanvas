@@ -7,12 +7,14 @@ import { allIconsInstall, MASKED_INSTALL_TOKEN } from '../_lib/constants'
 import { ICON_STYLES } from '../_lib/icon-utils'
 
 const state = vi.hoisted(() => ({
+  user: null as object | null,
   blocked: vi.fn(() => false),
+  askForPremium: vi.fn(),
   masked: false,
   token: 'aic_test' as string | null,
   copy: vi.fn(async () => true),
 }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('@/app/components/auth/SessionProvider', () => ({ useSession: () => ({ user: state.user }) }))
 vi.mock('@/app/components/ThemeProvider', () => ({ useTheme: () => ({ theme: 'light' }) }))
 vi.mock('@/app/components/PageCrumbs', () => ({ PageCrumbs: () => null, useTopBarLeft: () => {} }))
 vi.mock('@/app/components/CopyPage', () => ({ CopyPage: () => null }))
@@ -35,6 +37,8 @@ afterEach(() => {
   localStorage.clear()
   state.blocked.mockReset().mockReturnValue(false)
   state.copy.mockClear()
+  state.askForPremium.mockClear()
+  state.user = null
   state.masked = false
   state.token = 'aic_test'
 })
@@ -109,6 +113,26 @@ describe('Download all', () => {
       await screen.findByRole('alert')
     }
     expect(asked.map(({ style, format }) => `${style} ${format}`)).toEqual(['solid svg', 'all-styles react', 'all-styles svg'])
+    expect(state.askForPremium).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    ['a free account', { id: 'u1' }, 403, true],
+    ['a signed-out visitor', null, 401, true],
+    ['an account the server could not read', { id: 'u2' }, 401, false],
+  ])('answers %s with the paywall or a retry, on the same page', async (_, user, status, paywall) => {
+    state.user = user
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status })))
+    render(<IconsOverview icons={[]} lineIcons={{}} loadFullLine={false} />)
+    const button = screen.getByRole('button', { name: /^Download all/ })
+    fireEvent.click(button)
+    fireEvent.click(screen.getAllByRole('menuitem', { name: /^SVG/ })[0])
+    if (paywall) await waitFor(() => expect(state.askForPremium).toHaveBeenCalledOnce())
+    else await screen.findByRole('alert')
+    expect(state.askForPremium).toHaveBeenCalledTimes(paywall ? 1 : 0)
+    expect(screen.queryAllByRole('alert')).toHaveLength(paywall ? 0 : 1)
+    expect(document.activeElement).toBe(button)
     vi.unstubAllGlobals()
   })
 })

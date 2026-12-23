@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from '@/app/_icons/icons/rotate-ccw'
 import { Check } from '@/app/_icons/icons/check'
@@ -8,6 +7,7 @@ import { Copy } from '@/app/_icons/icons/copy'
 import { Download } from '@/app/_icons/icons/download'
 import { Search } from '@/app/_icons/icons/search'
 import { SquareTerminal } from '@/app/_icons/icons/square-terminal'
+import { useSession } from '@/app/components/auth/SessionProvider'
 import { Breadcrumbs } from '@/app/components/Breadcrumbs'
 import { PageCrumbs, useTopBarLeft } from '@/app/components/PageCrumbs'
 import { CopyPage } from '@/app/components/CopyPage'
@@ -75,18 +75,21 @@ function DownloadAll({
   weight,
   colour,
   category,
+  askForPremium,
 }: {
   style: IconStyle
   size: number
   weight: IconWeight
   colour: string | null
   category?: IconCategorySlug
+  askForPremium: () => void
 }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  const router = useRouter()
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const { user } = useSession()
 
   useEffect(() => {
     if (!open) return
@@ -107,6 +110,7 @@ function DownloadAll({
   const download = async (what: IconStyle | typeof ALL_STYLES, format: DownloadFormat) => {
     if (busy) return
     setOpen(false)
+    triggerRef.current?.focus()
     setBusy(true)
     setFailed(false)
     try {
@@ -122,8 +126,9 @@ function DownloadAll({
           ...(category ? { category } : {}),
         }),
       })
-      if (response.status === 401 || response.status === 403) {
-        router.push('/pricing')
+      // A signed-in account read as signed out is a hiccup: it gets the retry line below.
+      if (response.status === 403 || (response.status === 401 && !user)) {
+        askForPremium()
         return
       }
       if (!response.ok) throw new Error('Download failed')
@@ -139,13 +144,14 @@ function DownloadAll({
     <>
     <div ref={menuRef} className="relative shrink-0">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-busy={busy}
-        disabled={busy}
-        onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-accent pl-4 pr-1.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 disabled:cursor-wait disabled:opacity-70"
+        aria-disabled={busy}
+        onClick={() => !busy && setOpen((value) => !value)}
+        className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-accent pl-4 pr-1.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-95 aria-disabled:cursor-wait aria-disabled:opacity-70"
       >
         <Download aria-hidden className="size-4" />
         {busy ? 'Downloading...' : 'Download all'}
@@ -429,6 +435,7 @@ export function IconsOverview({
                 weight={weight}
                 colour={colourOverride}
                 category={category}
+                askForPremium={gate.askForPremium}
               />
             </div>
           </div>
