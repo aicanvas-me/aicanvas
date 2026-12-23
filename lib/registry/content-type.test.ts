@@ -112,11 +112,12 @@ describe('classifyContent', () => {
     expect(classifyContent('andromeda-tokens', lookup)).toBe('meta')
   })
 
-  it('gates the three paid icon styles and opens Line, the base and the Line set to everyone', () => {
-    for (const slug of ['icon-search-duotone', 'icon-search-solid', 'icon-search-solid-duotone', 'icon-heart-solid.json']) {
+  it('gates the paid icon styles and opens Line, the base and the Line set to everyone', () => {
+    for (const slug of ['icon-search-duotone', 'icon-search-solid', 'icon-search-solid-duotone', 'icon-heart-solid.json', 'icon-search-in-3d', 'icon-base-in-3d', 'icon-axis-3d-in-3d', 'icons-in-3d.json']) {
       expect(classifyContent(slug, lookup), slug).toBe('premium-standalone')
     }
-    for (const slug of ['icon-search', 'icon-base', 'icons', 'icon-arrow-up-right']) {
+    // two Line icons are about 3D themselves and stay free
+    for (const slug of ['icon-search', 'icon-base', 'icons', 'icon-arrow-up-right', 'icon-axis-3d', 'icon-rotate-3d']) {
       expect(classifyContent(slug, lookup), slug).toBe('free-icon')
     }
   })

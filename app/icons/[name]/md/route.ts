@@ -1,6 +1,6 @@
 import { buildSvg } from '../../_lib/svg'
 import { iconMarkdown } from '../../_lib/markdown'
-import { fromIconQuery } from '../../_lib/settings-query'
+import { from3DQuery, fromIconQuery, sizeFor } from '../../_lib/settings-query'
 import { ICON_DEFAULTS } from '../../_lib/settings-store'
 import { getIcon, readLineIcons } from '../../_lib/server-data'
 
@@ -10,10 +10,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
   const { name } = await params
   const icon = getIcon(name)
   if (!icon) return new Response('Icon not found', { status: 404 })
-  const look = { ...ICON_DEFAULTS, ...fromIconQuery(new URL(request.url).search) }
+  const { search } = new URL(request.url)
+  const picked = { ...ICON_DEFAULTS, ...fromIconQuery(search) }
+  const look = { ...picked, size: sizeFor(picked.style, picked.size) }
   const line = await readLineIcons()
   const svg = look.style === 'line' ? buildSvg(line[icon.name], look.size, look.weight, look.colour, 'line') : null
-  return new Response(iconMarkdown(icon, svg, look), {
+  return new Response(iconMarkdown(icon, svg, look, from3DQuery(search)), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   })
 }

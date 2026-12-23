@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getEntitlement } from '@/app/lib/entitlement'
 import { isIconCategory } from '@/app/icons/_lib/categories'
-import { ICON_WEIGHTS, type IconWeight } from '@/app/icons/_lib/icon-utils'
+import { ICON_STYLES, ICON_WEIGHTS, iconFileName, type IconWeight } from '@/app/icons/_lib/icon-utils'
 import { icons } from '@/app/icons/_lib/server-data'
 import { buildIconZip, zipFileName, type ZipFormat } from '@/app/icons/_lib/zip-export'
 import type { IconStyle } from '@/app/icons/_lib/types'
@@ -13,7 +13,7 @@ export const maxDuration = 60
 
 // Download all: every icon of one style, built on the server from the toolbar's
 // settings. A bulk download is Premium for every style, Line included.
-const STYLES = new Set<IconStyle>(['line', 'duotone', 'solid', 'solid-duotone'])
+const STYLES = new Set<IconStyle>(ICON_STYLES.map(({ id }) => id))
 const FORMATS = new Set<ZipFormat>(['svg', 'react'])
 const NO_STORE = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' }
 
@@ -48,6 +48,8 @@ export async function POST(req: Request) {
   if (
     !STYLES.has(style as IconStyle) ||
     !FORMATS.has(format as ZipFormat) ||
+    // an SVG cannot hold the 3D look
+    (style === '3d' && format !== 'react') ||
     !inRange(size, 16, 96, 4) ||
     !ICON_WEIGHTS.some((candidate) => candidate.id === weight) ||
     !(colour === null || (typeof colour === 'string' && /^#[0-9A-F]{6}$/.test(colour))) ||
@@ -59,14 +61,13 @@ export async function POST(req: Request) {
   const iconStyle = style as IconStyle
   const names = icons.filter((icon) => !category || icon.category === category).map((icon) => icon.name).sort()
   if (!names.length) return fail(404, 'no-icons')
-  const suffix = iconStyle === 'line' ? '' : `-${iconStyle}`
-  const markup = await styleMarkup(iconStyle)
+  const markup = format === 'svg' ? await styleMarkup(iconStyle) : {}
   const react =
     format === 'react'
       ? {
-          base: await registryItem('icon-base'),
+          base: await registryItem(iconStyle === '3d' ? 'icon-base-in-3d' : 'icon-base'),
           files: Object.fromEntries(
-            await Promise.all(names.map(async (name) => [`${name}${suffix}.tsx`, await registryItem(`icon-${name}${suffix}`)] as const)),
+            await Promise.all(names.map(async (name) => [`${iconFileName(name, iconStyle)}.tsx`, await registryItem(`icon-${iconFileName(name, iconStyle)}`)] as const)),
           ),
         }
       : { base: '', files: {} }

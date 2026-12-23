@@ -40,6 +40,21 @@ function preset(input: IconZipInput) {
 }
 
 function readme(input: IconZipInput): string {
+  if (input.style === '3d') {
+    return [
+      'AI Canvas icons: 3D React icon components and their shared Icon3D runtime.',
+      `Style: 3D. Count: ${input.names.length} icons.`,
+      "Import example: import { Search3D } from '@/components/icons/search-in-3d'",
+      'Set the look in code: <Search3D size={64} gradient="ocean" animate="hover" />',
+      'The default size is 64, and the 3D look needs 24 or more. gradient takes ocean, violet, gold, sunset, aurora, pearl or your own four colours; color gives one plain metal colour instead.',
+      'animate takes load, hover or loop; leave it out for a still icon.',
+      'Every icon draws with WebGL 2 through one shared canvas, and shows a flat version where a browser has none.',
+      'The export name is the PascalCase icon name plus 3D. A name starting with a digit gets an Icon prefix.',
+      'See preset.json for the style, format, count and generation time of this export.',
+      'Licensed to AI Canvas Premium members: https://aicanvas.me/premium-license',
+      '',
+    ].join('\n')
+  }
   if (input.format === 'react') {
     const component = iconComponentName('search', input.style)
     return [
@@ -70,7 +85,7 @@ function readme(input: IconZipInput): string {
 }
 
 function addReactFiles(entries: Zippable, input: IconZipInput) {
-  addText(entries, 'components/icons/IconBase.tsx', input.react.base)
+  addText(entries, `components/icons/${input.style === '3d' ? 'Icon3D' : 'IconBase'}.tsx`, input.react.base)
 
   const added = new Set<string>()
   for (const name of input.names) {

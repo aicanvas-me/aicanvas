@@ -9,7 +9,7 @@ export type IconMeta = {
 
 export type IconGridMeta = Pick<IconMeta, 'name' | 'category' | 'isNew'>
 
-export type IconStyle = 'line' | 'duotone' | 'solid' | 'solid-duotone'
+export type IconStyle = 'line' | 'duotone' | 'solid' | 'solid-duotone' | '3d'
 export type IconMarkupMap = Record<string, string>
 
 export type IconWithMarkup = IconMeta & {

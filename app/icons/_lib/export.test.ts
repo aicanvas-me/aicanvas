@@ -1,19 +1,21 @@
 import { describe, it, expect } from 'vitest'
 import { agentPrompt, ALL_ICONS_INSTALL, allIconsInstall, iconImportLine, iconInstallCommand, iconJsxLine, PREMIUM_ICON_INSTALL_NOTE } from './constants'
+import { GRADIENTS } from './gradients'
 import type { IconWeight } from './icon-utils'
 import { LINE_ICON_NOTICE } from '../../../scripts/lib/icon-notice.mjs'
 import { buildSvg } from './svg'
 import type { IconStyle } from './types'
 
-// One drawing per style, as the icon data carries them: lines take the
+type FlatStyle = Exclude<IconStyle, '3d'>
+// One drawing per flat style, as the icon data carries them: lines take the
 // stroke from the <svg>, tints and solids are filled paths.
-const MARKUP: Record<IconStyle, string> = {
+const MARKUP: Record<FlatStyle, string> = {
   line: '<path d="M4 4L20 20" /><circle cx="12" cy="12" r="3" />',
   duotone: '<path d="M4 4H20V20Z" fill="currentColor" stroke="none" opacity=".12" /><path d="M4 4L20 20" />',
   solid: '<path d="M4 4H20V20Z" fill="currentColor" stroke="none" />',
   'solid-duotone': '<path d="M4 4H20V20Z" fill="currentColor" stroke="none" opacity=".5" /><path d="M8 8H12V12Z" fill="currentColor" stroke="none" />',
 }
-const STYLES = Object.keys(MARKUP) as IconStyle[]
+const STYLES = Object.keys(MARKUP) as FlatStyle[]
 const strokeOf = (svg: string) => Number(svg.match(/stroke-width="([\d.]+)"/)?.[1])
 // IconBase's weights in viewBox units: the same at every size, so the line scales with it.
 const STROKES: Record<IconWeight, number> = { thin: 0.7575, light: 1.13625, regular: 1.515, bold: 1.89375, extrabold: 2.2725 }
@@ -97,12 +99,34 @@ describe('React line and agent text', () => {
   })
 })
 
+describe('the 3D icon in code', () => {
+  const jsx = (view: Parameters<typeof iconJsxLine>[5], colour: string | null = null) => iconJsxLine('rotate-3d', 64, 'bold', '3d', colour, view)
+  it('leaves the starting gradient out and names any other, with the motion', () => {
+    expect(jsx({ gradient: GRADIENTS[0].stops, motion: null })).toBe('<Rotate3d3D size={64} weight="bold" />')
+    expect(jsx({ gradient: GRADIENTS[2].stops, motion: 'hover' })).toBe('<Rotate3d3D size={64} weight="bold" gradient="gold" animate="hover" />')
+  })
+  it('writes a plain colour out, also the text colour, so the gradient does not come back', () => {
+    expect(jsx({ gradient: null, motion: 'load' })).toBe('<Rotate3d3D size={64} weight="bold" color="currentColor" animate="load" />')
+    expect(jsx({ gradient: null, motion: null }, '#E5484D')).toContain('color="#E5484D"')
+  })
+  it('keeps the look out of the flat styles, and the picked colour out of a gradient', () => {
+    expect(iconJsxLine('x', 24, 'regular', 'solid', null, { gradient: null, motion: 'loop' })).toBe('<XSolid size={24} />')
+    expect(jsx({ gradient: GRADIENTS[1].stops, motion: null }, '#E5484D')).not.toContain('#E5484D')
+  })
+  it('tells the agent the gradient, the motion and the room it needs', () => {
+    const text = agentPrompt('rocket', 64, 'regular', '3d', null, null, { gradient: GRADIENTS[2].stops, motion: 'loop' })
+    expect(text).toContain('in the 3D style at 64px, in the gold gradient, drawing itself in a loop.')
+    expect(text).toContain('leave room around it')
+  })
+})
+
 describe('icon registry install and import strings', () => {
   const cases: [IconStyle, string, string][] = [
     ['line', '', 'ImageSparkle'],
     ['duotone', '-duotone', 'ImageSparkleDuotone'],
     ['solid', '-solid', 'ImageSparkleSolid'],
     ['solid-duotone', '-solid-duotone', 'ImageSparkleSolidDuotone'],
+    ['3d', '-in-3d', 'ImageSparkle3D'],
   ]
   it.each(cases)('matches the %s registry item and package export', (style, suffix, component) => {
     const install = `npx shadcn@latest add @aicanvas/icon-image-sparkle${suffix}`
@@ -127,8 +151,8 @@ describe('icon registry install and import strings', () => {
     expect(agentPrompt('search', 24, 'regular', 'solid', null, 'aic_x')).toContain(command)
     expect(allIconsInstall('line', 'aic_x')).toBe('npx shadcn@latest add "https://aicanvas.me/r/icons.json?token=aic_x"')
   })
-  it.each(['line', 'duotone', 'solid', 'solid-duotone'] as const)('installs the full %s set with or without a token', (style) => {
-    const item = style === 'line' ? 'icons' : `icons-${style}`
+  it.each(['line', 'duotone', 'solid', 'solid-duotone', '3d'] as const)('installs the full %s set with or without a token', (style) => {
+    const item = style === 'line' ? 'icons' : style === '3d' ? 'icons-in-3d' : `icons-${style}`
     expect(allIconsInstall(style)).toBe(`npx shadcn@latest add @aicanvas/${item}`)
     expect(allIconsInstall(style, 'aic_x')).toBe(`npx shadcn@latest add "https://aicanvas.me/r/${item}.json?token=aic_x"`)
   })

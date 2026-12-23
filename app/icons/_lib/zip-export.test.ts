@@ -130,6 +130,17 @@ describe('buildIconZip', () => {
     },
   )
 
+  it('puts the 3D runtime beside the 3D icons and explains their own props', async () => {
+    const files = unzip(await buildIconZip(input({ style: '3d', format: 'react', react: { base: 'runtime\n', files: { 'alpha-in-3d.tsx': 'a\n', 'beta-in-3d.tsx': 'b\n' } } })))
+    expect(Object.keys(files)).toEqual([
+      'components/icons/Icon3D.tsx', 'components/icons/alpha-in-3d.tsx', 'components/icons/beta-in-3d.tsx', 'preset.json', 'README.txt',
+    ])
+    const readme = strFromU8(files['README.txt'])
+    expect(readme).toContain('Style: 3D. Count: 2 icons.')
+    expect(readme).toContain(`import { ${iconComponentName('search', '3d')} } from '@/components/icons/${iconFileName('search', '3d')}'`)
+    expect(readme).not.toContain('IconBase')
+  })
+
   it('names archives by style and format', () => {
     expect(zipFileName('solid-duotone', 'svg')).toBe('aicanvas-icons-solid-duotone-svg.zip')
   })

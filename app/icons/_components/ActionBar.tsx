@@ -7,30 +7,26 @@ import { Code } from '@/app/_icons/icons/code'
 import { Copy } from '@/app/_icons/icons/copy'
 import { Download } from '@/app/_icons/icons/download'
 import { FileImage } from '@/app/_icons/icons/file-image'
+import { Clapperboard } from '@/app/_icons/icons/clapperboard'
 import { Bot } from '@/app/_icons/icons/bot'
 import { SquareTerminal } from '@/app/_icons/icons/square-terminal'
 import { buttonClasses } from '@/app/components/buttonClasses'
 import { copyText, useCopied } from '@/app/components/useCopied'
 import { agentPrompt, iconInstallCommand, iconJsxLine } from '../_lib/constants'
+import { DEFAULT_VIEW_3D, type View3D } from '../_lib/gradients'
 import type { IconWeight } from '../_lib/icon-utils'
 import { isPreview } from '../_lib/preview'
+import { save3DAnimation, save3DPng } from '../_lib/save-3d'
+import { saveBlob } from '../_lib/save-blob'
 import { buildSvg } from '../_lib/svg'
 import type { IconStyle } from '../_lib/types'
 import { useInstallGate } from './useInstallGate'
 
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename
-  anchor.click()
-  // Revoked late: an immediate revoke can cancel the download in Safari and Firefox.
-  setTimeout(() => URL.revokeObjectURL(url), 5000)
-}
-
 function downloadSvg(name: string, svg: string) {
   saveBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name}.svg`)
 }
+
+const PNG_SIDES = [512, 1024, 2048]
 
 async function downloadPng(name: string, svg: string, size: number) {
   const source = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
@@ -61,6 +57,9 @@ export function ActionBar({
   style,
   installToken,
   exportReady = true,
+  view3D = DEFAULT_VIEW_3D,
+  shownColour = colour,
+  no3D = false,
 }: {
   name: string
   markup: string
@@ -71,9 +70,16 @@ export function ActionBar({
   style: IconStyle
   installToken?: string | null
   exportReady?: boolean
+  view3D?: View3D
+  // the colour a plain 3D icon is drawn in: the pick, or the preview's ink
+  shownColour?: string | null
+  // set when this browser cannot draw 3D, so there is nothing to save
+  no3D?: boolean
 }) {
   const [open, setOpen] = useState(false)
-  const [pngFailed, setPngFailed] = useState(false)
+  const [failed, setFailed] = useState<'PNG' | 'Animation' | null>(null)
+  // how much of an animation is saved, 0 to 1
+  const [saving, setSaving] = useState<number | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -83,10 +89,11 @@ export function ActionBar({
   const preview = isPreview(markup)
   const locked = preview && exportReady
   const waiting = preview && !locked
-  const prompt = agentPrompt(name, size, weight, style, colour, installToken)
+  const in3D = style === '3d'
+  const prompt = agentPrompt(name, size, weight, style, colour, installToken, view3D)
   // The tokenless variant: copyText falls back to it when the token fetch resolves empty.
-  const promptNoToken = agentPrompt(name, size, weight, style, colour, null)
-  const jsx = iconJsxLine(name, size, weight, style, colour)
+  const promptNoToken = agentPrompt(name, size, weight, style, colour, null, view3D)
+  const jsx = iconJsxLine(name, size, weight, style, colour, view3D)
   const svg = preview ? '' : buildSvg(markup, size, weight, colour, style)
   const { copied, copy } = useCopied(prompt, 2000, promptNoToken)
 
@@ -118,19 +125,42 @@ export function ActionBar({
     if (locked) gate.askForPremium()
     else if (!preview) return action()
   }
+  const look3D = { markup, weight, colour: shownColour ?? '#828285', gradient: view3D.gradient }
+  const { motion } = view3D
+  const save3D = async (what: 'PNG' | 'Animation', action: () => Promise<void>) => {
+    if (gate.blocked() || saving !== null) return
+    setFailed(null)
+    setSaving(0)
+    try {
+      await action()
+    } catch {
+      setFailed(what)
+    } finally {
+      setSaving(null)
+    }
+  }
+  const png3D = (side?: number) => save3D('PNG', () => save3DPng(name, look3D, side))
   const items = [
     { label: 'Copy for agent', icon: Bot, action: () => gate.blocked() || copyText(prompt, promptNoToken) },
     { label: 'Copy install command', icon: SquareTerminal, action: () => gate.blocked() || copyText(iconInstallCommand(name, style, installToken), iconInstallCommand(name, style, null)) },
     { label: 'Copy JSX', icon: Code, action: () => copyText(jsx) },
-    { label: 'Copy SVG', icon: Copy, action: file(() => copyText(svg)), waits: true },
-    { label: 'Download SVG', icon: FileImage, action: file(() => downloadSvg(name, svg)), waits: true },
-    { label: 'Download PNG', icon: Download, action: file(() => downloadPng(name, svg, size).catch(() => setPngFailed(true))), waits: true },
+    ...(in3D
+      ? motion && !no3D
+        ? [{ label: 'Download animation', icon: Clapperboard, action: () => save3D('Animation', () => save3DAnimation(name, look3D, motion, setSaving)) }]
+        : []
+      : [
+          { label: 'Copy SVG', icon: Copy, action: file(() => copyText(svg)), waits: true },
+          { label: 'Download SVG', icon: FileImage, action: file(() => downloadSvg(name, svg)), waits: true },
+          { label: 'Download PNG', icon: Download, action: file(() => downloadPng(name, svg, size).catch(() => setFailed('PNG'))), waits: true },
+        ]),
   ]
+  const sizes = in3D && !no3D
+  const stops = items.length + (sizes ? PNG_SIDES.length : 0)
 
   // Arrows stop here, natively too: the page's document listener walks icons on them.
   const onMenuKey = (event: KeyboardEvent) => {
     const index = itemRefs.current.indexOf(document.activeElement as HTMLButtonElement)
-    const last = items.length - 1
+    const last = stops - 1
     const targets: Record<string, number> = {
       ArrowDown: index >= last ? 0 : index + 1,
       ArrowUp: index <= 0 ? last : index - 1,
@@ -138,7 +168,11 @@ export function ActionBar({
       End: last,
     }
     if (event.key in targets) itemRefs.current[targets[event.key]]?.focus()
-    else if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    // Left and Right step along the PNG sizes and do nothing elsewhere.
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const to = index + (event.key === 'ArrowRight' ? 1 : -1)
+      if (index >= items.length && to >= items.length && to < stops) itemRefs.current[to]?.focus()
+    } else return
     event.preventDefault()
     event.stopPropagation()
     event.nativeEvent.stopImmediatePropagation()
@@ -197,7 +231,7 @@ export function ActionBar({
                 aria-disabled={'waits' in item && waiting ? true : undefined}
                 onClick={() => {
                   if ('waits' in item && waiting) return
-                  setPngFailed(false)
+                  setFailed(null)
                   void item.action()
                   close()
                 }}
@@ -207,6 +241,33 @@ export function ActionBar({
                 {item.label}
               </button>
             ))}
+            {sizes && (
+              <div className="flex items-center gap-2 py-1 pl-3 pr-1.5 text-xs font-semibold text-sand-700 dark:text-sand-300">
+                <Download size={15} aria-hidden />
+                PNG
+                <span className="ml-auto flex gap-0.5">
+                  {PNG_SIDES.map((side, index) => (
+                    <button
+                      key={side}
+                      ref={(node) => {
+                        itemRefs.current[items.length + index] = node
+                      }}
+                      type="button"
+                      role="menuitem"
+                      tabIndex={-1}
+                      aria-label={`Download PNG, ${side} pixels`}
+                      onClick={() => {
+                        void png3D(side)
+                        close()
+                      }}
+                      className="rounded-control px-2 py-1 font-mono text-[11px] font-normal tabular-nums hover:bg-sand-200 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:hover:bg-sand-800 dark:hover:text-sand-50"
+                    >
+                      {side}
+                    </button>
+                  ))}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -216,16 +277,22 @@ export function ActionBar({
       </button>
       <button
         type="button"
-        disabled={preview && !locked}
-        onClick={file(() => downloadSvg(name, svg))}
+        disabled={in3D ? no3D || saving !== null : preview && !locked}
+        title={in3D ? 'Download a transparent 1024 px PNG' : undefined}
+        onClick={in3D ? () => void png3D() : file(() => downloadSvg(name, svg))}
         className={`h-8 ${buttonClasses({ variant: 'outline', size: 'xs' })}`}
       >
         <Download size={14} />
-        SVG
+        {in3D ? 'PNG' : 'SVG'}
       </button>
-      {pngFailed && (
+      {saving !== null && (
+        <p className="col-span-2 text-xs tabular-nums text-sand-600 sm:basis-full dark:text-sand-400">
+          <span role="status">Saving</span> {saving > 0 && `${Math.round(saving * 100)}%`}
+        </p>
+      )}
+      {failed && (
         <p role="alert" className="col-span-2 text-xs text-sand-700 sm:basis-full dark:text-sand-300">
-          PNG download failed, try again
+          {failed === 'PNG' ? 'PNG download failed, try again' : 'Animation download failed. Try Chrome, Edge or Firefox'}
         </p>
       )}
     </div>

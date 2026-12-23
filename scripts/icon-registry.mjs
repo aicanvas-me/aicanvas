@@ -14,7 +14,10 @@ export const STYLES = [
   { suffix: '-duotone', label: 'Duotone' },
   { suffix: '-solid', label: 'Solid' },
   { suffix: '-solid-duotone', label: 'Solid Duotone' },
+  // Not '-3d': the free icons axis-3d and rotate-3d would read as this paid style.
+  { suffix: '-in-3d', label: '3D' },
 ]
+const IN_3D = '-in-3d'
 
 function findIconSource() {
   return iconSourceCandidates(process.cwd()).find((dir) => existsSync(join(dir, 'react/IconBase.tsx')))
@@ -40,6 +43,21 @@ function registryFile(sourceDir, sourcePath, filename, notice = null) {
   return {
     path: target,
     content: shippedContent(readFileSync(join(sourceDir, 'react', sourcePath), 'utf8'), notice),
+    type: 'registry:ui',
+    target,
+  }
+}
+
+// A 3D icon is the Line drawing handed to the 3D runtime, so it has no file of its own in the vault.
+function icon3DFile(sourceDir, name) {
+  const svg = readFileSync(join(sourceDir, 'svg', `${name}.svg`), 'utf8')
+  const markup = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/\s*\n\s*/g, '').trim()
+  if (!markup || /['\\]/.test(markup)) throw new Error(`icon-registry: ${name}.svg does not fit a 3D icon file`)
+  const component = `${name.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('').replace(/^(\d)/, 'Icon$1')}3D`
+  const target = `components/icons/${name}${IN_3D}.tsx`
+  return {
+    path: target,
+    content: `'use client'\nimport { createIcon3D } from './Icon3D'\n\nexport const ${component} = /* @__PURE__ */ createIcon3D('${component}', '${markup}')\n`,
     type: 'registry:ui',
     target,
   }
@@ -75,25 +93,32 @@ export function generateIconRegistry({
     .sort()
   const base = registryFile(sourceDir, 'IconBase.tsx', 'IconBase.tsx', ICON_RUNTIME_NOTICE)
   const items = [registryItem('icon-base', 'Icon base', 'Shared React runtime for AI Canvas icons.', [base])]
-  const styleFiles = new Map(STYLES.map(({ suffix }) => [suffix, [base]]))
-  const baseDependency = `${baseUrl.replace(/\/+$/, '')}/r/icon-base.json`
+  // An icon set from before the 3D style has no 3D runtime; it goes on without that style.
+  const has3D = existsSync(join(sourceDir, 'react/Icon3D.tsx'))
+  const base3D = has3D && registryFile(sourceDir, 'Icon3D.tsx', 'Icon3D.tsx')
+  if (has3D) items.push(registryItem(`icon-base${IN_3D}`, 'Icon base (3D)', 'Shared React runtime for AI Canvas 3D icons.', [base3D]))
+  const styles = STYLES.filter(({ suffix }) => suffix !== IN_3D || has3D)
+  const styleFiles = new Map(styles.map(({ suffix }) => [suffix, [suffix === IN_3D ? base3D : base]]))
+  const dependency = (item) => `${baseUrl.replace(/\/+$/, '')}/r/${item}.json`
 
   for (const name of names) {
     const title = name.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
-    for (const { suffix, label } of STYLES) {
+    for (const { suffix, label } of styles) {
       const filename = `${name}${suffix}.tsx`
-      const file = registryFile(sourceDir, `icons/${filename}`, filename, suffix ? null : LINE_ICON_NOTICE)
+      const file = suffix === IN_3D
+        ? icon3DFile(sourceDir, name)
+        : registryFile(sourceDir, `icons/${filename}`, filename, suffix ? null : LINE_ICON_NOTICE)
       items.push(registryItem(
         `icon-${name}${suffix}`,
         `${title} icon (${label})`,
         `${title} React icon in the ${label} style.`,
         [file],
-        [baseDependency],
+        [dependency(suffix === IN_3D ? `icon-base${IN_3D}` : 'icon-base')],
       ))
       styleFiles.get(suffix).push(file)
     }
   }
-  for (const { suffix, label } of STYLES) {
+  for (const { suffix, label } of styles) {
     items.push(registryItem(`icons${suffix}`, `Icons (${label})`, `All ${names.length} ${label} icons and their shared React runtime.`, styleFiles.get(suffix)))
   }
 
@@ -104,7 +129,7 @@ export function generateIconRegistry({
     name: 'icons-index',
     description: 'Every AI Canvas icon: name, category and tags. Install one with icon-<name>[-style].json.',
     count: names.length,
-    styles: STYLES.map(({ suffix, label }) => ({ style: suffix.slice(1) || 'line', label, suffix, tier: suffix ? 'premium' : 'free' })),
+    styles: styles.map(({ suffix, label }) => ({ style: suffix === IN_3D ? '3d' : suffix.slice(1) || 'line', label, suffix, tier: suffix ? 'premium' : 'free' })),
     icons: names.map((name) => ({ name, category: metaByName.get(name)?.category ?? null, tags: metaByName.get(name)?.tags ?? [] })),
   }
 
@@ -116,7 +141,7 @@ export function generateIconRegistry({
     writeFileSync(join(outDir, `${item.name}.json`), JSON.stringify(item, null, 2) + '\n')
   }
   writeFileSync(join(outDir, 'icons-index.json'), JSON.stringify(catalog) + '\n')
-  console.log(`icon-registry: ${names.length} icons × ${STYLES.length} styles + base + ${STYLES.length} style sets = ${items.length} items, + icons-index`)
+  console.log(`icon-registry: ${names.length} icons × ${styles.length} styles + ${has3D ? 2 : 1} bases + ${styles.length} style sets = ${items.length} items, + icons-index`)
   return { iconCount: names.length, itemCount: items.length }
 }
 

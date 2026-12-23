@@ -11,7 +11,9 @@ const sessionVariantCache = new Map<IconStyle, IconMarkupMap>()
 // upgrading shows the vectors on the next load.
 const variantUrl = (style: IconStyle) => (style === 'line' ? '/icons-data/line.json' : `/icons/style-data/${style}`)
 
-export function useIconVariant(initialLine: IconMarkupMap, style: IconStyle, loadFullLine = false) {
+export function useIconVariant(initialLine: IconMarkupMap, shown: IconStyle, loadFullLine = false) {
+  // 3D is drawn from the Line markup; what is paid is its code and its files
+  const style = shown === '3d' ? 'line' : shown
   const [loadedVariants, setLoadedVariants] = useState<Partial<Record<IconStyle, IconMarkupMap>>>({})
   const [failedStyles, setFailedStyles] = useState<IconStyle[]>([])
   const [lockedStyles, setLockedStyles] = useState<IconStyle[]>([])

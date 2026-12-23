@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { fromIconQuery, toIconQuery, type IconSettings } from './settings-query'
+import { DEFAULT_VIEW_3D, GRADIENTS, MOTIONS } from './gradients'
+import { add3DQuery, from3DQuery, fromIconQuery, sizeFor, toIconQuery, type IconSettings } from './settings-query'
 
 const PAGE: IconSettings = { style: 'line', size: 24, weight: 'regular', colour: null }
 
@@ -82,5 +83,26 @@ describe('fromIconQuery', () => {
       expect(() => fromIconQuery(search)).not.toThrow()
     }
     expect(fromIconQuery('?%E0%A4%A&size=40&style=nope')).toEqual({ size: 40 })
+  })
+})
+
+describe('the 3D look in a query', () => {
+  it('adds nothing to a flat style, and nothing but the style to the starting look', () => {
+    expect(add3DQuery('?size=40', 'solid', { gradient: null, motion: 'loop' })).toBe('?size=40')
+    expect(add3DQuery('?style=3d', '3d', DEFAULT_VIEW_3D)).toBe('?style=3d')
+    expect(from3DQuery('?style=3d&gradient=nope&motion=nope')).toEqual(DEFAULT_VIEW_3D)
+  })
+
+  it('reads back every gradient, the plain colour, every motion and the still icon', () => {
+    for (const gradient of [null, ...GRADIENTS.map(({ stops }) => stops)]) {
+      for (const motion of [null, ...MOTIONS.map(({ id }) => id)]) {
+        expect(from3DQuery(add3DQuery('?style=3d&size=40', '3d', { gradient, motion }))).toEqual({ gradient, motion })
+      }
+    }
+  })
+
+  it('never shows a 3D icon under 24px, and leaves the other styles alone', () => {
+    expect([16, 20, 24, 48].map((size) => sizeFor('3d', size))).toEqual([24, 24, 24, 48])
+    expect(sizeFor('line', 16)).toBe(16)
   })
 })

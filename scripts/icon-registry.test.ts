@@ -223,6 +223,30 @@ describe('icon registry generator', () => {
     ])
   })
 
+  it('adds the 3D style from the Line drawings once the icon set has its runtime', () => {
+    mkdirSync(join(sourceDir, 'svg'))
+    for (const name of [...NAMES, '3d-rotate']) writeFileSync(join(sourceDir, 'svg', `${name}.svg`), '<svg viewBox="0 0 24 24"\n  fill="none">\n  <path d="M1 1L2 2" />\n</svg>\n')
+    writeFileSync(join(sourceDir, 'react/Icon3D.tsx'), `'use client'\n// ${MARKER}\nimport { useId } from 'react'\nexport const createIcon3D = () => null\n`)
+    expect(generateIconRegistry({ sourceDir, outDir, baseUrl: 'https://registry.example' })).toEqual({ iconCount: 3, itemCount: 22 })
+
+    const item = readItem('icon-image-sparkle-in-3d')
+    expect(item.registryDependencies).toEqual(['https://registry.example/r/icon-base-in-3d.json'])
+    expect(item.files).toEqual([{
+      path: 'components/icons/image-sparkle-in-3d.tsx',
+      content: `'use client'\nimport { createIcon3D } from './Icon3D'\n\nexport const ImageSparkle3D = /* @__PURE__ */ createIcon3D('ImageSparkle3D', '<path d="M1 1L2 2" />')\n`,
+      type: 'registry:ui',
+      target: 'components/icons/image-sparkle-in-3d.tsx',
+    }])
+    const runtime = readItem('icon-base-in-3d').files[0]
+    expect(runtime.target).toBe('components/icons/Icon3D.tsx')
+    expect(runtime.content).toMatch(/^'use client'\nimport/)
+    expect(runtime.content).not.toContain(MARKER)
+    expect(readItem('icons-in-3d').files.map((file) => file.target)).toEqual([
+      'components/icons/Icon3D.tsx', ...[...NAMES].sort().map((name) => `components/icons/${name}-in-3d.tsx`),
+    ])
+    expect(JSON.parse(readFileSync(join(outDir, 'icons-index.json'), 'utf8')).styles.at(-1)).toEqual({ style: '3d', label: '3D', suffix: '-in-3d', tier: 'premium' })
+  })
+
   it('writes nothing and logs once when no checkout exists', () => {
     expect(generateIconRegistry({ sourceDir: join(workDir, 'absent'), outDir }))
       .toEqual({ iconCount: 0, itemCount: 0 })

@@ -25,23 +25,28 @@ import {
   LIGHT_PREVIEW_COLOUR,
   LIGHT_TILE,
   MASKED_INSTALL_TOKEN,
+  NO_3D_NOTE,
 } from '../_lib/constants'
-import { ICON_STYLES, ICON_WEIGHTS, takesStroke, type IconWeight } from '../_lib/icon-utils'
+import { ICON_STYLES, ICON_WEIGHTS, PAID_STYLE_COUNT, STYLE_COUNT, takesStroke, type IconWeight } from '../_lib/icon-utils'
+import { DEFAULT_VIEW_3D } from '../_lib/gradients'
 import { overviewMarkdown } from '../_lib/markdown'
-import { toIconQuery } from '../_lib/settings-query'
+import { SIZE_MAX, SIZE_MIN, SIZE_MIN_3D, SIZE_STEP, sizeFor, toIconQuery } from '../_lib/settings-query'
+import { saveBlob } from '../_lib/save-blob'
 import { ICON_DEFAULTS, storeSettings, storedSettings } from '../_lib/settings-store'
 import { RailFooter } from '@/app/components/RailFooter'
 import { ICON_GRID_CLASS } from '../_lib/tile-grid'
 import type { IconGridMeta, IconMarkupMap, IconMeta, IconStyle } from '../_lib/types'
 import { ColourControl } from './ColourControl'
 import { IconTile, TileLookContext } from './IconTile'
+import { GridGlow } from './LampGlow'
 import { StylePicker } from './StylePicker'
 import { TuneSlider } from './TuneSlider'
+import { use3D } from './use3D'
 import { useIconVariant } from './useIconVariant'
 import { useInstallGate } from './useInstallGate'
 
-// The grid's slider stops at 64; a bigger size picked on an icon page shows
-// here at 64.
+// The grid's slider stops at 64 for the flat styles; a bigger size picked on an
+// icon page shows here at 64.
 const GRID_MAX_SIZE = 64
 
 let metadataRequest: Promise<IconMeta[]> | null = null
@@ -49,16 +54,6 @@ let metadataRequest: Promise<IconMeta[]> | null = null
 const INSTALL_PREFIX = ALL_ICONS_INSTALL.slice(0, ALL_ICONS_INSTALL.lastIndexOf(' '))
 
 type DownloadFormat = 'svg' | 'react'
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename
-  anchor.click()
-  // Revoked late: an immediate revoke can cancel the download in Safari and Firefox.
-  setTimeout(() => URL.revokeObjectURL(url), 5000)
-}
 
 function downloadFileName(header: string | null): string {
   if (!header) return 'aicanvas-icons.zip'
@@ -164,7 +159,7 @@ function DownloadAll({
           role="menu"
           className="absolute right-0 top-12 z-50 w-48 max-w-[calc(100vw-2rem)] rounded-section border border-sand-200 bg-sand-50 p-1.5 shadow-2xl dark:border-sand-700 dark:bg-sand-900"
         >
-          {(['svg', 'react'] as const).map((format) => (
+          {(style === '3d' ? (['react'] as const) : (['svg', 'react'] as const)).map((format) => (
             <button
               key={format}
               type="button"
@@ -202,12 +197,16 @@ export function IconsOverview({
   const [query, setQuery] = useState('')
   // the section's look (lib/settings-store): an icon page's picks are still set here
   const [style, setStyle] = useState<IconStyle>(() => storedSettings().style)
-  const [size, setSize] = useState(() => Math.min(storedSettings().size, GRID_MAX_SIZE))
+  const [pickedSize, setSize] = useState(() => storedSettings().size)
   const [weight, setWeight] = useState<IconWeight>(() => storedSettings().weight)
   const [colourOverride, setColourOverride] = useState<string | null>(() => storedSettings().colour)
   const [metadata, setMetadata] = useState<IconMeta[] | null>(null)
   const [installCopied, setInstallCopied] = useState(false)
   const colour = colourOverride ?? (theme === 'dark' ? DARK_PREVIEW_COLOUR : LIGHT_PREVIEW_COLOUR)
+  const in3D = style === '3d'
+  const [minSize, maxSize] = in3D ? [SIZE_MIN_3D, SIZE_MAX] : [SIZE_MIN, GRID_MAX_SIZE]
+  const size = Math.min(sizeFor(style, pickedSize), maxSize)
+  const { gradient, setGradient, engine, loading: loading3D, failed: no3D, startWave } = use3D(in3D)
   const { data, loading } = useIconVariant(lineIcons, style, loadFullLine)
   const installToken = useInstallToken()
   const gate = useInstallGate(style)
@@ -252,8 +251,8 @@ export function IconsOverview({
   const categoryLabel = category ? ICON_CATEGORY_LABELS[category] : undefined
   const heading = categoryLabel ? `${categoryLabel} icons` : 'Icons'
   const lead = categoryLabel
-    ? `Browse ${icons.length} ${categoryLabel} icons in four styles.`
-    : 'Drawn on one 24 px grid, in four styles. Line is free with a one-line credit in the code, the other three come with Premium.'
+    ? `Browse ${icons.length} ${categoryLabel} icons in ${STYLE_COUNT} styles.`
+    : `Drawn on one 24 px grid, in ${STYLE_COUNT} styles. Line is free with a one-line credit in the code, the other ${PAID_STYLE_COUNT} come with Premium.`
   const categoryCrumbs = useMemo(
     () =>
       categoryLabel ? (
@@ -264,11 +263,11 @@ export function IconsOverview({
   useTopBarLeft(categoryCrumbs)
 
   const searchRef = useRef<HTMLInputElement>(null)
-  const settingsQuery = toIconQuery({ style, size, weight, colour: colourOverride }, ICON_DEFAULTS)
-  const isDefault = !query && settingsQuery === ''
+  const settingsQuery = toIconQuery({ style, size: pickedSize, weight, colour: colourOverride }, ICON_DEFAULTS)
+  const isDefault = !query && settingsQuery === '' && gradient === DEFAULT_VIEW_3D.gradient
   useEffect(() => {
-    storeSettings({ style, size, weight, colour: colourOverride })
-  }, [style, size, weight, colourOverride])
+    storeSettings({ style, size: pickedSize, weight, colour: colourOverride })
+  }, [style, pickedSize, weight, colourOverride])
 
   // "/" jumps to search from anywhere on the page, unless something else
   // already takes typing.
@@ -290,6 +289,15 @@ export function IconsOverview({
     setSize(ICON_DEFAULTS.size)
     setWeight(ICON_DEFAULTS.weight)
     setColourOverride(ICON_DEFAULTS.colour)
+    setGradient(DEFAULT_VIEW_3D.gradient)
+  }
+
+  const pickStyle = (next: IconStyle, segment: HTMLElement) => {
+    if (next === '3d') {
+      const box = segment.getBoundingClientRect()
+      startWave(box.left + box.width / 2, box.bottom)
+    }
+    setStyle(next)
   }
 
   const copyInstall = async () => {
@@ -307,6 +315,10 @@ export function IconsOverview({
   // A style switch redraws every tile, so art and style defer together as one pair.
   const variant = useMemo(() => ({ data, style }), [data, style])
   const gridVariant = useDeferredValue(variant)
+  const depth = useMemo(
+    () => (no3D ? 'none' as const : engine && { lamp: engine.gridLamp(), padOf: engine.padOf, gradient, dark: theme === 'dark' }),
+    [engine, no3D, gradient, theme],
+  )
   const gridLook = useMemo(
     () => ({
       size: gridSize,
@@ -315,8 +327,9 @@ export function IconsOverview({
       exportColour: colourOverride,
       exportSize: gridSize,
       style: gridVariant.style,
+      depth: gridVariant.style === '3d' ? depth : null,
     }),
-    [gridSize, gridWeight, gridColour, colourOverride, gridVariant.style],
+    [gridSize, gridWeight, gridColour, colourOverride, gridVariant.style, depth],
   )
   const grid = useMemo(
     () => (
@@ -366,7 +379,7 @@ export function IconsOverview({
           <p className="mt-2 text-base text-sand-700 dark:text-sand-300">{lead}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-sand-600 dark:text-sand-400">
             <span><strong className="font-bold text-sand-900 dark:text-sand-50">{icons.length}</strong> icons</span>
-            <span><strong className="font-bold text-sand-900 dark:text-sand-50">4</strong> styles</span>
+            <span><strong className="font-bold text-sand-900 dark:text-sand-50">{ICON_STYLES.length}</strong> styles</span>
             <span><strong className="font-bold text-sand-900 dark:text-sand-50">{ICON_CATEGORIES.length}</strong> categories</span>
             {/* The key to the purple dot a new icon carries in the grid. */}
             <span className="inline-flex items-center gap-1.5">
@@ -423,9 +436,13 @@ export function IconsOverview({
             weight, colour, reset). Its controls are wells set into
             the panel, and every width answers to the panel itself, because the
             rail beside the page makes viewport breakpoints lie. */}
+        <div className="relative z-30 mt-3 sm:sticky sm:top-2">
+        {/* The page's own colour over the gap above the stuck panel and behind its
+            round corners, so no row of icons shows through there. */}
+        <div aria-hidden className="absolute -inset-x-1 -top-2 hidden h-8 bg-sand-50 sm:block dark:bg-sand-950" />
         <section
           aria-label="Icon filters"
-          className="@container relative z-30 mt-3 rounded-section border border-sand-200 bg-sand-100/90 shadow-[0_1px_2px_rgba(14,14,15,0.04),0_8px_24px_rgba(14,14,15,0.06)] backdrop-blur-xl dark:border-sand-800 dark:bg-sand-900/90 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_12px_32px_rgba(0,0,0,0.45)] sm:sticky sm:top-3"
+          className="@container relative rounded-section border border-sand-200 bg-sand-100 shadow-[0_1px_2px_rgba(14,14,15,0.04),0_8px_24px_rgba(14,14,15,0.06)] dark:border-sand-800 dark:bg-sand-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_12px_32px_rgba(0,0,0,0.45)]"
         >
           <div className="flex flex-col gap-2 p-2 @min-[760px]:flex-row @min-[760px]:items-center">
             <label className="relative min-w-0 flex-1">
@@ -452,7 +469,7 @@ export function IconsOverview({
                 </kbd>
               )}
             </label>
-            <StylePicker value={style} onChange={setStyle} loading={loading} />
+            <StylePicker value={style} onChange={pickStyle} loading={loading || loading3D} no3D={no3D} />
           </div>
           <div aria-hidden className="h-px bg-sand-200 dark:bg-sand-800" />
           <div className="relative grid grid-cols-1 gap-2 p-2 @min-[480px]:grid-cols-2 @min-[640px]:flex @min-[640px]:items-center">
@@ -460,9 +477,9 @@ export function IconsOverview({
               label="Size"
               value={size}
               onChange={setSize}
-              min={16}
-              max={64}
-              step={4}
+              min={minSize}
+              max={maxSize}
+              step={SIZE_STEP}
               format={(value) => `${value}px`}
               valueText={(value) => `${value} pixels`}
               className="@min-[640px]:flex-1"
@@ -486,7 +503,12 @@ export function IconsOverview({
               <ColourControl
                 value={colourOverride}
                 resolved={colour}
-                onChange={setColourOverride}
+                onChange={(next) => {
+                  setColourOverride(next)
+                  if (in3D) setGradient(null)
+                }}
+                gradient={in3D ? gradient : null}
+                onGradient={in3D ? setGradient : undefined}
                 background={theme === 'dark' ? DARK_TILE : LIGHT_TILE}
                 className="@min-[640px]:relative"
               />
@@ -502,10 +524,25 @@ export function IconsOverview({
               </button>
             </div>
           </div>
-          <p className="px-4 pb-3 text-xs font-normal text-sand-600 dark:text-sand-400">Size, weight and colour apply to SVG downloads. In code, set them on each icon.</p>
+          <p className="px-4 pb-3 text-xs font-normal text-sand-600 dark:text-sand-400">
+            {in3D && no3D ? (
+              NO_3D_NOTE
+            ) : in3D ? (
+              <>
+                In code, set size, weight and gradient on each icon.
+                <span className="hidden [@media(hover:hover)]:inline"> Hover one to download it as a PNG.</span>
+              </>
+            ) : (
+              'Size, weight and colour apply to SVG downloads. In code, set them on each icon.'
+            )}
+          </p>
         </section>
+        </div>
 
-        <TileLookContext.Provider value={gridLook}>{grid}</TileLookContext.Provider>
+        <div data-lamp-area="" className="relative isolate">
+          <TileLookContext.Provider value={gridLook}>{grid}</TileLookContext.Provider>
+          {in3D && engine && <GridGlow lamp={engine.gridLamp()} />}
+        </div>
       </PageFrame>
     </main>
     <RailFooter />

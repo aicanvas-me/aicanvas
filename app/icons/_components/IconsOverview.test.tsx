@@ -56,6 +56,7 @@ describe('overview bulk install', () => {
       fireEvent.click(button)
       await waitFor(() => expect(state.copy).toHaveBeenLastCalledWith(allIconsInstall(style.id, state.token)))
     }
+    fireEvent.click(screen.getByRole('radio', { name: 'Line, Free' }))
     expect(screen.getByText('Size, weight and colour apply to SVG downloads. In code, set them on each icon.')).toBeTruthy()
   })
 

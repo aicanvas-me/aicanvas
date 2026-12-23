@@ -1,3 +1,4 @@
+import { DEFAULT_VIEW_3D, GRADIENTS, gradientId, MOTIONS, type View3D } from './gradients'
 import { ICON_STYLES, ICON_WEIGHTS, type IconWeight } from './icon-utils'
 import type { IconStyle } from './types'
 
@@ -16,6 +17,10 @@ export type IconSettings = {
 export const SIZE_MIN = 16
 export const SIZE_MAX = 72
 export const SIZE_STEP = 4
+// Below this the 3D look is lost.
+export const SIZE_MIN_3D = 24
+/** The size a style shows; a smaller pick comes back once the icon is flat again. */
+export const sizeFor = (style: IconStyle, size: number) => (style === '3d' ? Math.max(SIZE_MIN_3D, size) : size)
 // The one form the colour picker hands out: six uppercase hex digits.
 const COLOUR = /^#[0-9A-F]{6}$/
 
@@ -57,4 +62,25 @@ export function fromIconQuery(search: string): Partial<IconSettings> {
   if (colour !== null && COLOUR.test(colour)) settings.colour = colour
 
   return settings
+}
+
+// Beside IconSettings, not in it: only the 3D style has a gradient and a motion.
+const PLAIN = 'none'
+
+/** Adds what the 3D style shows to a look query, as in `?style=3d&gradient=gold`. */
+export function add3DQuery(query: string, style: IconStyle, { gradient, motion }: View3D): string {
+  if (style !== '3d') return query
+  const params = new URLSearchParams(query)
+  if (gradient !== DEFAULT_VIEW_3D.gradient) params.set('gradient', gradientId(gradient) ?? PLAIN)
+  if (motion !== DEFAULT_VIEW_3D.motion) params.set('motion', motion ?? PLAIN)
+  return `?${params}`
+}
+
+export function from3DQuery(search: string): View3D {
+  const params = new URLSearchParams(search)
+  const [gradient, motion] = [params.get('gradient'), params.get('motion')]
+  return {
+    gradient: gradient === PLAIN ? null : (GRADIENTS.find(({ stops }) => gradientId(stops) === gradient)?.stops ?? DEFAULT_VIEW_3D.gradient),
+    motion: motion === PLAIN ? null : (MOTIONS.find(({ id }) => id === motion)?.id ?? DEFAULT_VIEW_3D.motion),
+  }
 }

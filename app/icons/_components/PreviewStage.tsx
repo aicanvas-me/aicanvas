@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { IconWeight } from '../_lib/icon-utils'
 import { SIZE_MAX } from '../_lib/settings-query'
 import { IconSvg } from './IconSvg'
 
 const PREVIEW_SIZES = [16, 20, 24, 32, 48]
+const HIDE_OTHER_STYLE = "<script>if(/[?&]style=(?!line)/.test(location.search))document.currentScript.parentNode.dataset.other=''</script>"
 // 72px fills the stage's shorter side; smaller sizes scale down from it.
 const stageSize = (size: number) => `calc(min(100cqw, 100cqh) * ${size / SIZE_MAX})`
 
@@ -47,7 +48,10 @@ export function PreviewStage({
   weight,
   colour,
   className = '',
-  counter,
+  corner,
+  icon3D,
+  footer,
+  pending = false,
   surface: controlledSurface,
   onSurfaceChange,
   showSizes = true,
@@ -58,7 +62,14 @@ export function PreviewStage({
   weight: IconWeight
   colour: string
   className?: string
-  counter?: string
+  /** Sits in the top-right corner, across from the surface pill. */
+  corner?: ReactNode
+  /** The 3D icon, drawn instead of the flat one. */
+  icon3D?: ReactNode
+  /** Sits under a 3D icon, where a flat one has its sizes. */
+  footer?: ReactNode
+  /** The look is not read from the address yet. */
+  pending?: boolean
   surface?: 'dark' | 'light'
   onSurfaceChange?: (surface: 'dark' | 'light') => void
   showSizes?: boolean
@@ -71,7 +82,8 @@ export function PreviewStage({
   }
   return (
     <section
-      className={`relative flex min-h-0 flex-col overflow-hidden rounded-card border border-sand-200 dark:border-sand-800 ${
+      data-card-theme={surface}
+      className={`${surface === 'dark' ? 'dark ' : ''}relative isolate flex min-h-0 flex-col overflow-hidden rounded-card border border-sand-200 dark:border-sand-800 ${
         surface === 'dark' ? 'bg-sand-950' : 'bg-sand-50'
       } ${className}`}
       aria-label={`${name} preview`}
@@ -100,14 +112,24 @@ export function PreviewStage({
             </button>
           ))}
         </div>
-        {counter && <p className={surface === 'dark' ? 'text-xs text-white/45' : 'text-xs text-black/55'}>{counter}</p>}
+        {corner}
       </div>
-      <div className="flex min-h-0 flex-1 px-4 pb-4 pt-14">
+      {/* The page is built with the Line icon. An address that asks for another style hides
+          it before the first paint; a script put in later than that does not run. */}
+      {pending && <div hidden suppressHydrationWarning className="peer" dangerouslySetInnerHTML={{ __html: HIDE_OTHER_STYLE }} />}
+      {/* data-icon-hover: a 3D icon answers to the whole area, not only to its own box. */}
+      <div data-icon-hover="" className="flex min-h-0 flex-1 px-4 pb-4 pt-14 peer-data-[other]:invisible">
         <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
-          <IconSvg markup={markup} size={stageSize(size)} weight={weight} colour={colour} label={name} large />
+          {icon3D || (
+            <IconSvg markup={markup} size={stageSize(size)} weight={weight} colour={colour} label={name} large />
+          )}
         </div>
       </div>
-      {showSizes && <PreviewSizeStrip markup={markup} weight={weight} colour={colour} surface={surface} embedded />}
+      {icon3D ? footer : showSizes && (
+        <div className="peer-data-[other]:invisible">
+          <PreviewSizeStrip markup={markup} weight={weight} colour={colour} surface={surface} embedded />
+        </div>
+      )}
     </section>
   )
 }

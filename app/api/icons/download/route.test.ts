@@ -11,6 +11,7 @@ vi.mock('@/app/icons/_lib/zip-export', () => ({
 import { POST } from './route'
 import { getEntitlement } from '@/app/lib/entitlement'
 import { buildIconZip } from '@/app/icons/_lib/zip-export'
+import { HAS_3D } from '@/app/icons/_lib/icon-utils'
 
 const entitlement = vi.mocked(getEntitlement)
 const build = vi.mocked(buildIconZip)
@@ -25,15 +26,15 @@ beforeEach(() => {
 
 // The ZIP build and the category narrowing read the icon set the vault builds;
 // the 401, 403 and 503 gates do not, and they are the cases worth running in CI.
-const iconsBuilt = existsSync(join(process.cwd(), '.icons-source'))
-const itIcons = iconsBuilt ? it : it.skip
+const iconsBuilt = existsSync(join(process.cwd(), 'registry-data', 'icon-search-solid.json'))
+const itIcons = it.runIf(iconsBuilt)
 
 describe('POST /api/icons/download', () => {
   it('refuses a signed-out caller with 401 and a free account with 403, building nothing', async () => {
     entitlement.mockResolvedValue({ tier: 'anonymous', userId: null })
     expect((await post(SETTINGS)).status).toBe(401)
     entitlement.mockResolvedValue({ tier: 'free', userId: 'u1' })
-    for (const style of ['line', 'solid']) expect((await post({ ...SETTINGS, style })).status).toBe(403)
+    for (const style of ['line', 'solid', '3d']) expect((await post({ ...SETTINGS, style })).status).toBe(403)
     expect(build).not.toHaveBeenCalled()
   })
 
@@ -61,6 +62,16 @@ describe('POST /api/icons/download', () => {
     expect(input.names.length).toBeLessThan(100)
     expect(Object.keys(input.react.files)).toEqual(input.names.map((name) => `${name}-duotone.tsx`))
     expect(input.react.base).toContain('createIcon')
+  })
+
+  it.runIf(iconsBuilt && HAS_3D)('hands 3D its own runtime and files, and never as SVG', async () => {
+    entitlement.mockResolvedValue({ tier: 'premium', userId: 'u2' })
+    expect((await post({ ...SETTINGS, style: '3d' })).status).toBe(400)
+    expect(build).not.toHaveBeenCalled()
+    expect((await post({ ...SETTINGS, format: 'react', style: '3d', category: 'arrows' })).status).toBe(200)
+    const input = build.mock.calls[0][0]
+    expect(Object.keys(input.react.files)).toEqual(input.names.map((name) => `${name}-in-3d.tsx`))
+    expect(input.react.base).toContain('drawIcon3D')
   })
 
   it('rejects settings the toolbar cannot produce', async () => {

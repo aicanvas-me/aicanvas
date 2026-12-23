@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { IconTile } from './IconTile'
+
+vi.mock('./useInstallGate', () => ({ useInstallGate: () => ({ blocked: () => false, askForPremium: () => {}, masked: false }) }))
 
 afterEach(cleanup)
 

@@ -6,17 +6,21 @@ import { ICON_STYLES } from '../_lib/icon-utils'
 import type { IconStyle } from '../_lib/types'
 
 // The style switch: one track, the pick sliding between segments. Line, the
-// free style, stands apart from the three paid ones, and nothing looks locked:
+// free style, stands apart from the paid ones, and nothing looks locked:
 // every style previews free, the tier only gates downloads.
 // Widths answer to the toolbar's container (`@container` on the panel).
 export function StylePicker({
   value,
   onChange,
   loading = false,
+  no3D = false,
 }: {
   value: IconStyle
-  onChange: (style: IconStyle) => void
+  /** Also gets the segment, where a change to 3D starts to spread. */
+  onChange: (style: IconStyle, segment: HTMLElement) => void
   loading?: boolean
+  /** Set when this browser cannot draw 3D. */
+  no3D?: boolean
 }) {
   const reduce = useReducedMotion()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -34,9 +38,11 @@ export function StylePicker({
     }
     if (!(event.key in targets)) return
     event.preventDefault()
-    const next = (targets[event.key] + ICON_STYLES.length) % ICON_STYLES.length
+    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'End' ? -1 : 1
+    let next = (targets[event.key] + ICON_STYLES.length) % ICON_STYLES.length
+    if (no3D && ICON_STYLES[next].id === '3d') next = (next + step + ICON_STYLES.length) % ICON_STYLES.length
     refs.current[next]?.focus()
-    onChange(ICON_STYLES[next].id)
+    onChange(ICON_STYLES[next].id, refs.current[next]!)
   }
 
   return (
@@ -49,6 +55,8 @@ export function StylePicker({
       {ICON_STYLES.map((style, index) => {
         const selected = value === style.id
         const premium = style.tier === 'Premium'
+        const is3D = style.id === '3d'
+        const off = is3D && no3D
         return (
           <Fragment key={style.id}>
             {index === 1 && <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-sand-300 dark:bg-sand-700" />}
@@ -60,11 +68,12 @@ export function StylePicker({
               role="radio"
               aria-checked={selected}
               aria-label={premium ? `${style.label}, Premium` : `${style.label}, Free`}
-              title={premium ? 'Free to preview, download with Premium' : undefined}
+              disabled={off}
+              title={off ? 'This browser cannot draw 3D' : premium ? 'Free to preview, download with Premium' : undefined}
               tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(style.id)}
+              onClick={(event) => onChange(style.id, event.currentTarget)}
               onKeyDown={(event) => onKey(event, index)}
-              className={`relative inline-flex h-8 min-w-0 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 @min-[560px]:gap-2 @min-[560px]:px-3 ${
+              className={`relative inline-flex h-8 min-w-0 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-40 @min-[560px]:gap-2 @min-[560px]:px-3 ${
                 selected
                   ? 'text-sand-900 dark:text-sand-50'
                   : 'text-sand-600 hover:text-sand-900 dark:text-sand-400 dark:hover:text-sand-50'
@@ -82,10 +91,10 @@ export function StylePicker({
                 style={style.id}
                 className={`relative hidden @min-[560px]:block ${loading && selected ? 'animate-pulse motion-reduce:animate-none' : ''}`}
               />
-              <span className="relative">{style.shortLabel}</span>
+              <span className={`relative ${is3D ? 'bg-linear-to-br from-[#2F7BFF] to-[#0A34F0] bg-clip-text font-extrabold text-transparent dark:from-[#8FE6FF] dark:to-[#5B93FF]' : ''}`}>{style.shortLabel}</span>
               {/* Line is the free style; the chip says so in the free orange. */}
               {!premium && (
-                <span aria-hidden className="relative rounded-full bg-free/10 px-1.5 py-px text-[10px] font-semibold text-free ring-1 ring-inset ring-free/30">
+                <span aria-hidden className="relative hidden rounded-full bg-free/10 px-1.5 py-px text-[10px] font-semibold text-free ring-1 ring-inset ring-free/30 @min-[310px]:block">
                   Free
                 </span>
               )}
@@ -119,6 +128,16 @@ function StyleGlyph({ style, className = '' }: { style: IconStyle; className?: s
       className={`size-4 shrink-0 ${className}`}
     >
       {style === 'line' && <path d={SPARKLE} />}
+      {style === '3d' && (
+        <>
+          <linearGradient id="icons-3d-glyph" gradientUnits="userSpaceOnUse" x1="3" y1="13" x2="13" y2="3">
+            <stop stopColor="#0A34F0" />
+            <stop offset="1" stopColor="#4FD8FF" />
+          </linearGradient>
+          <path d={SPARKLE} stroke="url(#icons-3d-glyph)" strokeWidth={2} />
+          <path d="M8.6 3.6C9.1 5.4 10.2 6.6 12 7.2" stroke="#D6F5FF" strokeWidth={0.75} strokeLinecap="round" />
+        </>
+      )}
       {style === 'duotone' && (
         <>
           <path d={SPARKLE} fill="currentColor" fillOpacity={0.3} stroke="none" />
