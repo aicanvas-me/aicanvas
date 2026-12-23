@@ -5,16 +5,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('@/app/lib/entitlement', () => ({ getEntitlement: vi.fn() }))
 vi.mock('@/app/icons/_lib/zip-export', () => ({
   buildIconZip: vi.fn(async () => new Uint8Array([80, 75, 5, 6])),
+  buildAllStylesZip: vi.fn(async () => new Uint8Array([80, 75, 5, 6])),
   zipFileName: (style: string, format: string) => `aicanvas-icons-${style}-${format}.zip`,
 }))
 
 import { POST } from './route'
 import { getEntitlement } from '@/app/lib/entitlement'
-import { buildIconZip } from '@/app/icons/_lib/zip-export'
-import { HAS_3D } from '@/app/icons/_lib/icon-utils'
+import { buildAllStylesZip, buildIconZip } from '@/app/icons/_lib/zip-export'
+import { HAS_3D, ICON_STYLES } from '@/app/icons/_lib/icon-utils'
 
 const entitlement = vi.mocked(getEntitlement)
 const build = vi.mocked(buildIconZip)
+const buildAll = vi.mocked(buildAllStylesZip)
 const SETTINGS = { style: 'solid', format: 'svg', size: 24, weight: 'regular', colour: null }
 const post = (body: unknown) =>
   POST(new Request('https://aicanvas.me/api/icons/download', { method: 'POST', body: JSON.stringify(body) }))
@@ -22,6 +24,7 @@ const post = (body: unknown) =>
 beforeEach(() => {
   entitlement.mockReset()
   build.mockClear()
+  buildAll.mockClear()
 })
 
 // The ZIP build and the category narrowing read the icon set the vault builds;
@@ -34,8 +37,9 @@ describe('POST /api/icons/download', () => {
     entitlement.mockResolvedValue({ tier: 'anonymous', userId: null })
     expect((await post(SETTINGS)).status).toBe(401)
     entitlement.mockResolvedValue({ tier: 'free', userId: 'u1' })
-    for (const style of ['line', 'solid', '3d']) expect((await post({ ...SETTINGS, style })).status).toBe(403)
+    for (const style of ['line', 'solid', '3d', 'all-styles']) expect((await post({ ...SETTINGS, style })).status).toBe(403)
     expect(build).not.toHaveBeenCalled()
+    expect(buildAll).not.toHaveBeenCalled()
   })
 
   it('answers 503, never a grant, when the subscription read fails', async () => {
@@ -72,6 +76,21 @@ describe('POST /api/icons/download', () => {
     const input = build.mock.calls[0][0]
     expect(Object.keys(input.react.files)).toEqual(input.names.map((name) => `${name}-in-3d.tsx`))
     expect(input.react.base).toContain('drawIcon3D')
+  })
+
+  itIcons('puts every style in one file: all of them as React, the flat ones as SVG', async () => {
+    entitlement.mockResolvedValue({ tier: 'premium', userId: 'u2' })
+    const every = ICON_STYLES.map(({ id }) => id)
+    const res = await post({ ...SETTINGS, format: 'react', style: 'all-styles' })
+    expect(res.headers.get('Content-Disposition')).toBe('attachment; filename="aicanvas-icons-all-styles-react.zip"')
+    expect((await post({ ...SETTINGS, style: 'all-styles' })).status).toBe(200)
+    const [[react], [svg]] = buildAll.mock.calls
+    expect(react.map(({ style }) => style)).toEqual(every)
+    expect(svg.map(({ style }) => style)).toEqual(every.filter((style) => style !== '3d'))
+    for (const part of react) expect(Object.keys(part.react.files)).toHaveLength(part.names.length)
+    // A server answer holds 4.5 MB at most; past that this file has to be streamed.
+    const { buildAllStylesZip: real } = await vi.importActual<typeof import('@/app/icons/_lib/zip-export')>('@/app/icons/_lib/zip-export')
+    for (const parts of [react, svg]) expect((await real(parts)).length).toBeLessThan(4_300_000)
   })
 
   it('rejects settings the toolbar cannot produce', async () => {

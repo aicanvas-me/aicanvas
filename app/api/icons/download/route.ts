@@ -2,16 +2,16 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getEntitlement } from '@/app/lib/entitlement'
 import { isIconCategory } from '@/app/icons/_lib/categories'
-import { ICON_STYLES, ICON_WEIGHTS, iconFileName, styleSuffix, type IconWeight } from '@/app/icons/_lib/icon-utils'
+import { ALL_STYLES, ICON_STYLES, ICON_WEIGHTS, iconFileName, styleSuffix, type IconWeight } from '@/app/icons/_lib/icon-utils'
 import { icons } from '@/app/icons/_lib/server-data'
-import { buildIconZip, zipFileName, type ZipFormat } from '@/app/icons/_lib/zip-export'
+import { buildAllStylesZip, buildIconZip, zipFileName, type IconZipInput, type ZipFormat } from '@/app/icons/_lib/zip-export'
 import type { IconStyle } from '@/app/icons/_lib/types'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-// Download all: every icon of one style, built on the server from the toolbar's
+// Download all: every icon of one style or of all, built on the server from the toolbar's
 // settings. A bulk download is Premium for every style, Line included.
 const STYLES = new Set<IconStyle>(ICON_STYLES.map(({ id }) => id))
 const FORMATS = new Set<ZipFormat>(['svg', 'react'])
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const { style, format, size, weight, colour, category } = body ?? {}
   if (
-    !STYLES.has(style as IconStyle) ||
+    !(style === ALL_STYLES || STYLES.has(style as IconStyle)) ||
     !FORMATS.has(format as ZipFormat) ||
     // an SVG cannot hold the 3D look
     (style === '3d' && format !== 'react') ||
@@ -72,26 +72,24 @@ export async function POST(req: Request) {
     return fail(400, 'bad-settings')
   }
 
-  const iconStyle = style as IconStyle
   const names = icons.filter((icon) => !category || icon.category === category).map((icon) => icon.name).sort()
   if (!names.length) return fail(404, 'no-icons')
-  const markup = format === 'svg' ? await styleMarkup(iconStyle) : {}
-  const react = format === 'react' ? await reactFiles(iconStyle, names) : { base: '', files: {} }
-
-  const zip = await buildIconZip({
-    style: iconStyle,
+  const part = async (id: IconStyle): Promise<IconZipInput> => ({
+    style: id,
     format: format as ZipFormat,
     size: size as number,
     weight: weight as IconWeight,
     colour: colour as string | null,
     names,
-    markup,
-    react,
+    markup: format === 'svg' ? await styleMarkup(id) : {},
+    react: format === 'react' ? await reactFiles(id, names) : { base: '', files: {} },
   })
+  const every = ICON_STYLES.map(({ id }) => id).filter((id) => format === 'react' || id !== '3d')
+  const zip = style === ALL_STYLES ? await buildAllStylesZip(await Promise.all(every.map(part))) : await buildIconZip(await part(style as IconStyle))
   return new Response(zip as BodyInit, {
     headers: {
       'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${zipFileName(iconStyle, format as ZipFormat, category as string | undefined)}"`,
+      'Content-Disposition': `attachment; filename="${zipFileName(style as IconStyle | typeof ALL_STYLES, format as ZipFormat, category as string | undefined)}"`,
       ...NO_STORE,
     },
   })

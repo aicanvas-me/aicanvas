@@ -93,3 +93,22 @@ describe('overview search', () => {
     expect(screen.queryAllByRole('link', { name: /^Open .* details$/ }).map((link) => link.getAttribute('aria-label')!.split(' ')[1])).toEqual(found)
   })
 })
+
+describe('Download all', () => {
+  it('offers the picked style and all styles, and asks the server for the one clicked', async () => {
+    const asked: { style: string; format: string }[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_: string, init: RequestInit) => {
+      asked.push(JSON.parse(init.body as string))
+      return new Response(null, { status: 500 })
+    }))
+    render(<IconsOverview icons={[]} lineIcons={{}} loadFullLine={false} />)
+    fireEvent.click(screen.getByRole('radio', { name: 'Solid, Premium' }))
+    for (const [group, item] of [['Solid', 'SVG'], ['All styles', 'React'], ['All styles', /^SVG/]] as const) {
+      fireEvent.click(screen.getByRole('button', { name: /^Download all/ }))
+      fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('menuitem', { name: item }))
+      await screen.findByRole('alert')
+    }
+    expect(asked.map(({ style, format }) => `${style} ${format}`)).toEqual(['solid svg', 'all-styles react', 'all-styles svg'])
+    vi.unstubAllGlobals()
+  })
+})

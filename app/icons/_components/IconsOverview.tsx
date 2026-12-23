@@ -26,7 +26,7 @@ import {
   LIGHT_TILE,
   MASKED_INSTALL_TOKEN,
 } from '../_lib/constants'
-import { ICON_STYLES, ICON_WEIGHTS, PAID_STYLE_COUNT, STYLE_COUNT, takesStroke, type IconWeight } from '../_lib/icon-utils'
+import { ALL_STYLES, HAS_3D, ICON_STYLES, ICON_WEIGHTS, PAID_STYLE_COUNT, STYLE_COUNT, takesStroke, type IconWeight } from '../_lib/icon-utils'
 import { DEFAULT_VIEW_3D } from '../_lib/gradients'
 import { overviewMarkdown } from '../_lib/markdown'
 import { SIZE_MAX, SIZE_MIN, SIZE_MIN_3D, SIZE_STEP, sizeFor, toIconQuery } from '../_lib/settings-query'
@@ -104,7 +104,7 @@ function DownloadAll({
     }
   }, [open])
 
-  const download = async (format: DownloadFormat) => {
+  const download = async (what: IconStyle | typeof ALL_STYLES, format: DownloadFormat) => {
     if (busy) return
     setOpen(false)
     setBusy(true)
@@ -114,7 +114,7 @@ function DownloadAll({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          style,
+          style: what,
           format,
           size,
           weight,
@@ -158,16 +158,25 @@ function DownloadAll({
           role="menu"
           className="absolute right-0 top-12 z-50 w-48 max-w-[calc(100vw-2rem)] rounded-section border border-sand-200 bg-sand-50 p-1.5 shadow-2xl dark:border-sand-700 dark:bg-sand-900"
         >
-          {(style === '3d' ? (['react'] as const) : (['svg', 'react'] as const)).map((format) => (
-            <button
-              key={format}
-              type="button"
-              role="menuitem"
-              onClick={() => void download(format)}
-              className="flex w-full items-center rounded-control px-3 py-2 text-left text-xs font-semibold text-sand-700 transition-colors hover:bg-sand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-300 dark:hover:bg-sand-800"
-            >
-              {format === 'react' ? 'React' : format.toUpperCase()}
-            </button>
+          {[
+            { what: style, label: ICON_STYLES.find(({ id }) => id === style)!.label },
+            { what: ALL_STYLES, label: 'All styles' },
+          ].map(({ what, label }) => (
+            <div key={what} role="group" aria-label={label} className="border-sand-200 not-first:mt-1.5 not-first:border-t not-first:pt-1.5 dark:border-sand-700">
+              <p aria-hidden className="px-3 pb-1 pt-1.5 text-[11px] text-sand-600 dark:text-sand-400">{label}</p>
+              {(what === '3d' ? (['react'] as const) : (['svg', 'react'] as const)).map((format) => (
+                <button
+                  key={format}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => void download(what, format)}
+                  className="flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-xs font-semibold text-sand-700 transition-colors hover:bg-sand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-300 dark:hover:bg-sand-800"
+                >
+                  {format === 'react' ? 'React' : format.toUpperCase()}
+                  {HAS_3D && what === ALL_STYLES && format === 'svg' && <span className="font-normal text-sand-600 dark:text-sand-400">without 3D</span>}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       )}
