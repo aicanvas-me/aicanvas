@@ -347,7 +347,7 @@ function LifetimeCard({
         </div>
         <p className="mt-1.5 text-xs text-sand-600 dark:text-sand-400">+ VAT where applicable</p>
         <p className={`mt-3 text-balance text-sm leading-relaxed text-sand-600 dark:text-sand-400 ${desc}`}>
-          Pay once and keep it all, including everything we release next.
+          Pay once and keep it all, including every premium release to come.
         </p>
         {checking ? (
           <button
