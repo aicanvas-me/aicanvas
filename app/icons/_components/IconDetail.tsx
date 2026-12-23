@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { RotateCcw } from '@/app/_icons/icons/rotate-ccw'
 import { ArrowLeft } from '@/app/_icons/icons/arrow-left'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
+import { FreeBadge } from '@/app/components/billing/FreeBadge'
 import { PremiumBadge } from '@/app/components/billing/PremiumBadge'
 import { CopyPage } from '@/app/components/CopyPage'
 import { PAGE_TOP, PageFrame } from '@/app/_components/DesignSystemPage'
@@ -203,7 +204,7 @@ export function IconDetail({
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
               <h1 className="min-w-0 break-words text-4xl font-extrabold tracking-tight text-sand-900 dark:text-sand-50 sm:text-5xl">{title}</h1>
-              {style !== 'line' && <PremiumBadge className="sm:mt-1.5" />}
+              {style === 'line' ? <FreeBadge small className="sm:mt-1.5" /> : <PremiumBadge className="sm:mt-1.5" />}
             </div>
             <nav aria-label="Adjacent icons" className="flex shrink-0 items-center gap-2 pt-1 sm:pt-2">
               <AdjacentLink icon={previous} direction="previous" query={pageQuery} />
