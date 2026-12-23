@@ -26,11 +26,13 @@ const skillZip = (version, extra = {}) => zipSync({
   'demo/references/guide.md': strToU8(`guide ${version}\n`),
   ...extra,
 })
+const videoZip = zipSync({ 'aicanvas-video/SKILL.md': strToU8('---\nname: aicanvas-video\n---\n') })
 const isSymlink = (p) => lstatSync(p).isSymbolicLink()
 let served = { zip: skillZip('1.0.0'), version: '1.0.0', sha: null }
 const server = createServer((req, res) => {
   const auth = req.headers.authorization
   const json = (status, body) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)) }
+  if (req.url === '/api/skills/aicanvas-video/download' && auth === `Bearer ${TOKEN}`) { res.writeHead(200, { 'X-AICanvas-Skill-Version': '2.0.0' }); return res.end(Buffer.from(videoZip)) }
   if (!req.url.startsWith('/api/skills/demo/download') || req.url.includes('token=')) return json(404, { error: 'not-found', message: 'No such skill.' })
   if (auth === `Bearer ${ROTATED}`) return json(401, { error: 'token-changed', message: 'This token no longer matches an account (it was rotated).' })
   if (auth !== `Bearer ${TOKEN}`) return json(403, { error: 'premium-required', message: 'This skill is part of AI Canvas Premium. Upgrade to install it.', upgrade: 'https://aicanvas.me/pricing?ref=skill' })
@@ -229,6 +231,35 @@ try {
     chmodSync(join(work, 'ro-a', 'skills'), 0o755)
     check('outside Codex the skip gives the general way out', r.out.includes('If an agent runs this') && !r.out.includes('Codex\'s sandbox'), r.out)
   }
+
+  // A renamed skill: the old name installs the new one and clears an untouched old copy.
+  const renamed = join(work, 'renamed')
+  const oldCopy = (extra) => {
+    rmSync(renamed, { recursive: true, force: true })
+    mkdirSync(join(renamed, 'whoosh'), { recursive: true })
+    writeFileSync(join(renamed, 'whoosh', 'SKILL.md'), 'old')
+    writeFileSync(join(renamed, 'whoosh', '.aicanvas-skill.json'), JSON.stringify({ slug: 'whoosh', version: '1.0.1', files: { 'SKILL.md': createHash('sha256').update('old').digest('hex') } }))
+    extra?.()
+  }
+  const video = join(renamed, 'aicanvas-video', 'SKILL.md')
+  for (const name of ['whoosh', 'aicanvas-video']) {
+    oldCopy()
+    r = await run(['add', name, '--token', TOKEN, '--dir', renamed])
+    check(`renamed skill: "add ${name}" installs the new one`, r.code === 0 && existsSync(video), r.out)
+    check(`renamed skill: "add ${name}" removes the untouched old copy`, !existsSync(join(renamed, 'whoosh')) && r.out.includes('whoosh is now aicanvas-video'), r.out)
+  }
+  for (const [what, extra] of [
+    ['an added file', () => writeFileSync(join(renamed, 'whoosh', 'mine.md'), 'mine')],
+    ['a changed file', () => writeFileSync(join(renamed, 'whoosh', 'SKILL.md'), 'edited')],
+    ['no install record', () => rmSync(join(renamed, 'whoosh', '.aicanvas-skill.json'))],
+  ]) {
+    oldCopy(extra)
+    r = await run(['add', 'whoosh', '--token', TOKEN, '--dir', renamed])
+    check(`renamed skill: an old copy with ${what} is left alone`, r.code === 0 && existsSync(video) && existsSync(join(renamed, 'whoosh', 'SKILL.md')) && r.out.includes('left there'), r.out)
+  }
+  oldCopy()
+  r = await run(['add', 'whoosh', '--token', ROTATED, '--dir', renamed])
+  check('renamed skill: a failed install keeps the old copy', r.code === 1 && existsSync(join(renamed, 'whoosh', 'SKILL.md')), r.out)
 
   // The site cannot be reached: the cause and the way out, nothing installed.
   const closed = createServer()

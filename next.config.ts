@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   // off every page's shared bundle. Pure build-time transform, no behavior change.
   experimental: {
     optimizePackageImports: ['framer-motion'],
+    // No upgrade reminders for coding agents in AGENTS.md; upgrades are planned by hand.
+    agentUpgrade: false,
   },
   env: {
     NEXT_PUBLIC_GIT_BRANCH: currentGitBranch(),
@@ -148,6 +150,9 @@ const nextConfig: NextConfig = {
       { source: "/mcp/docs", destination: "/docs/mcp", permanent: true },
       // The icons skill installs as aicanvas-icons; its page is /skills/icons.
       { source: "/skills/aicanvas-icons", destination: "/skills/icons", permanent: true },
+      // AI Canvas Video was called whoosh; it installs as aicanvas-video.
+      { source: "/skills/whoosh", destination: "/skills/video", permanent: true },
+      { source: "/skills/aicanvas-video", destination: "/skills/video", permanent: true },
       // The Lab is off the site. Its routes stay in the tree, so these two
       // redirects are the whole switch: temporary (307) rather than permanent,
       // so browsers and crawlers do not cache the move if the Lab comes back.

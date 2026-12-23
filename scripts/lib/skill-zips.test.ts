@@ -34,8 +34,8 @@ afterAll(() => {
 describe('skill zips', () => {
   it('a missing or malformed skills key reads as no skills, so an older pin still builds', () => {
     expect(manifestSkills({ standalones: [] })).toEqual([])
-    expect(manifestSkills({ skills: 'whoosh' })).toEqual([])
-    expect(manifestSkills({ skills: ['whoosh', 3] })).toEqual(['whoosh'])
+    expect(manifestSkills({ skills: 'aicanvas-video' })).toEqual([])
+    expect(manifestSkills({ skills: ['aicanvas-video', 3] })).toEqual(['aicanvas-video'])
     const { built, problems } = buildSkillZips(vault, out, [])
     expect(built).toEqual({})
     expect(problems).toEqual([])

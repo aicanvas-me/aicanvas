@@ -19,6 +19,9 @@ const TOKEN_RE = /^aic_[0-9a-f]{48}$/
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const MANIFEST = '.aicanvas-skill.json'
 const MAX_FILES = 2000
+// Skills that changed name: the old name installs the new skill.
+const RENAMED: Record<string, string> = { whoosh: 'aicanvas-video' }
+const oldNames = (slug: string) => Object.keys(RENAMED).filter((o) => RENAMED[o] === slug)
 const MAX_BYTES = 64 * 1024 * 1024
 
 type Options = { siteBase: string; userAgent: string }
@@ -42,7 +45,7 @@ const AGENTS: Record<string, { label: string; call: string; reload: string; home
 function codexSkills(slug: string): string {
   if (process.env.CODEX_HOME) return join(process.env.CODEX_HOME, 'skills')
   const earlier = join(homedir(), '.codex', 'skills')
-  return readInstalled(join(earlier, slug)) ? earlier : join(homedir(), '.agents', 'skills')
+  return [slug, ...oldNames(slug)].some((s) => readInstalled(join(earlier, s))) ? earlier : join(homedir(), '.agents', 'skills')
 }
 
 const HELP = `Install an AI Canvas Premium agent skill.
@@ -165,6 +168,33 @@ function readInstalled(dest: string): Installed | null {
   try { return JSON.parse(readFileSync(join(dest, MANIFEST), 'utf8')) as Installed } catch { return null }
 }
 
+// Deleted: restored. Unreadable, or now a link or folder: changed.
+function changedFiles(dest: string, before: Installed): string[] {
+  return Object.entries(before.files).filter(([f, h]) => {
+    const p = join(dest, ...f.split('/'))
+    try { if (!lstatSync(p).isFile()) return true } catch (e) { return (e as NodeJS.ErrnoException).code !== 'ENOENT' }
+    try { return sha256(readFileSync(p)) !== h } catch { return true }
+  }).map(([f]) => f)
+}
+
+/** After an install under a new name: removes the old-name copy, unless it holds the user's own work. */
+function removeOldNames(skillsDir: string, slug: string) {
+  for (const o of oldNames(slug)) {
+    const dir = join(skillsDir, o)
+    if (!existsSync(dir) || isSymlink(dir)) continue
+    try {
+      const before = readInstalled(dir)
+      const own = before ? walk(dir).filter((f) => f !== MANIFEST && !/(^|\/)\.DS_Store$/.test(f) && !Object.hasOwn(before.files, f)) : []
+      if (!before || own.length || changedFiles(dir, before).length) {
+        console.log(`${o} is now ${slug}. The old copy in ${dir} has files of your own, so it was left there: move them out, then delete it.`)
+        continue
+      }
+      rmSync(dir, { recursive: true, force: true })
+      console.log(`${o} is now ${slug}: the old copy in ${dir} was removed.`)
+    } catch (e) { console.error(`Could not remove the old ${o} copy in ${dir} (${(e as Error).message}); delete it by hand.`) }
+  }
+}
+
 function retryRename(from: string, to: string) {
   // Windows antivirus and indexers can hold a fresh folder for a moment.
   for (let i = 1; ; i++) {
@@ -188,12 +218,7 @@ function planInstall(skillsDir: string, slug: string, files: Record<string, stri
       const before = readInstalled(dest)
       if (!before && !force) stop(`${dest} exists but was not installed by this command. Move it away, or add --force to replace it.`)
       if (before) {
-        // Deleted: restored. Unreadable, or now a link or folder: changed.
-        const changed = Object.entries(before.files).filter(([f, h]) => {
-          const p = join(dest, ...f.split('/'))
-          try { if (!lstatSync(p).isFile()) return true } catch (e) { return (e as NodeJS.ErrnoException).code !== 'ENOENT' }
-          try { return sha256(readFileSync(p)) !== h } catch { return true }
-        }).map(([f]) => f)
+        const changed = changedFiles(dest, before)
         if (changed.length && !force) {
           stop(`You changed ${changed.length} file(s) in ${dest}:\n  ${changed.join('\n  ')}\nCopy your changes somewhere safe, then add --force to update.`)
         }
@@ -302,9 +327,10 @@ export async function runSkillCommand(argv: string[], opts: Options): Promise<nu
   try {
     const { flags, rest } = parseArgs(argv)
     if (flags.help || rest.length === 0) { console.log(HELP); return rest.length === 0 && !flags.help ? 1 : 0 }
-    const [action, slug] = rest
-    if (action !== 'add' || !slug || rest.length > 2) stop(`Unknown command. ${HELP}`)
-    if (!SLUG_RE.test(slug)) stop(`"${slug}" is not a skill name.`)
+    const [action, name] = rest
+    if (action !== 'add' || !name || rest.length > 2) stop(`Unknown command. ${HELP}`)
+    if (!SLUG_RE.test(name)) stop(`"${name}" is not a skill name.`)
+    const slug = Object.hasOwn(RENAMED, name) ? RENAMED[name] : name
     const token = readToken(flags.token)
     const targets = chooseTargets(flags, slug)
     const { zip, version } = await download(slug, token, opts)
@@ -320,6 +346,7 @@ export async function runSkillCommand(argv: string[], opts: Options): Promise<nu
       try {
         const dest = installInto(planInstall(t.dir, slug, files, flags.force === true), slug, version, entries, files)
         console.log(`Installed ${slug}${version ? ` ${version}` : ''} for ${t.label}: ${dest}`)
+        removeOldNames(t.dir, slug)
         done.push(t)
       } catch (e) {
         if (e instanceof Stop) { skipped.push({ id: t.id, label: t.label, why: e.message }); continue }

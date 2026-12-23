@@ -80,11 +80,11 @@ const UPGRADE_URL = 'https://aicanvas.me/pricing?ref=mcp'
 
 // Paid agent skills, installed by `npx @aicanvas/mcp skill add <name>`.
 const SKILLS = {
-  whoosh: {
-    title: 'whoosh',
+  'aicanvas-video': {
+    title: 'AI Canvas Video',
     summary: 'motion-graphics videos in code, rendered to mp4',
-    after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. The skill ships no audio: your agent fetches CC0 sound effects while it builds a video, or uses yours. whoosh needs Node 20+ and ffmpeg.',
-    path: 'whoosh',
+    after: 'Then run the setup line the command prints, once per machine: it installs Playwright and headless Chromium into a per-user cache. Sound effects are optional and made in code, so no audio is downloaded. It needs Node 20+ and ffmpeg.',
+    path: 'video',
   },
   'aicanvas-icons': {
     title: 'AI Canvas Icons',
@@ -304,33 +304,35 @@ function normalize(s: string): string {
 
 type ScoredField = { text: string; weight: number }
 
+// Search words with how often each appears; repeats add to the score.
+function searchWords(query: string): Map<string, number> {
+  const words = new Map<string, number>()
+  for (const w of normalize(query).split(' ')) if (w.length > 2) words.set(w, (words.get(w) ?? 0) + 1)
+  return words
+}
+
 // Token scoring shared by standalone and design-system search: whole-word
 // hits count double, substrings count once. Tokens of two characters or fewer
 // are dropped because they match inside unrelated words ("no" hits
 // "notification").
-function scoreFields(query: string, fields: ScoredField[]): number {
-  const q = normalize(query)
-  if (!q) return 0
-  const tokens = q.split(/\s+/).filter((t) => t.length > 2)
-  if (tokens.length === 0) return 0
+function scoreFields(words: Map<string, number>, fields: ScoredField[]): number {
+  // Normalized text has single spaces only, so a space on each side marks a whole word.
+  const padded = fields.map((f) => ` ${f.text} `)
+  const all = padded.join('')
   let score = 0
-  for (const tok of tokens) {
-    for (const f of fields) {
-      if (!f.text) continue
-      if (new RegExp(`\\b${escapeRegExp(tok)}\\b`).test(f.text)) {
-        score += f.weight * 2
-      } else if (f.text.includes(tok)) {
-        score += f.weight
-      }
-    }
+  for (const [word, times] of words) {
+    if (!all.includes(word)) continue
+    padded.forEach((text, i) => {
+      if (text.includes(word)) score += times * fields[i].weight * (text.includes(` ${word} `) ? 2 : 1)
+    })
   }
   return score
 }
 
 // Searchable surface of a standalone: slug carries the most weight, then name,
 // then categories, then description and tags.
-function scoreMatch(query: string, c: ComponentMeta): number {
-  return scoreFields(query, [
+function scoreMatch(words: Map<string, number>, c: ComponentMeta): number {
+  return scoreFields(words, [
     { text: normalize(c.slug), weight: 5 },
     { text: normalize(c.name), weight: 4 },
     { text: normalize(c.description), weight: 1 },
@@ -339,14 +341,10 @@ function scoreMatch(query: string, c: ComponentMeta): number {
   ])
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 // Searchable surface of a design-system component: slug, name, description
 // and the system name, so they rank alongside standalones.
-function scoreSystemComponent(query: string, c: SystemComponentMeta): number {
-  return scoreFields(query, [
+function scoreSystemComponent(words: Map<string, number>, c: SystemComponentMeta): number {
+  return scoreFields(words, [
     { text: normalize(c.slug), weight: 5 },
     { text: normalize(c.name), weight: 4 },
     { text: normalize(c.description), weight: 1 },
@@ -469,10 +467,11 @@ async function iconFilesOf(
   return { files: [...files].map(([path, content]) => ({ path, content })), missing }
 }
 
-function scoreIcon(query: string, icon: IconMeta): number {
-  const exact = normalize(icon.name) === normalize(query) ? 100 : 0
-  return exact + scoreFields(query, [
-    { text: normalize(icon.name), weight: 5 },
+function scoreIcon(query: string, words: Map<string, number>, icon: IconMeta): number {
+  const name = normalize(icon.name)
+  const exact = name === query ? 100 : 0
+  return exact + scoreFields(words, [
+    { text: name, weight: 5 },
     { text: normalize(icon.tags.join(' ')), weight: 2 },
     { text: normalize(icon.category ?? ''), weight: 1 },
   ])
@@ -539,10 +538,11 @@ interface ImportBinding {
 
 function scanImports(code: string): ImportBinding[] {
   const out: ImportBinding[] = []
-  const re =
-    /import\s+(?:type\s+)?([A-Za-z_$][\w$]*)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s*['"]([^'"]+)['"]/g
+  // Collapsed spaces keep the match linear; long runs of spaces would backtrack.
+  const flat = code.replace(/\s+/g, ' ')
+  const re = /import (?:type )?([A-Za-z_$][\w$]*)? ?,? ?(?:\{([^{}]*)\})? ?from ?['"]([^'"]+)['"]/g
   let m: RegExpExecArray | null
-  while ((m = re.exec(code))) {
+  while ((m = re.exec(flat))) {
     const [, def, named, path] = m
     if (def) out.push({ local: def, imported: 'default', path })
     if (named) {
@@ -569,69 +569,70 @@ interface JsxUsage {
   line: number
 }
 
-// Index just past the brace that closes the one opening at `i`.
-function skipBrace(text: string, i: number): number {
-  let depth = 0
-  let quote: string | null = null
-  for (; i < text.length; i++) {
-    const ch = text[i]
-    if (quote) {
-      if (ch === quote && text[i - 1] !== '\\') quote = null
-      continue
-    }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      quote = ch
-      continue
-    }
-    if (ch === '{') depth++
-    else if (ch === '}') {
-      depth--
-      if (depth === 0) return i + 1
-    }
-  }
-  return text.length
-}
-
-function parseAttrs(text: string): { attrs: JsxAttr[]; spread: boolean } {
+// Props of one tag in code[from..to); braceEnd jumps nested JSX, scanJsx reads it itself.
+function parseAttrs(
+  code: string,
+  from: number,
+  to: number,
+  braceEnd: Map<number, number>,
+): { attrs: JsxAttr[]; spread: boolean } {
   const attrs: JsxAttr[] = []
   let spread = false
-  let i = 0
-  const n = text.length
-  while (i < n) {
-    const ch = text[i]
+  const nameRe = /[A-Za-z_$][\w$:.-]*/y
+  const skip = (at: number) => Math.min(braceEnd.get(at) ?? to, to)
+  let i = from
+  while (i < to) {
+    const ch = code[i]
     if (/\s/.test(ch) || ch === '/') {
       i++
       continue
     }
     if (ch === '{') {
-      if (text.slice(i + 1, i + 4) === '...') spread = true
-      i = skipBrace(text, i)
+      if (code.startsWith('...', i + 1)) spread = true
+      i = skip(i)
       continue
     }
-    const nm = /^[A-Za-z_$][\w$:.-]*/.exec(text.slice(i))
+    // A stray quote is skipped whole, exactly as scanJsx skips it.
+    if (ch === '"' || ch === "'") {
+      i = Math.min(skipString(code, i, true), to)
+      continue
+    }
+    nameRe.lastIndex = i
+    const nm = nameRe.exec(code)
     if (!nm) {
       i++
       continue
     }
     const name = nm[0]
     i += name.length
-    while (i < n && /\s/.test(text[i])) i++
-    if (text[i] !== '=') {
+    while (i < to && /\s/.test(code[i])) i++
+    if (code[i] !== '=') {
       attrs.push({ name, value: null, kind: 'bare' })
       continue
     }
     i++
-    while (i < n && /\s/.test(text[i])) i++
-    if (text[i] === '"' || text[i] === "'") {
-      const q = text[i]
-      const end = text.indexOf(q, i + 1)
-      attrs.push({ name, value: text.slice(i + 1, end < 0 ? n : end), kind: 'string' })
-      i = end < 0 ? n : end + 1
+    while (i < to && /\s/.test(code[i])) i++
+    if (code[i] === '"' || code[i] === "'") {
+      const q = code[i]
+      const end = code.indexOf(q, i + 1)
+      const stop = end < 0 || end > to ? to : end
+      attrs.push({ name, value: code.slice(i + 1, stop), kind: 'string' })
+      i = stop + 1
       continue
     }
-    if (text[i] === '{') {
-      const end = skipBrace(text, i)
-      attrs.push({ name, value: text.slice(i + 1, end - 1).trim(), kind: 'expr' })
+    if (code[i] === '{') {
+      const end = braceEnd.get(i)
+      // An unclosed value is unknown; reading it would re-read the tail per tag.
+      if (end === undefined || end > to) {
+        attrs.push({ name, value: null, kind: 'expr' })
+        i = to
+        continue
+      }
+      let j = i + 1
+      while (j < end && /\s/.test(code[j])) j++
+      // Only a quoted value is ever checked, so only that is copied.
+      const quoted = code[j] === '"' || code[j] === "'"
+      attrs.push({ name, value: quoted ? code.slice(i + 1, end - 1).trim() : null, kind: 'expr' })
       i = end
       continue
     }
@@ -689,37 +690,125 @@ function blankNoise(code: string): string {
   return out.join('')
 }
 
-function scanJsx(code: string): JsxUsage[] {
-  const out: JsxUsage[] = []
-  // PascalCase tags only: lowercase tags are DOM elements. A "<" glued to an
-  // identifier (Array<Drawer>) is a type argument, not a tag.
-  const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
-  let m: RegExpExecArray | null
-  while ((m = re.exec(code))) {
-    const start = re.lastIndex
-    let i = start
-    let depth = 0
-    let quote: string | null = null
-    for (; i < code.length; i++) {
-      const ch = code[i]
-      if (quote) {
-        if (ch === quote && code[i - 1] !== '\\') quote = null
-        continue
-      }
-      if (ch === '"' || ch === "'" || ch === '`') {
-        quote = ch
-        continue
-      }
-      if (ch === '{') depth++
-      else if (ch === '}') depth--
-      else if (ch === '>' && depth === 0) break
-    }
-    const { attrs, spread } = parseAttrs(code.slice(start, i))
-    out.push({ tag: m[1], attrs, spread, line: code.slice(0, m.index).split('\n').length })
-    re.lastIndex = i
+// Words after which a "<" starts JSX rather than a comparison or a type argument.
+const EXPR_WORDS = new Set(['return', 'case', 'typeof', 'in', 'of', 'void', 'yield', 'await', 'default', 'else', 'do', 'throw'])
+
+// Index of the last non-space character before i, or -1.
+function prevSolid(code: string, i: number): number {
+  let j = i - 1
+  while (j >= 0 && /\s/.test(code[j])) j--
+  return j
+}
+
+// The word that ends at index j, read back at most 8 characters.
+function wordBefore(code: string, j: number): string {
+  let k = j
+  while (k >= 0 && j - k < 8 && /[\w$]/.test(code[k])) k--
+  return code.slice(k + 1, j + 1)
+}
+
+// Index past the string at i; in code ' and " end at a line break, a prop value does not.
+function skipString(code: string, i: number, inProps = false): number {
+  const q = code[i]
+  if (inProps) {
+    const end = code.indexOf(q, i + 1)
+    return end < 0 ? code.length : end + 1
   }
+  let j = i + 1
+  while (j < code.length && code[j] !== q && (q === '`' || code[j] !== '\n')) j += code[j] === '\\' ? 2 : 1
+  return j + 1
+}
+
+const typeParams = /(?:const\s+)?[A-Za-z_$][\w$]*(?:\s*,|\s*=(?!=)|\s+extends(?![\w$])(?!\s*[=>/]))/y
+
+// In code, "<" starts JSX unless it follows a value: a < b, items.map <Button> (x).
+function jsxAt(code: string, i: number): boolean {
+  if (!/[A-Za-z>]/.test(code[i + 1] ?? '')) return false
+  // <T,>, <T = X,> and <T extends X> start a generic function; an extends prop has "=".
+  typeParams.lastIndex = i + 1
+  if (typeParams.test(code)) return false
+  const j = prevSolid(code, i)
+  if (j < 0) return true
+  if (/[\w$]/.test(code[j])) return EXPR_WORDS.has(wordBefore(code, j))
+  return code[j] !== ')' && code[j] !== ']'
+}
+
+function scanJsx(code: string): JsxUsage[] {
+  // File level reads PascalCase tags only; "<" glued to a name (Array<Drawer>) is a type.
+  const re = /(?<![\w$.])<([A-Z][\w$]*)(?=[\s/>])/g
+  const starts: number[] = []
+  for (let m: RegExpExecArray | null; (m = re.exec(code)); ) starts.push(m.index)
+
+  // Inside a tag, one pass knows props from code from text, so quotes and "<" read right.
+  type Ctx = { kind: 'tag'; slot: number; from: number } | { kind: 'code'; open: number } | { kind: 'text' }
+  const out: JsxUsage[] = []
+  const braceEnd = new Map<number, number>()
+  const stack: Ctx[] = []
+  const nameRe = /[A-Za-z][\w$.:-]*/y
+  let next = 0
+  let line = 1
+  let counted = 0
+  const close = (c: Ctx, to: number) => {
+    if (c.kind === 'tag' && c.slot >= 0) out[c.slot] = { ...out[c.slot], ...parseAttrs(code, c.from, to, braceEnd) }
+  }
+  // Opens the element whose "<" is at i; returns the index to go on from.
+  const openTag = (i: number): number => {
+    if (code[i + 1] === '>') {
+      stack.push({ kind: 'text' })
+      return i + 1
+    }
+    nameRe.lastIndex = i + 1
+    const name = nameRe.exec(code)![0]
+    const after = i + 1 + name.length
+    let slot = -1
+    if (/^[A-Z][\w$]*$/.test(name) && /[\s/>]/.test(code[after] ?? '')) {
+      for (; counted < i; counted++) if (code[counted] === '\n') line++
+      out.push({ tag: name, attrs: [], spread: false, line })
+      slot = out.length - 1
+    }
+    stack.push({ kind: 'tag', slot, from: after })
+    return after - 1
+  }
+  for (let i = 0; i < code.length; i++) {
+    const top = stack[stack.length - 1]
+    const ch = code[i]
+    if (!top) {
+      while (next < starts.length && starts[next] < i) next++
+      if (starts[next] === i) i = openTag(i)
+      continue
+    }
+    if (top.kind === 'tag') {
+      if (ch === '"' || ch === "'") i = skipString(code, i, true) - 1
+      else if (ch === '{') stack.push({ kind: 'code', open: i })
+      else if (ch === '>' || (ch === '/' && code[i + 1] === '>')) {
+        close(top, i)
+        stack.pop()
+        if (ch === '/') i++
+        // At file level the children are left to the tag search.
+        else if (stack.length) stack.push({ kind: 'text' })
+      }
+    } else if (top.kind === 'code') {
+      if (ch === '"' || ch === "'" || ch === '`') i = skipString(code, i) - 1
+      else if (ch === '{') stack.push({ kind: 'code', open: i })
+      else if (ch === '}') {
+        braceEnd.set(top.open, i + 1)
+        stack.pop()
+      } else if (ch === '<' && jsxAt(code, i)) i = openTag(i)
+    } else if (ch === '{') stack.push({ kind: 'code', open: i })
+    else if (ch === '<' && code[i + 1] === '/') stack.pop()
+    else if (ch === '<' && /[A-Za-z>]/.test(code[i + 1] ?? '')) i = openTag(i)
+  }
+  // A tag the file never closes reads to the end.
+  while (stack.length) close(stack.pop()!, code.length)
   return out
 }
+
+// Own keys only: a name such as toString or constructor is not a component.
+const tablesOf = (props: PropsPayload, slug: string): PropTable[] =>
+  Object.hasOwn(props.props, slug) ? props.props[slug] : []
+
+// Shortens a name or path in a report, where one value can repeat thousands of times.
+const clip = (s: string) => (s.length > 300 ? `${s.slice(0, 300)}...` : s)
 
 interface ResolvedTag {
   slug: string
@@ -745,7 +834,7 @@ function resolveTags(
   const systemOf = new Map((meta.systemComponents ?? []).map((c) => [c.slug, c.system]))
 
   const tableFor = (slug: string, name: string): PropTable | undefined => {
-    const tables = props.props[slug] ?? []
+    const tables = tablesOf(props, slug)
     return tables.find((t) => t.table === name) ?? (tables.length === 1 ? tables[0] : undefined)
   }
 
@@ -758,28 +847,40 @@ function resolveTags(
     else unresolved.push(`<${tag}> (forced to "${slug}", which has no documented API)`)
   }
 
+  // Worked out once per path: a file can import thousands of names from the same one.
+  const readPath = (path: string) => {
+    const segs = path.replace(/\.(tsx|ts|jsx|js)$/, '').split('/')
+    const system = systems.find((s) => segs.includes(s))
+    return {
+      base: currentSlug(meta, segs[segs.length - 1] === 'index' ? segs[segs.length - 2] : segs[segs.length - 1]),
+      inAicanvas: segs.includes('aicanvas'),
+      pool: system ? entries.filter(([slug]) => systemOf.get(slug) === system) : entries,
+      ours: /aicanvas|andromeda/i.test(path),
+    }
+  }
+  const paths = new Map<string, ReturnType<typeof readPath>>()
+
   for (const b of scanImports(code)) {
     if (index.has(b.local)) continue
-    const segs = b.path.replace(/\.(tsx|ts|jsx|js)$/, '').split('/')
-    const base = currentSlug(meta, segs[segs.length - 1] === 'index' ? segs[segs.length - 2] : segs[segs.length - 1])
+    const read = paths.get(b.path) ?? readPath(b.path)
+    paths.set(b.path, read)
+    const { base, pool } = read
     const name = b.imported === 'default' ? base : b.imported
 
     // 1. Path ends in a registry slug: a standalone or a per-slug install.
-    if (props.props[base]) {
-      const ours = b.imported === 'default' && segs.includes('aicanvas')
+    if (tablesOf(props, base).length) {
+      const ours = b.imported === 'default' && read.inAicanvas
       const table = tableFor(base, name) ?? tableFor(base, b.local) ?? (ours ? tableFor(base, mainTable(base)) : undefined)
       if (table) index.set(b.local, { slug: base, table })
       continue
     }
     // 2. Path carries a design-system slug: look the name up in that system.
-    const system = systems.find((s) => segs.includes(s))
-    const pool = system ? entries.filter(([slug]) => systemOf.get(slug) === system) : entries
     const hits = pool.filter(([, tables]) => tables.some((t) => t.table === name))
     if (hits.length === 1) {
       index.set(b.local, { slug: hits[0][0], table: hits[0][1].find((t) => t.table === name)! })
-    } else if (hits.length > 1 || /aicanvas|andromeda/i.test(b.path)) {
+    } else if (hits.length > 1 || read.ours) {
       unresolved.push(
-        `<${b.local}> from "${b.path}"` +
+        `<${b.local}> from "${clip(b.path)}"` +
           (hits.length > 1
             ? ` matches ${hits.length} components (${hits.map(([s]) => s).join(', ')}); pass tags: { "${b.local}": "<slug>" }`
             : ' has no documented API here'),
@@ -847,6 +948,13 @@ const CHECKLIST_COMPONENT = [
 
 // ── Server ───────────────────────────────────────────────────────────────────
 
+// Longest name or slug, search text and file path a tool takes.
+const MAX_NAME = 500
+const MAX_QUERY = 1000
+const MAX_PATH = 4096
+// Longest list validate_usage reports; the totals always count everything.
+const MAX_REPORTED = 200
+
 export function createServer(
   ctx: ToolContext,
   info: { version: string; instructions?: string },
@@ -861,6 +969,8 @@ export function createServer(
     },
     {
       capabilities: { tools: {}, logging: {} },
+      // Far above what any tool needs; stops one oversized call from tying up the server.
+      maxToolInputElements: 2000,
       ...(info.instructions ? { instructions: info.instructions } : {}),
     },
   )
@@ -910,6 +1020,7 @@ export function createServer(
       inputSchema: {
         category: z
           .string()
+          .max(MAX_NAME)
           .optional()
           .describe(
             'Optional category label, e.g. "Cards & Modals", "Backgrounds", "Typography". Case-insensitive. Omit to list all components.',
@@ -982,6 +1093,7 @@ export function createServer(
       inputSchema: {
         query: z
           .string()
+          .max(MAX_QUERY)
           .min(1)
           .describe(
             'Free-text search query. Multiple words are tokenized and matched independently.',
@@ -1001,17 +1113,18 @@ export function createServer(
         const meta = await fetchMeta(ctx)
         const asked = query.trim().toLowerCase().replace(/\s+/g, '-')
         const renamedTo = meta.renamed && Object.hasOwn(meta.renamed, asked) ? meta.renamed[asked] : null
+        const words = searchWords(query)
         // Rank standalones AND design-system components together so DS slugs
         // (e.g. "andromeda-heat-grid") surface in search. Each result object stays
         // usable: standalones keep their full shape; DS components carry their
         // metadata (slug, name, description, system, install command, …).
         const standaloneRanked = meta.components.map((c) => ({
           item: c as SearchHit,
-          score: c.slug === renamedTo ? Infinity : scoreMatch(query, c),
+          score: c.slug === renamedTo ? Infinity : scoreMatch(words, c),
         }))
         const systemRanked = (meta.systemComponents ?? []).map((c) => ({
           item: c as SearchHit,
-          score: scoreSystemComponent(query, c),
+          score: scoreSystemComponent(words, c),
         }))
         // Templates rank in the same list, otherwise the most natural query for a
         // whole screen ("dashboard", "mission control") matches nothing at all.
@@ -1020,7 +1133,7 @@ export function createServer(
         // searchable, which is what an agent asking for a dashboard types.
         const templateRanked = (meta.templates ?? []).map((t) => ({
           item: { ...t, kind: 'template' as const } as SearchHit,
-          score: scoreSystemComponent(query, {
+          score: scoreSystemComponent(words, {
             ...t,
             system: t.category ? `${t.system} ${t.category}` : t.system,
           }),
@@ -1079,6 +1192,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_NAME)
           .min(1)
           .describe(
             'The component slug, e.g. "ai-job-cards", "wave-lines", "halo-type". Use exact slugs from list/search results.',
@@ -1189,6 +1303,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_NAME)
           .min(1)
           .describe('The component slug, e.g. "ai-job-cards".'),
       },
@@ -1276,9 +1391,10 @@ export function createServer(
       description:
         'Keyword search across the AI Canvas icon set (React icons, four styles each: Line is free, no account needed; Duotone, Solid and Solid duotone are Premium). Matches on name, tags and category, best match first. Use when the user needs an icon ("a trash icon", "something for settings") or when building UI that needs icons. Then call `get_icon_install` with the chosen name and style.',
       inputSchema: {
-        query: z.string().min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
+        query: z.string().max(MAX_QUERY).min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
         category: z
           .string()
+          .max(MAX_NAME)
           .optional()
           .describe('Only icons in this category slug, e.g. "arrows", "ai-dev", "interface". Every result carries its category.'),
         limit: z.number().int().min(1).max(100).optional().describe('Max number of matches to return. Default 20.'),
@@ -1288,9 +1404,11 @@ export function createServer(
     async ({ query, category, limit = 20 }) => {
       try {
         const index = await fetchIcons(ctx)
+        const asked = normalize(query)
+        const words = searchWords(query)
         const ranked = index.icons
           .filter((icon) => !category || icon.category === category)
-          .map((icon) => ({ icon, score: scoreIcon(query, icon) }))
+          .map((icon) => ({ icon, score: scoreIcon(asked, words, icon) }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score || a.icon.name.localeCompare(b.icon.name))
           .slice(0, limit)
@@ -1324,7 +1442,7 @@ export function createServer(
       description:
         'Return the shadcn command that installs one AI Canvas icon as an editable file (components/icons/<name>.tsx plus the shared IconBase runtime), with the exact import and JSX to use it. Line is free, no account needed; Duotone, Solid and Solid duotone are Premium. Find names with `search_icons` first.',
       inputSchema: {
-        name: z.string().min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
+        name: z.string().max(MAX_NAME).min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
         style: z.enum(ICON_STYLES).optional().describe('Icon style. Default "line".'),
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
@@ -1334,8 +1452,10 @@ export function createServer(
         const index = await fetchIcons(ctx)
         const icon = index.icons.find((i) => i.name === name)
         if (!icon) {
+          const asked = normalize(name)
+          const words = searchWords(name)
           const near = index.icons
-            .map((i) => ({ name: i.name, score: scoreIcon(name, i) }))
+            .map((i) => ({ name: i.name, score: scoreIcon(asked, words, i) }))
             .filter((r) => r.score > 0)
             .sort((a, b) => b.score - a.score)
             .slice(0, 5)
@@ -1417,13 +1537,14 @@ export function createServer(
     {
       title: 'Get the install command for an AI Canvas agent skill',
       description:
-        'Return the one command that installs an AI Canvas agent skill (whoosh, which makes motion-graphics videos in code, or aicanvas-icons, which finds, builds and exports icons in the AI Canvas style) into the user-level skills folder of Claude Code or Codex. Skills are AI Canvas Premium. Use when the user asks to install or get a skill such as whoosh.',
+        'Return the one command that installs an AI Canvas agent skill (aicanvas-video, which makes motion-graphics videos in code and was called whoosh, or aicanvas-icons, which finds, builds and exports icons in the AI Canvas style) into the user-level skills folder of Claude Code or Codex. Skills are AI Canvas Premium. Use when the user asks to install or get a skill such as AI Canvas Video.',
       inputSchema: {
-        name: z.enum(SKILL_NAMES).describe('The skill name, e.g. "whoosh".'),
+        name: z.enum([...SKILL_NAMES, 'whoosh']).describe('The skill name, e.g. "aicanvas-video".'),
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
     },
-    async ({ name }) => {
+    async ({ name: asked }) => {
+      const name = asked === 'whoosh' ? 'aicanvas-video' : asked // its name before 2.0
       const skill = SKILLS[name]
       const siteBase = ctx.registryBase.replace(/\/r\/?$/, '')
       const pageUrl = `${siteBase}/skills/${skill.path}`
@@ -1507,6 +1628,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_NAME)
           .min(1)
           .describe('Design system slug, e.g. "andromeda". Use `list_systems` to discover.'),
       },
@@ -1581,6 +1703,7 @@ export function createServer(
       inputSchema: {
         system: z
           .string()
+          .max(MAX_NAME)
           .optional()
           .describe(
             'Optional design system slug to filter by, e.g. "andromeda". Omit to list templates from every system.',
@@ -1640,6 +1763,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_NAME)
           .min(1)
           .describe(
             'Template slug, e.g. "andromeda-mission-control", "andromeda-signal-room". Use `list_templates` to discover.',
@@ -1699,6 +1823,7 @@ export function createServer(
       inputSchema: {
         slug: z
           .string()
+          .max(MAX_NAME)
           .min(1)
           .describe(
             'Registry slug from a search or list result, e.g. "andromeda-button-system", "filter-menu".',
@@ -1717,7 +1842,7 @@ export function createServer(
           )
         }
         const props = await fetchProps(ctx)
-        const tables = props.props[slug] ?? []
+        const tables = tablesOf(props, slug)
         if (tables.length === 0) {
           return {
             content: [
@@ -1758,10 +1883,10 @@ export function createServer(
       description:
         'Check a file\'s JSX against the documented props of the AI Canvas components it imports. Reports props that do not exist on the component, required props that are missing, and string values outside a prop\'s allowed options, each with a line number. Run it on every file that uses AI Canvas components before you finish. Components are matched by import path (components/aicanvas/<slug> for standalones, components/aicanvas/<system>/... for design-system components); pass `tags` to map a tag to a slug by hand.',
       inputSchema: {
-        code: z.string().min(1).describe('The full contents of the file to check.'),
-        path: z.string().optional().describe('The file path, used only in the report.'),
+        code: z.string().min(1).max(200_000, 'File too long: the limit is 200,000 characters. Check it in parts, each with its imports.').describe('The full contents of the file to check, up to 200,000 characters.'),
+        path: z.string().max(MAX_PATH).optional().describe('The file path, used only in the report.'),
         tags: z
-          .record(z.string(), z.string())
+          .record(z.string().max(MAX_NAME), z.string().max(MAX_NAME))
           .optional()
           .describe(
             'Optional map from JSX tag name to registry slug, e.g. { "Button": "andromeda-button-system" }, for tags the import scan cannot resolve.',
@@ -1782,7 +1907,8 @@ export function createServer(
         for (const u of usages) {
           const r = index.get(u.tag)
           if (!r) continue
-          checked.push({ tag: u.tag, slug: r.slug, table: r.table.table, line: u.line })
+          const tag = clip(u.tag)
+          checked.push({ tag, slug: r.slug, table: r.table.table, line: u.line })
           const known = new Map(r.table.props.map((p) => [p.name, p]))
           for (const a of u.attrs) {
             if (PASSTHROUGH.has(a.name) || /^(data|aria)-/.test(a.name)) continue
@@ -1791,7 +1917,7 @@ export function createServer(
               issues.push({
                 severity: u.spread ? 'info' : 'warning',
                 line: u.line,
-                tag: u.tag,
+                tag,
                 prop: a.name,
                 message: `"${a.name}" is not in the documented ${r.table.table} API (${r.slug}). It only works if the component spreads unknown props onto its root.`,
               })
@@ -1808,7 +1934,7 @@ export function createServer(
               issues.push({
                 severity: 'error',
                 line: u.line,
-                tag: u.tag,
+                tag,
                 prop: a.name,
                 message: `"${literal}" is not an allowed value of ${a.name}. One of: ${opts.join(', ')}.`,
               })
@@ -1817,7 +1943,7 @@ export function createServer(
               issues.push({
                 severity: 'warning',
                 line: u.line,
-                tag: u.tag,
+                tag,
                 prop: a.name,
                 message: `${a.name} is passed without a value, but its type is ${p.type}.`,
               })
@@ -1829,7 +1955,7 @@ export function createServer(
                 issues.push({
                   severity: 'error',
                   line: u.line,
-                  tag: u.tag,
+                  tag,
                   prop: p.name,
                   message: `required prop ${p.name} (${p.type}) is missing.`,
                 })
@@ -1841,6 +1967,12 @@ export function createServer(
         const errors = issues.filter((i) => i.severity === 'error').length
         const warnings = issues.filter((i) => i.severity === 'warning').length
         const where = path ?? 'the file'
+        const rank = { error: 0, warning: 1, info: 2 }
+        const cut = issues.length > MAX_REPORTED
+        // Line order; a cut list puts errors first, so none is hidden behind hints.
+        const shown = issues
+          .sort((a, b) => (cut ? rank[a.severity] - rank[b.severity] : 0) || a.line - b.line)
+          .slice(0, MAX_REPORTED)
         const lines: string[] = []
         if (checked.length === 0) {
           lines.push(
@@ -1854,17 +1986,30 @@ export function createServer(
           if (issues.length === 0) lines.push('', 'Every prop matches the documented API.')
           else {
             lines.push('')
-            for (const i of issues.sort((a, b) => a.line - b.line)) {
-              lines.push(`- line ${i.line} <${i.tag}> ${i.severity}: ${i.message}`)
+            for (const i of shown) lines.push(`- line ${i.line} <${i.tag}> ${i.severity}: ${i.message}`)
+            if (cut) {
+              lines.push(`Showing ${shown.length} of ${issues.length}, errors first. Fix these, then run validate_usage again.`)
             }
           }
         }
         if (unresolved.length) {
-          lines.push('', 'Not checked:', ...unresolved.map((u) => `- ${u}`))
+          lines.push('', 'Not checked:', ...unresolved.slice(0, MAX_REPORTED).map((u) => `- ${u}`))
+          if (unresolved.length > MAX_REPORTED) lines.push(`- and ${unresolved.length - MAX_REPORTED} more`)
         }
+        const truncated = [checked, issues, unresolved].some((list) => list.length > MAX_REPORTED)
         return {
           content: [asTextContent(lines.join('\n'))],
-          structuredContent: { path: path ?? null, checked, issues, unresolved, errors, warnings },
+          structuredContent: {
+            path: path ?? null,
+            checked: checked.slice(0, MAX_REPORTED),
+            issues: shown,
+            unresolved: unresolved.slice(0, MAX_REPORTED),
+            errors,
+            warnings,
+            ...(truncated
+              ? { truncated, totals: { checked: checked.length, issues: issues.length, unresolved: unresolved.length } }
+              : {}),
+          },
         }
       } catch (err) {
         return errorResult(err instanceof Error ? err.message : String(err))

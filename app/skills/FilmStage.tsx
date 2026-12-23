@@ -7,7 +7,8 @@ import { Pause } from '@/app/_icons/icons/pause'
 import { VolumeHigh } from '@/app/_icons/icons/volume-high'
 import { VolumeOff } from '@/app/_icons/icons/volume-off'
 import { HERO_FILM } from './_lib/media'
-import { REEL_CHAPTERS, REEL_LENGTH } from './_lib/entries'
+import { HERO_CHAPTERS, HERO_LENGTH } from './_lib/entries'
+import { useFilmRetry } from './retry'
 
 export type StageFilm = {
   desktop: string
@@ -20,12 +21,12 @@ export type StageFilm = {
   sound: boolean
 }
 
-const WHOOSH_REEL: StageFilm = {
+const VIDEO_FILM: StageFilm = {
   ...HERO_FILM,
-  title: 'the whoosh reel',
-  alt: 'whoosh reel: a prompt is typed and becomes a 15 second video',
-  chapters: REEL_CHAPTERS,
-  length: REEL_LENGTH,
+  title: 'the AI Canvas Video launch film',
+  alt: 'AI Canvas Video launch film: a small metal machine with two keys for eyes gets a red cup, shows two ideas for it, and winks when one is chosen',
+  chapters: HERO_CHAPTERS,
+  length: HERO_LENGTH,
   sound: true,
 }
 
@@ -37,7 +38,7 @@ const saveData = () => !!(navigator as Navigator & { connection?: { saveData?: b
 
 // The hero film: plays muted while half of it is in view, never on its own for
 // reduced motion or data saver, and drives the chapter rail under it.
-export function FilmStage({ film = WHOOSH_REEL }: { film?: StageFilm }) {
+export function FilmStage({ film = VIDEO_FILM }: { film?: StageFilm }) {
   const video = useRef<HTMLVideoElement>(null)
   const fills = useRef<(HTMLSpanElement | null)[]>([])
   const [playing, setPlaying] = useState(false)
@@ -52,6 +53,7 @@ export function FilmStage({ film = WHOOSH_REEL }: { film?: StageFilm }) {
   const client = useSyncExternalStore(never, () => true, () => false)
   const wide = useMedia('(min-width: 1024px)', false)
   const src = client ? (wide ? film.desktop : film.mobile) : null
+  useFilmRetry(video, src)
   const reduce = useMedia('(prefers-reduced-motion: reduce)', false)
   const lowData = useSyncExternalStore(never, saveData, () => false)
   const manual = reduce || lowData

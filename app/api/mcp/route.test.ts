@@ -38,6 +38,18 @@ const premiumInjected = existsSync(join(process.cwd(), 'registry-data', `${PREMI
 const itPremium = premiumInjected ? it : it.skip
 const describePremium = premiumInjected ? describe : describe.skip
 
+// registry-data/ only holds the catalog when the icon set is present; the MCP fixture stands in.
+const catalog = join(process.cwd(), 'registry-data/icons-index.json')
+let wrote = false
+beforeAll(() => {
+  if (existsSync(catalog)) return
+  copyFileSync(join(process.cwd(), 'mcp/test/fixtures/icons-index.json'), catalog)
+  wrote = true
+})
+afterAll(() => {
+  if (wrote) rmSync(catalog)
+})
+
 function rpc(method: string, params: unknown, auth: string | null = `Bearer ${TOKEN}`, url = 'https://mcp.aicanvas.me/') {
   const headers: Record<string, string> = {
     'content-type': 'application/json',
@@ -114,6 +126,248 @@ describe('hosted MCP: the door', () => {
     const res = await rpc('tools/list', {})
     expect(res.status).toBe(503)
   })
+
+  it('refuses a body over 1 MB before reading it as a message', async () => {
+    asPlan('free')
+    const res = await rpc('tools/call', { name: 'validate_usage', arguments: { code: 'x'.repeat(1_100_000) } })
+    expect(res.status).toBe(413)
+  })
+
+  it('refuses a batch of more than 100 messages', async () => {
+    asPlan('free')
+    const batch = Array.from({ length: 101 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' }))
+    const res = await POST(
+      new Request('https://mcp.aicanvas.me/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          authorization: `Bearer ${TOKEN}`,
+        },
+        body: JSON.stringify(batch),
+      }),
+    )
+    expect(res.status).toBe(400)
+  })
+
+  it('refuses a call with more entries than any tool needs', async () => {
+    asPlan('free')
+    const tags = Object.fromEntries(Array.from({ length: 2001 }, (_, i) => [`T${i}`, 'x']))
+    const result = await call('validate_usage', { code: '<T1 />', tags })
+    expect(result.isError).toBe(true)
+    expect(result.content[0].text).toContain('more than the maximum')
+  })
+
+  it.each([
+    ['search_components', 'query', 1000],
+    ['search_icons', 'query', 1000],
+    ['get_component_props', 'slug', 500],
+  ])('%s takes a %s of %i characters and refuses one more', async (tool, field, max) => {
+    asPlan('free')
+    const ok = await call(tool, { [field]: 'button '.repeat(200).slice(0, max) })
+    if (field === 'query') expect(ok.isError).toBeFalsy()
+    else expect(ok.content[0].text).not.toContain('Invalid arguments')
+    const over = await call(tool, { [field]: 'x'.repeat(max + 1) })
+    expect(over.isError).toBe(true)
+    expect(over.content[0].text).toContain('Invalid arguments')
+  })
+
+  it('validate_usage takes a long path and full-size code, and refuses one character more', async () => {
+    asPlan('free')
+    const args = { code: ' '.repeat(200_000), path: 'p'.repeat(4096), tags: { Button: 's'.repeat(500) } }
+    expect((await call('validate_usage', args)).isError).toBeFalsy()
+    for (const over of [
+      { code: ' '.repeat(200_001) },
+      { path: 'p'.repeat(4097) },
+      { tags: { Button: 's'.repeat(501) } },
+      { tags: { ['B'.repeat(501)]: 'andromeda-button-system' } },
+    ]) {
+      const result = await call('validate_usage', { ...args, ...over })
+      expect(result.isError).toBe(true)
+    }
+  })
+
+  // Each file ends in a component with a wrong prop, so a checker that gives up early fails too.
+  const WRONG = '\n<Button nope="x">Save</Button>'
+  const TAGS = { Button: 'andromeda-button-system' }
+
+  it.each([
+    ['many tags', '<A />\n'.repeat(30_000), 30_002],
+    ['a long run of spaces', 'import' + ' '.repeat(190_000), 2],
+    ['unclosed imports', 'import {a '.repeat(19_000), 2],
+  ])('checks a large file with %s in seconds, not minutes', async (_, code, line) => {
+    asPlan('free')
+    const started = performance.now()
+    const result = await call('validate_usage', { code: code + WRONG, tags: TAGS })
+    expect(performance.now() - started).toBeLessThan(4000)
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line, prop: 'nope' })])
+  })
+
+  it.each([
+    ['a prop', '<Dialog footer={<Button variant="wrong">Save</Button>} />'],
+    ['a prop two levels down', '<Page aside={<Card footer={<Button variant="wrong" />} />} />'],
+    ['the children of a prop', '<Dialog footer={<Row><Button variant="wrong" /></Row>} />'],
+    ['a list built in a prop', '<List items={rows.map((r) => <Button key={r} variant="wrong" />)} />'],
+  ])('checks a component passed in %s', async (_, code) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ errors: 1 })
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ severity: 'error', prop: 'variant' })])
+  })
+
+  it('checks components passed in props thousands of levels deep in seconds', async () => {
+    asPlan('free')
+    const depth = 19_000
+    const code = '<A x={'.repeat(depth) + '<Button nope="x" />' + '} />'.repeat(depth)
+    const started = performance.now()
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(performance.now() - started).toBeLessThan(4000)
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ prop: 'nope' })])
+  })
+
+  // Unfinished props once re-read a blank tail per prop; a letter tail was always fast.
+  it('checks an unfinished file with a long blank tail as fast as one without', async () => {
+    asPlan('free')
+    const time = async (fill: string) => {
+      const head = "<A x={''||".repeat(10_000)
+      const started = performance.now()
+      expect((await call('validate_usage', { code: head + fill.repeat(199_000 - head.length) })).isError).toBeFalsy()
+      return performance.now() - started
+    }
+    const letters = await time('x')
+    expect(await time(' ')).toBeLessThan(3 * letters + 100)
+  })
+
+  it.each([
+    ['a word with an apostrophe', `<Dialog footer={<Row>Don't forget <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['an apostrophe in a lowercase tag', `<Dialog footer={<b>Don't</b>} action={<Button variant="wrong" />} />\n<Button nope />`],
+    ['quoted text in a prop', `<Dialog footer={<Row>"Done", he said <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['quoted text ending in punctuation', `<Dialog footer={<Row>"OK!" <Button variant="wrong" /></Row>} />\n<Button nope />`],
+    ['a word and a bracket in text', `<p>Click <Button variant="wrong">(save)</Button></p>\n<Button nope />`],
+  ])('checks the components after %s', async (_, code) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.issues).toEqual([
+      expect.objectContaining({ line: 1, prop: 'variant', severity: 'error' }),
+      expect.objectContaining({ line: 2, prop: 'nope' }),
+    ])
+  })
+
+  it.each([
+    ['a prop value on two lines', '<Button aria-label="Save\nchanges" variant="wrong" />\n<Button nope />', [1, 3]],
+    ['a generic arrow function in a prop', '<Button onClick={<T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a constrained generic in a prop', '<Button onClick={<T extends string>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a const generic in a prop', '<Button onClick={<const T,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a generic with a default in a prop', '<Button onClick={<T = string,>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a generic constrained to {} in a prop', '<Button onClick={<T extends{}>(x: T) => x} variant="wrong" />\n<Button nope />', [1, 2]],
+    ['a component with a prop named extends', '<Dialog footer={<Button extends = "foo" variant="wrong" />} />\n<Button nope />', [1, 2]],
+    ['a component whose last prop is extends', '<Dialog footer={<Button variant="wrong" extends/>} />\n<Button nope />', [1, 2]],
+  ])('reads every prop after %s', async (_, code, [first, second]) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code, tags: TAGS })
+    // An extends prop is itself outside the Button API, so only these two are asserted.
+    expect(result.structuredContent?.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ line: first, prop: 'variant', severity: 'error' }),
+      expect.objectContaining({ line: second, prop: 'nope' }),
+    ]))
+    expect(result.structuredContent?.checked).toHaveLength(2)
+  })
+
+  it('checks unfinished props that open quotes on every line in seconds', async () => {
+    asPlan('free')
+    const started = performance.now()
+    const result = await call('validate_usage', { code: '<A "\nx="\ny={'.repeat(16_000), tags: TAGS })
+    expect(result.isError).toBeFalsy()
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
+  it('does not count a component written inside a string in a prop', async () => {
+    asPlan('free')
+    const code = `<Dialog footer={() => { throw '<Button variant="wrong" />' }} />\n<Button nope />`
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.checked).toEqual([expect.objectContaining({ tag: 'Button', line: 2 })])
+  })
+
+  it.each([
+    ['with a space', 'items.map <Button> (x => x)'],
+    ['without a space', 'items.map<Button>(x => x)'],
+  ])('does not count a type argument %s as a component', async (_, expr) => {
+    asPlan('free')
+    const code = `<Dialog footer={${expr}} />\n<List items={items.map((x) => <Button variant="wrong" />)} />`
+    const result = await call('validate_usage', { code, tags: TAGS })
+    expect(result.structuredContent?.checked).toEqual([expect.objectContaining({ tag: 'Button', line: 2 })])
+  })
+
+  it.each([
+    ['lodash/toString', 'import toString from "lodash/toString"'],
+    ['a path named constructor', 'import x from "./constructor"'],
+    ['a name like hasOwnProperty', 'import { hasOwnProperty } from "@/components/aicanvas/andromeda-pro/button"'],
+  ])('checks a file that imports %s', async (_, line) => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: line + WRONG, tags: TAGS })
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line: 2, prop: 'nope' })])
+  })
+
+  it('says a tag forced to a built-in name has no documented API', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: '<Button nope="x" />', tags: { Button: 'toString' } })
+    expect(result.isError).toBeFalsy()
+    expect(result.structuredContent?.unresolved).toEqual([expect.stringContaining('no documented API')])
+  })
+
+  it('finds nothing wrong in a correct file', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: '<Button>Save</Button>', tags: TAGS })
+    expect(result.structuredContent).toMatchObject({ checked: [{ tag: 'Button' }], issues: [], errors: 0, warnings: 0 })
+    expect(result.structuredContent).not.toHaveProperty('truncated')
+  })
+
+  it('lists the first 200 issues, counts them all and says the list is cut', async () => {
+    asPlan('free')
+    const result = await call('validate_usage', { code: WRONG.repeat(300), tags: TAGS })
+    expect(result.structuredContent).toMatchObject({
+      warnings: 300,
+      truncated: true,
+      totals: { checked: 300, issues: 300, unresolved: 0 },
+    })
+    expect(result.structuredContent?.issues).toHaveLength(200)
+    expect(result.content[0].text).toContain('Showing 200 of 300, errors first')
+  })
+
+  it('shows the one real error even when hundreds of hints come before it', async () => {
+    asPlan('free')
+    const hints = '<Button {...rest} nope="x">Save</Button>\n'.repeat(250)
+    const result = await call('validate_usage', { code: `${hints}<Button variant="wrong">Save</Button>`, tags: TAGS })
+    const issues = result.structuredContent?.issues as Array<{ severity: string; line: number }>
+    expect(issues).toHaveLength(200)
+    expect(issues[0]).toMatchObject({ severity: 'error', line: 251 })
+  })
+
+  it.each([
+    ['a very long component name', 'B'.repeat(5000), '@/components/aicanvas/andromeda-pro/button'],
+    ['a very long import path', 'Button', `${'../'.repeat(5000)}components/aicanvas/andromeda-pro/button`],
+  ])('checks a component with %s', async (_, name, path) => {
+    asPlan('free')
+    const code = `import { Button as ${name} } from "${path}"\n<${name} nope="x" />`
+    const result = await call('validate_usage', { code })
+    expect(result.structuredContent?.issues).toEqual([expect.objectContaining({ line: 2, prop: 'nope' })])
+  })
+
+  // Measured against a one-word search, so a busy or slow machine does not change the outcome.
+  it('searches 250 words in far less than 250 times the work of one', async () => {
+    asPlan('free')
+    const time = async (query: string) => {
+      const started = performance.now()
+      for (let i = 0; i < 5; i++) expect((await call('search_icons', { query })).isError).toBeFalsy()
+      return performance.now() - started
+    }
+    await time('warm up')
+    const one = await time('100')
+    const many = await time(Array.from({ length: 250 }, (_, i) => (1296 + i).toString(36)).join(' '))
+    expect(many / one).toBeLessThan(20)
+  }, 60_000)
 
   it('initializes with instructions for the agent', async () => {
     asPlan('free')
@@ -324,18 +578,6 @@ describePremium('hosted MCP: a premium account', () => {
 })
 
 describe('hosted MCP: icons', () => {
-  // registry-data/ only holds the catalog when the icon set is present; the MCP fixture stands in.
-  const catalog = join(process.cwd(), 'registry-data/icons-index.json')
-  let wrote = false
-  beforeAll(() => {
-    if (existsSync(catalog)) return
-    copyFileSync(join(process.cwd(), 'mcp/test/fixtures/icons-index.json'), catalog)
-    wrote = true
-  })
-  afterAll(() => {
-    if (wrote) rmSync(catalog)
-  })
-
   it('refuses a paid style to a free account and points at the free Line style', async () => {
     asPlan('free')
     const r = await call('get_icon_install', { name: 'search', style: 'solid' })

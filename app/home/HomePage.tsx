@@ -27,7 +27,7 @@ import {
 import { TemplateDeck, type DeckTemplate } from './TemplateDeck'
 import { ComponentWall, type WallItem } from './ComponentWall'
 import type { SpecimenIcon } from './section-types'
-import { IconsSection, WhooshSection } from './launch-sections'
+import { IconsSection, IconsSkillSection } from './launch-sections'
 import { HeroBoard, type BoardPiece, type BoardSystem, type HeroIcon } from './HeroBoard'
 import { AgentInstall } from './AgentInstall'
 import { StickerFaq } from './StickerFaq'
@@ -381,11 +381,11 @@ export function HomePage({
         </div>
 
         <div className="mx-auto max-w-4xl">
-          <WireIcons target={PREMIUM ? 'home-whoosh-section' : 'home-icons-section'} />
+          <WireIcons target={PREMIUM ? 'home-icons-skill-section' : 'home-icons-section'} />
         </div>
 
-        {/* ── whoosh, then the icon set, above the Andromeda chapter ── */}
-        {PREMIUM && <WhooshSection />}
+        {/* ── The icon skill, then the icon set, above the Andromeda chapter ── */}
+        {PREMIUM && <IconsSkillSection />}
         <IconsSection {...sectionProps} />
 
         {/* ── The Andromeda chapter: the system, its Brain, then its screens ── */}
@@ -524,8 +524,8 @@ export function HomePage({
               </h2>
               <p className={`mx-auto mt-3 max-w-2xl ${SUB}`}>
                 Every free component ships its full source, installed with one command. Premium adds
-                Andromeda Pro, its templates, the AI Brain, the premium standalones, three more icon styles and the
-                whoosh skill.
+                Andromeda Pro, its templates, the AI Brain, the premium standalones, three more icon styles and two
+                agent skills, AI Canvas Icons and AI Canvas Video.
               </p>
             </Reveal>
             <div className="mt-10">

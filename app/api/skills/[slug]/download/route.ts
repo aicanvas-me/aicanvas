@@ -16,6 +16,11 @@ const PRICING = 'https://aicanvas.me/pricing?ref=skill'
 // Reads stay in this folder: a free-form path makes the bundler trace the whole repo.
 const DIR = join(process.cwd(), 'skills-premium')
 
+// A skill that changed name: installers from before the change get the new command.
+const RENAMED: Record<string, { slug: string; name: string }> = { whoosh: { slug: 'aicanvas-video', name: 'AI Canvas Video' } }
+// Skills whose page is not /skills/<slug>.
+const PAGES: Record<string, string> = { 'aicanvas-video': 'video', 'aicanvas-icons': 'icons' }
+
 type SkillInfo = { version: string | null; sha256: string; bytes: number }
 
 const fail = (status: number, error: string, message: string, extra: Record<string, string> = {}) =>
@@ -42,7 +47,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     return unavailable()
   }
   const info = Object.hasOwn(skills, slug) ? skills[slug] : null
+  if (!info && Object.hasOwn(RENAMED, slug)) {
+    const now = RENAMED[slug]
+    return fail(410, 'renamed', `${slug} is now ${now.name}. Run the same command with the new name: npx -y @aicanvas/mcp@latest skill add ${now.slug} --token <the same token>`)
+  }
   if (!info) return fail(404, 'not-found', 'No such skill.')
+  const page = `aicanvas.me/skills/${Object.hasOwn(PAGES, slug) ? PAGES[slug] : slug}`
 
   let entitlement
   try {
@@ -57,9 +67,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     // A well-formed token that resolved to nobody, not flagged unknown, is a failed key read.
     if (extractToken(req) && !tokenUnknown) return unavailable()
     if (tokenUnknown) {
-      return fail(401, 'token-changed', 'This token no longer matches an account (it was rotated). Copy the current command from aicanvas.me/skills/' + slug + '.')
+      return fail(401, 'token-changed', 'This token no longer matches an account (it was rotated). Copy the current command from ' + page + '.')
     }
-    return fail(401, 'sign-in-required', 'This skill is part of AI Canvas Premium. Sign in and copy the install command from aicanvas.me/skills/' + slug + '.', { upgrade: PRICING })
+    return fail(401, 'sign-in-required', 'This skill is part of AI Canvas Premium. Sign in and copy the install command from ' + page + '.', { upgrade: PRICING })
   }
   if (tier !== 'premium') {
     return fail(403, 'premium-required', 'This skill is part of AI Canvas Premium. Upgrade to install it.', { upgrade: PRICING })

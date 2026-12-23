@@ -30,6 +30,18 @@ export const YEARLY_PER_MONTH = YEARLY_PRICE / 12
  *  the same price is the one thing this file cannot keep honest. */
 export const OFFER_ENDS = new Date('2026-10-14T23:59:59+02:00')
 
+/** Code, percent and end date mirror the Paddle discount, which sets the charge. */
+export const NEW_YEAR = {
+  code: 'WELCOME2027',
+  percent: 30,
+  from: Date.parse('2026-12-20T00:00:00+01:00'),
+  until: Date.parse('2027-01-07T23:59:59+01:00'),
+  untilLabel: '7 January',
+}
+
+/** Checked on every request, so the gift leaves the site without a deploy. */
+export const newYearLive = (now = Date.now()) => now >= NEW_YEAR.from && now <= NEW_YEAR.until
+
 /** Prices are quoted to the cent everywhere on the site. */
 export const usd = (n: number) => `$${n.toFixed(2)}`
 
@@ -38,7 +50,7 @@ export const PREMIUM_FEATURES = [
   'Full design systems, tokens to templates',
   'All premium templates, source included',
   'Every icon in all four styles',
-  'All agent skills, including whoosh',
+  'All agent skills, including AI Canvas Icons and AI Canvas Video',
   'New premium releases included as they ship',
   'Use in commercial and client projects',
   'Cancel anytime',

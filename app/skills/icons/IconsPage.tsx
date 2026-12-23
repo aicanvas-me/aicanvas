@@ -20,7 +20,7 @@ import { PremiumBadge } from '../../components/billing/PremiumBadge'
 export const PAGE_URL = `${SITE_URL}${ICONS.path}`
 const INSTALL = `${ICONS.slug}-install`
 export const DESCRIPTION =
-  'AI Canvas Icons is an agent skill for Claude Code and Codex. Your agent finds icons in the AI Canvas library of 1,000+ icons, builds or draws the missing ones to match, and adds only the ones you pick, as React or SVG.'
+  'Icon skill for Claude Code and Codex. Your agent finds icons in a library of 1,000+ and draws missing ones to match, as React or SVG.'
 
 const jsonLd = [
   {
@@ -33,6 +33,7 @@ const jsonLd = [
     softwareRequirements: 'Node 20.3 or newer',
     description: ICONS.body,
     url: PAGE_URL,
+    image: ICONS_FILM.poster,
     offers: {
       '@type': 'Offer',
       price: MONTHLY_PRICE,
@@ -94,7 +95,7 @@ const FAQ: FaqRow[] = [
   },
   {
     q: 'Can I use the icons commercially?',
-    a: 'Yes. We claim no rights in a new icon you make with the skill. You may use, publish and sell it, for yourself or for clients, and you keep that right after your subscription ends. Icons from the AI Canvas library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
+    a: 'Yes. We claim no rights in a new icon you make with the skill: use, publish and sell it, for yourself or for clients, also after your subscription ends. What you draw is your responsibility, so check that it does not copy somebody else\'s logo or icon. Icons from the AI Canvas library are licensed as on aicanvas.me: Line is free, the other three styles come with Premium, and you may ship all of them in your products but not resell them as a set. The skill itself may not be shared or resold.',
     links: [{ label: 'Premium License, Section 12', href: '/premium-license' }],
   },
   {
@@ -128,7 +129,7 @@ export function IconsPage({ children }: { children: ReactNode }) {
           sub="Your agent finds the icon in the library, or makes one that matches."
         >
           <a href={`#${INSTALL}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-            Install AI Canvas Icons
+            Install the skill
             <ArrowRight size={14} />
           </a>
           <a href="#how" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
@@ -195,7 +196,7 @@ export function IconsPage({ children }: { children: ReactNode }) {
 
         <CtaBand eyebrow="Ready when you are" title="Your next icon is one sentence away.">
           <a href={`#${INSTALL}`} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
-            Install AI Canvas Icons
+            Install the skill
             <ArrowRight size={14} />
           </a>
         </CtaBand>

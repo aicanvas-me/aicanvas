@@ -3,10 +3,17 @@
 import { motion, useInView, type Transition } from 'framer-motion'
 import { useMedia } from '../home/useMedia'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { WORK_WAYS, type WorkWay } from './_lib/entries'
+import { Check } from '@/app/_icons/icons/check'
+import { Copy } from '@/app/_icons/icons/copy'
+import { useCopied } from '../components/useCopied'
+import { STYLES, WORK_WAYS, type WorkWay } from './_lib/entries'
+import { TILE_FILMS } from './_lib/media'
+import { RetryImg } from './retry'
 
 const LOOP_MS = 6000
 const EASE = [0.16, 1, 0.3, 1] as const
+// Parts wait faded, never hidden, so a panel is never an empty box.
+const WAITING = 0.25
 const SPRING: Transition = { type: 'spring', stiffness: 420, damping: 30 }
 const CHIP =
   'rounded-chip border border-sand-200 bg-sand-100 px-2 py-1 font-mono text-[11px] text-sand-700 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-300'
@@ -14,7 +21,7 @@ const CHIP =
 // Each loop replays from a new key while on screen; reduced motion shows its last frame, still.
 function useLoop() {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { margin: '-15% 0px' })
+  const inView = useInView(ref)
   const still = useMedia('(prefers-reduced-motion: reduce)', false)
   const [cycle, setCycle] = useState(0)
   useEffect(() => {
@@ -42,7 +49,7 @@ function Stage({ children }: { children: (s: Scene) => ReactNode }) {
           key={cycle}
           className="absolute inset-0 p-4 sm:p-5"
           initial={{ opacity: 1 }}
-          animate={still ? { opacity: 1 } : { opacity: [1, 1, 0] }}
+          animate={still ? { opacity: 1 } : { opacity: [1, 1, WAITING] }}
           transition={still ? { duration: 0 } : { duration: LOOP_MS / 1000, times: [0, 0.92, 1] }}
         >
           {children({ still, at })}
@@ -52,11 +59,10 @@ function Stage({ children }: { children: (s: Scene) => ReactNode }) {
   )
 }
 
-function Sentence({ still, at }: Scene) {
-  const text = WORK_WAYS[0].example
-  const chips = ['launch video', '16:9', '15 s', 'your line', 'brand from site', 'sound on']
+function Ideas({ still, at }: Scene) {
+  const text = 'Make a video for this project.'
   return (
-    <div className="flex h-full flex-col justify-center gap-5">
+    <div className="flex h-full flex-col justify-center gap-4">
       <div className="rounded-inset border border-sand-200 bg-sand-100 px-3 py-2.5 font-mono text-[12px] text-sand-900 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-50">
         <span className="mr-2 text-sand-600 dark:text-sand-400">&gt;</span>
         {text.split('').map((ch, i) => (
@@ -64,41 +70,58 @@ function Sentence({ still, at }: Scene) {
             {ch}
           </motion.span>
         ))}
-        <motion.span
-          className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-sand-900 dark:bg-sand-50"
-          animate={still ? { opacity: 1 } : { opacity: [1, 0, 1] }}
-          transition={still ? { duration: 0 } : { duration: 0.9, repeat: Infinity, ease: 'linear' }}
-        />
       </div>
-      <div>
-        <motion.p
-          className="mb-2 font-mono text-[11px] text-sand-600 dark:text-sand-400"
-          initial={still ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={at(1.7)}
-        >
-          defaults it takes, unless you say otherwise
-        </motion.p>
-        <div className="flex flex-wrap gap-1.5">
-          {chips.map((c, i) => (
-            <motion.span
-              key={c}
-              className={CHIP}
-              initial={still ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={at(1.9 + i * 0.08, SPRING)}
-            >
-              {c}
-            </motion.span>
-          ))}
-        </div>
-      </div>
+      <ol className="grid grid-cols-5 gap-2">
+        {STYLES.map((s, i) => (
+          <motion.li
+            key={s.name}
+            initial={still ? false : { opacity: WAITING, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={at(1.7 + i * 0.2, SPRING)}
+          >
+            <RetryImg src={s.picture} alt="" loading="lazy" className="aspect-square w-full rounded-inset object-cover" />
+            <p className="mt-1.5 text-[11px] leading-snug text-sand-900 dark:text-sand-50">
+              <span className="mr-1 font-mono text-sand-600 dark:text-sand-400">{i + 1}</span>
+              {s.name}
+            </p>
+          </motion.li>
+        ))}
+      </ol>
     </div>
   )
 }
 
-function Film({ still, at }: Scene) {
-  const labels = ['pacing', 'camera', 'palette', 'type']
+const LOVED = TILE_FILMS.find((f) => f.id === 'product-loop')!
+
+function Loved({ still, at }: Scene) {
+  return (
+    <div className="flex h-full flex-col justify-center gap-3">
+      <div className="relative mx-auto aspect-video w-[78%] overflow-hidden rounded-inset bg-sand-950">
+        <RetryImg src={LOVED.poster} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <motion.span
+          className="absolute bottom-2 right-2 rounded-full bg-sand-950/80 px-2.5 py-1 text-[11px] font-semibold text-sand-50 ring-1 ring-sand-50/25"
+          initial={still ? false : { scale: 1 }}
+          animate={{ scale: [1, 0.9, 1] }}
+          transition={at(1.1, { duration: 0.24 })}
+        >
+          Use this style
+        </motion.span>
+      </div>
+      <motion.p
+        className="truncate rounded-inset border border-sand-200 bg-sand-100 px-3 py-2 font-mono text-[12px] text-sand-900 dark:border-sand-800 dark:bg-sand-900 dark:text-sand-50"
+        initial={still ? false : { opacity: WAITING, y: -14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={at(1.5, SPRING)}
+      >
+        <span className="mr-2 text-sand-600 dark:text-sand-400">&gt;</span>
+        I love the red theatre and the warm light...
+      </motion.p>
+    </div>
+  )
+}
+
+function Reference({ still, at }: Scene) {
+  const labels = ['colours', 'type', 'camera', 'pace']
   return (
     <div className="flex h-full flex-col justify-center gap-3">
       <div className="relative flex h-7 gap-0.5 overflow-hidden rounded-sm">
@@ -119,7 +142,7 @@ function Film({ still, at }: Scene) {
           <motion.span
             key={i}
             className="relative aspect-video overflow-hidden rounded-sm bg-sand-200 dark:bg-sand-800"
-            initial={still ? false : { opacity: 0, y: -10 }}
+            initial={still ? false : { opacity: WAITING, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(0.3 + ((i + 0.5) / 12) * 2, { duration: 0.25, ease: EASE })}
           >
@@ -135,7 +158,7 @@ function Film({ still, at }: Scene) {
           <motion.span
             key={l}
             className={CHIP}
-            initial={still ? false : { opacity: 0, y: 6 }}
+            initial={still ? false : { opacity: WAITING, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={at(2.6 + i * 0.15, SPRING)}
           >
@@ -147,67 +170,14 @@ function Film({ still, at }: Scene) {
   )
 }
 
-function Site({ still, at }: Scene) {
-  return (
-    <div className="grid h-full grid-cols-[1.35fr_1fr] items-center gap-4">
-      <motion.div
-        className="relative overflow-hidden rounded-inset border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900"
-        initial={still ? false : { scale: 1 }}
-        animate={{ scale: [1, 1, 1.06] }}
-        transition={still ? { duration: 0 } : { duration: 2.8, times: [0, 0.9, 1], ease: EASE }}
-      >
-        <div className="flex items-center gap-1.5 border-b border-sand-200 px-2 py-1.5 dark:border-sand-800">
-          <span className="h-1.5 w-10 rounded-full bg-sand-300 dark:bg-sand-700" />
-          <span className="font-mono text-[9px] text-sand-600 dark:text-sand-400">example.com</span>
-        </div>
-        <div className="space-y-2 p-3">
-          <span className="block h-2.5 w-4/5 rounded-full bg-sand-900 dark:bg-sand-50" />
-          <span className="block h-1.5 w-3/5 rounded-full bg-sand-300 dark:bg-sand-700" />
-          <motion.span
-            className="mt-1 block h-5 w-16 rounded-chip bg-sand-900 dark:bg-sand-50"
-            initial={still ? false : { scale: 1 }}
-            animate={{ scale: [1, 0.9, 1] }}
-            transition={at(3.4, { duration: 0.24 })}
-          />
-          <span className="block h-8 rounded-sm border border-sand-200 dark:border-sand-800" />
-        </div>
-        <motion.div
-          className="absolute inset-0"
-          initial={still ? false : { y: '0%', opacity: 1 }}
-          animate={{ y: '100%', opacity: still ? 0 : [1, 1, 0] }}
-          transition={at(0.6, { duration: 1.4, ease: 'linear' })}
-        >
-          <span className="absolute inset-x-0 top-0 h-px bg-sand-900 dark:bg-sand-50" />
-        </motion.div>
-        <motion.span
-          className="absolute h-2.5 w-2.5 rounded-full border-2 border-sand-50 bg-sand-900 dark:border-sand-950 dark:bg-sand-50"
-          style={{ left: '22%', top: '62%' }}
-          initial={still ? false : { opacity: 0, x: 60, y: 30 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={at(2.7, { duration: 0.6, ease: EASE })}
-        />
-      </motion.div>
-      <div className="space-y-3">
-        <motion.div className="flex gap-1.5" initial={still ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={at(0.9)}>
-          {['bg-sand-900 dark:bg-sand-50', 'bg-sand-600', 'bg-sand-300 dark:bg-sand-700', 'bg-sand-100 border border-sand-300 dark:bg-sand-900 dark:border-sand-700'].map((c) => (
-            <span key={c} className={`h-5 w-5 rounded-full ${c}`} />
-          ))}
-        </motion.div>
-        <motion.div initial={still ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={at(1.3)}>
-          <span className="inline-flex h-9 w-12 items-center justify-center rounded-inset border border-sand-200 text-lg font-extrabold text-sand-900 dark:border-sand-800 dark:text-sand-50">
-            Aa
-          </span>
-        </motion.div>
-        <motion.div initial={still ? false : { opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={at(1.7)}>
-          <span className={CHIP}>&quot;Get paid on time&quot;</span>
-        </motion.div>
-      </div>
-    </div>
-  )
-}
+// One idea in two looks, the same in both themes: these are pictures, not interface.
+const LOOKS = [
+  { frame: 'border-sand-800 bg-sand-950', fill: 'bg-sand-50', ink: 'text-sand-400' },
+  { frame: 'border-sand-300 bg-sand-50', fill: 'bg-sand-900', ink: 'text-sand-600' },
+]
 
-function Brand({ still, at }: Scene) {
-  const files = ['logo.svg', 'Brand.woff2', '#hex × 3']
+function Own({ still, at }: Scene) {
+  const files = ['your idea', 'logo.svg', 'Brand.woff2']
   return (
     <div className="grid h-full grid-cols-[1fr_1.4fr] items-center gap-4">
       <div className="space-y-2">
@@ -223,35 +193,58 @@ function Brand({ still, at }: Scene) {
           </motion.span>
         ))}
       </div>
-      <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-inset border border-sand-200 bg-sand-100 dark:border-sand-800 dark:bg-sand-900">
-        <motion.span
-          className="h-6 w-6 rounded-md bg-sand-900 dark:bg-sand-50"
-          initial={still ? false : { scale: 0, rotate: -20 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={at(0.9, SPRING)}
-        />
-        <motion.span
-          className="h-2.5 w-3/5 origin-left rounded-full bg-sand-900 dark:bg-sand-50"
-          initial={still ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={at(1.15, { duration: 0.4, ease: EASE })}
-        />
-        <motion.span
-          className="h-0.5 w-1/4 origin-left rounded-full bg-sand-600"
-          initial={still ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={at(1.4, { duration: 0.4, ease: EASE })}
-        />
+      <div className="flex h-full items-center justify-center gap-3">
+        {LOOKS.map((l, i) => (
+          <motion.div
+            key={i}
+            className={`relative flex aspect-[9/16] w-[45%] max-w-28 flex-col items-center justify-center gap-2 rounded-inset border ${l.frame}`}
+            initial={still ? false : { opacity: WAITING, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={at(1 + i * 0.35, SPRING)}
+          >
+            <span className={`absolute left-2 top-1.5 font-mono text-[11px] ${l.ink}`}>{i + 1}</span>
+            <motion.span
+              className={`h-6 w-6 rounded-md ${l.fill}`}
+              initial={still ? false : { scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={at(1.3 + i * 0.35, SPRING)}
+            />
+            <motion.span
+              className={`h-2.5 w-3/5 origin-left rounded-full ${l.fill}`}
+              initial={still ? false : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={at(1.55 + i * 0.35, { duration: 0.4, ease: EASE })}
+            />
+          </motion.div>
+        ))}
       </div>
     </div>
   )
 }
 
 const LOOPS: Record<WorkWay['id'], (s: Scene) => ReactNode> = {
-  sentence: (s) => <Sentence {...s} />,
-  film: (s) => <Film {...s} />,
-  site: (s) => <Site {...s} />,
-  brand: (s) => <Brand {...s} />,
+  ideas: (s) => <Ideas {...s} />,
+  loved: (s) => <Loved {...s} />,
+  reference: (s) => <Reference {...s} />,
+  own: (s) => <Own {...s} />,
+}
+
+function Example({ text, title }: { text: string; title: string }) {
+  const { copied, copy } = useCopied(text)
+  const Icon = copied ? Check : Copy
+  return (
+    <div className="mt-4 flex items-start gap-2 rounded-inset border border-sand-200 bg-sand-50 py-1.5 pl-3 pr-1.5 dark:border-sand-800 dark:bg-sand-950">
+      <p className="min-w-0 flex-1 py-1 font-mono text-[12.5px] leading-relaxed text-sand-800 dark:text-sand-200">{text}</p>
+      <button
+        type="button"
+        onClick={() => void copy()}
+        aria-label={copied ? 'Copied' : `Copy the request: ${title}`}
+        className="flex size-9 shrink-0 items-center justify-center rounded-chip text-sand-600 transition-colors hover:bg-sand-200 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-400 dark:hover:bg-sand-800 dark:hover:text-sand-50"
+      >
+        <Icon size={15} className={copied ? 'text-success' : ''} aria-hidden />
+      </button>
+    </div>
+  )
 }
 
 export function WorkWays() {
@@ -272,18 +265,13 @@ export function WorkWays() {
                 {w.title}
               </p>
               <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-sand-600 dark:text-sand-400">{w.body}</p>
-              <p className="mt-4 rounded-inset border border-sand-200 bg-sand-50 px-3 py-2.5 font-mono text-[12.5px] leading-relaxed text-sand-800 dark:border-sand-800 dark:bg-sand-950 dark:text-sand-200">
-                <span className="mr-2 select-none text-sand-600 dark:text-sand-400" aria-hidden>
-                  &gt;
-                </span>
-                {w.example}
-              </p>
+              <Example text={w.example} title={w.title} />
             </div>
           </li>
         ))}
       </ol>
       <p className="mt-6 text-center text-[15px] text-sand-600 dark:text-sand-400">
-        Mix them: a sentence, a video you like and your site can be one brief.
+        You can mix them. Unless you say otherwise, the video is wide, about 15 seconds long and silent.
       </p>
     </>
   )

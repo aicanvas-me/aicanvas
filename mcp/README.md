@@ -26,7 +26,7 @@ The tools below are derived from the live [aicanvas.me](https://aicanvas.me) reg
 | `get_install_command` | Get the `npx shadcn add @aicanvas/<slug>` command for any standalone or design-system component. |
 | `search_icons` | Keyword search across the AI Canvas icon set (name, tags, category), best match first. |
 | `get_icon_install` | The shadcn command that installs one icon as an editable file, with the exact import and JSX. Line is free, no account needed; Duotone, Solid and Solid duotone are Premium. |
-| `get_skill_install` | The one command that installs a Premium agent skill (for example whoosh, motion-graphics videos in code) into the user-level skills folder of Claude Code or Codex. |
+| `get_skill_install` | The one command that installs a Premium agent skill (for example AI Canvas Video, motion-graphics videos in code) into the user-level skills folder of Claude Code or Codex. |
 | `list_systems` | List the design systems available (e.g. Andromeda), with component and template counts. |
 | `get_system` | Every file for a whole design system, plus its shared tokens, its component install commands, and the dependency chain. |
 | `list_templates` | List the ready-made templates (complete example screens), optionally filtered by design system. |
@@ -141,10 +141,10 @@ Browsing metadata (`list_categories`, `list_components`, `search_components`, `l
 
 ### Install a Premium agent skill
 
-The same package installs AI Canvas agent skills, such as whoosh (motion-graphics videos in code), for Premium members:
+The same package installs AI Canvas agent skills, such as AI Canvas Video (motion-graphics videos in code), for Premium members:
 
 ```bash
-npx -y @aicanvas/mcp@latest skill add whoosh --token aic_...
+npx -y @aicanvas/mcp@latest skill add aicanvas-video --token aic_...
 ```
 
 Signed in, the skill's page on aicanvas.me shows this command with your token filled in. The token can also come from `AICANVAS_TOKEN` or a `.env.local` in the current folder. It installs, without asking, for every agent it finds, into your user-level skills folder (`~/.claude/skills` for Claude Code; for Codex `~/.agents/skills`, or `$CODEX_HOME/skills` when that is set, and an earlier install in `~/.codex/skills` is updated where it is; `--agent claude` or `--agent codex` limits it to one, `--dir` names another folder), never into a project. The skill is ready in the session you are in; if it does not show up, run `/reload-skills` in Claude Code (or restart it), or restart Codex. It needs the network and writes to your home folder: inside Codex, approve running it outside the sandbox. Running it again updates the skill, but skips an agent's copy rather than overwrite files you changed, and names it; the other agents still install (`--force` overwrites). Skills are licensed under the [AI Canvas Premium License](https://aicanvas.me/premium-license), not MIT. With no arguments the package starts the MCP server as before.
