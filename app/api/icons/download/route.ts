@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getEntitlement } from '@/app/lib/entitlement'
 import { isIconCategory } from '@/app/icons/_lib/categories'
-import { ICON_STYLES, ICON_WEIGHTS, iconFileName, type IconWeight } from '@/app/icons/_lib/icon-utils'
+import { ICON_STYLES, ICON_WEIGHTS, iconFileName, styleSuffix, type IconWeight } from '@/app/icons/_lib/icon-utils'
 import { icons } from '@/app/icons/_lib/server-data'
 import { buildIconZip, zipFileName, type ZipFormat } from '@/app/icons/_lib/zip-export'
 import type { IconStyle } from '@/app/icons/_lib/types'
@@ -23,8 +23,22 @@ const inRange = (value: unknown, min: number, max: number, step: number): value 
 
 // Each read is scoped to its own folder: a free-form path makes the bundler trace the whole repo.
 const readJson = async <T,>(path: string): Promise<T> => JSON.parse(await readFile(path, 'utf8')) as T
-const registryItem = (slug: string) =>
-  readJson<{ files: { content: string }[] }>(join(process.cwd(), 'registry-data', `${slug}.json`)).then((i) => i.files[0].content)
+// One file per style: a server opens 1,024 files at most, fewer than the icons of one style.
+const reactFiles = async (style: IconStyle, names: string[]) => {
+  const { files } = await readJson<{ files: { target: string; content: string }[] }>(
+    join(process.cwd(), 'registry-data', `icons${styleSuffix(style)}.json`),
+  )
+  const sources = new Map(files.map(({ target, content }) => [target.split('/').pop(), content]))
+  const source = (file: string) => {
+    const content = sources.get(file)
+    if (content === undefined) throw new Error(`icons download: ${file} is missing from the ${style} set`)
+    return content
+  }
+  return {
+    base: source(style === '3d' ? 'Icon3D.tsx' : 'IconBase.tsx'),
+    files: Object.fromEntries(names.map((name) => `${iconFileName(name, style)}.tsx`).map((file) => [file, source(file)])),
+  }
+}
 const styleMarkup = (style: IconStyle) =>
   readJson<Record<string, string>>(
     style === 'line'
@@ -62,15 +76,7 @@ export async function POST(req: Request) {
   const names = icons.filter((icon) => !category || icon.category === category).map((icon) => icon.name).sort()
   if (!names.length) return fail(404, 'no-icons')
   const markup = format === 'svg' ? await styleMarkup(iconStyle) : {}
-  const react =
-    format === 'react'
-      ? {
-          base: await registryItem(iconStyle === '3d' ? 'icon-base-in-3d' : 'icon-base'),
-          files: Object.fromEntries(
-            await Promise.all(names.map(async (name) => [`${iconFileName(name, iconStyle)}.tsx`, await registryItem(`icon-${iconFileName(name, iconStyle)}`)] as const)),
-          ),
-        }
-      : { base: '', files: {} }
+  const react = format === 'react' ? await reactFiles(iconStyle, names) : { base: '', files: {} }
 
   const zip = await buildIconZip({
     style: iconStyle,
