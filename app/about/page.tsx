@@ -7,6 +7,7 @@ import { GITHUB_URL } from '../lib/config'
 import { buttonClasses } from '../components/buttonClasses'
 import { CARD, CtaBand, PageHero, PageShell } from '../components/PageKit'
 import { Reveal } from '../home/Reveal'
+import { PAID_STYLE_COUNT, PAID_STYLES, STYLE_COUNT } from '../icons/_lib/icon-utils'
 import { TOTAL_COMPONENTS } from '../lib/component-nav.generated'
 import { ANDROMEDA_COMPONENT_META } from '../_lib/andromeda/andromeda-meta'
 import { ANDROMEDA_COMPONENT_META as ANDROMEDA_PRO_COMPONENT_META } from '../_lib/andromeda-pro/andromeda-meta'
@@ -149,9 +150,9 @@ export default function AboutPage() {
           Recolor them, retime them, rebuild them. The source is yours.
         </p>
         <p className={P}>
-          Underneath both sits an icon set in four styles, Line, Duotone,
-          Solid and Solid duotone, with the size and weight yours to set.
-          Line is free to use, the other three come with Premium.
+          Underneath both sits an icon set in {STYLE_COUNT} styles, Line,{' '}
+          {PAID_STYLES}, with the size and weight yours to set.
+          Line is free to use, the other {PAID_STYLE_COUNT} come with Premium.
         </p>
       </Chapter>
 

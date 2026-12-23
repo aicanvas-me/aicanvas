@@ -14,6 +14,7 @@ const STYLES: { id: IconStyle; label: string; shortLabel: string; tier: 'Free' |
 export const ICON_STYLES = STYLES.filter(({ id }) => id !== '3d' || HAS_3D)
 export const STYLE_COUNT = HAS_3D ? 'five' : 'four'
 export const PAID_STYLE_COUNT = HAS_3D ? 'four' : 'three'
+export const PAID_STYLES = HAS_3D ? 'Duotone, Solid, Solid duotone and 3D' : 'Duotone, Solid and Solid duotone'
 
 export type IconWeight = 'thin' | 'light' | 'regular' | 'bold' | 'extrabold'
 

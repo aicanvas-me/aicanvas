@@ -49,7 +49,7 @@ export const PREMIUM_FEATURES = [
   'Every premium component and block, one command install',
   'Full design systems, tokens to templates',
   'All premium templates, source included',
-  'Every icon in all four styles',
+  'Every icon in every style',
   'All agent skills, including AI Canvas Icons and AI Canvas Video',
   'New premium releases included as they ship',
   'Use in commercial and client projects',

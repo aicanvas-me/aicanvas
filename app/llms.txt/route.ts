@@ -6,6 +6,10 @@ import { loadContentLookup } from '@/lib/registry/lookup'
 import { installTier as gateInstallTier, systemOfSlug } from '@/lib/registry/premium-gate'
 import { MCP_TOOLS } from '@/lib/agent-markdown/site'
 import { ICON_COUNT } from '../icons/_lib/categories'
+import { HAS_3D, PAID_STYLES, STYLE_COUNT } from '../icons/_lib/icon-utils'
+
+const THREE_D_NOTE = `
+- 3D icons are live WebGL with their own runtime, not SVG: \`import { Search3D } from '@/components/icons/search-in-3d'\`, then \`<Search3D size={64} animate="load" />\`. Props: size (24 or more, default 64), weight, gradient (ocean, violet, gold, sunset, aurora, pearl, or four colours of your own), color, animate (load, hover or loop), interactive, surface (dark or light).`
 
 export const dynamic = 'force-static'
 
@@ -156,12 +160,12 @@ Public JSON over plain GET: no key, no account, read-only, cached for 5 minutes.
   // without the icon set lists no icons.
   const iconsSection = ICON_COUNT
     ? `\n## Icons
-- [Icons](${SITE_URL}/icons): ${ICON_COUNT} React icons in four styles: Line, Duotone, Solid and Solid duotone. Each icon installs as one editable file plus a shared IconBase runtime in components/icons/.
-- Install one icon (${installTier('icon-search')}): \`npx shadcn@latest add @aicanvas/icon-<name>\`, for example \`icon-search\`. The other styles add a suffix (${installTier('icon-search-duotone')}): \`icon-<name>-duotone\`, \`icon-<name>-solid\`, \`icon-<name>-solid-duotone\`.
+- [Icons](${SITE_URL}/icons): ${ICON_COUNT} React icons in ${STYLE_COUNT} styles: Line, ${PAID_STYLES}. Each icon installs as one editable file plus a shared IconBase runtime in components/icons/.
+- Install one icon (${installTier('icon-search')}): \`npx shadcn@latest add @aicanvas/icon-<name>\`, for example \`icon-search\`. The other styles add a suffix (${installTier('icon-search-duotone')}): \`icon-<name>-duotone\`, \`icon-<name>-solid\`, \`icon-<name>-solid-duotone\`${HAS_3D ? ', \`icon-<name>-in-3d\`' : ''}.
 - Install every Line icon at once (${installTier('icons')}): \`npx shadcn@latest add @aicanvas/icons\`.
-- Install each paid style as a set (${installTier('icons-duotone')}): \`npx shadcn@latest add @aicanvas/icons-duotone\`, \`npx shadcn@latest add @aicanvas/icons-solid\`, \`npx shadcn@latest add @aicanvas/icons-solid-duotone\`.
+- Install each paid style as a set (${installTier('icons-duotone')}): \`npx shadcn@latest add @aicanvas/icons-duotone\`, \`npx shadcn@latest add @aicanvas/icons-solid\`, \`npx shadcn@latest add @aicanvas/icons-solid-duotone\`${HAS_3D ? ', \`npx shadcn@latest add @aicanvas/icons-in-3d\`' : ''}.
 - Licence: Line icons are free under the AI Canvas Premium License, not MIT. Without Premium, keep the one-line AI Canvas notice at the top of each Line icon file and name AI Canvas in your credits or licence file when you publish source; Premium members need neither.
-- Use: \`import { Search } from '@/components/icons/search'\`, then \`<Search size={20} />\`. The export is the name in PascalCase plus the style (\`SearchDuotone\`, \`SearchSolid\`, \`SearchSolidDuotone\`). Props: size, color, weight (thin, light, regular, bold or extrabold; default regular; Line and Duotone only). \`<IconProvider weight="...">\` from components/icons/IconBase sets the defaults for every icon inside it.
+- Use: \`import { Search } from '@/components/icons/search'\`, then \`<Search size={20} />\`. The export is the name in PascalCase plus the style (\`SearchDuotone\`, \`SearchSolid\`, \`SearchSolidDuotone\`). Props: size, color, weight (thin, light, regular, bold or extrabold; default regular; Line and Duotone only). \`<IconProvider weight="...">\` from components/icons/IconBase sets the defaults for every icon inside it.${HAS_3D ? THREE_D_NOTE : ''}
 - [Icon catalog](${SITE_URL}/r/icons-index.json) (${installTier('icons-index')}): every icon's name, category and tags as JSON. The MCP tools search_icons and get_icon_install read it.\n`
     : ''
 

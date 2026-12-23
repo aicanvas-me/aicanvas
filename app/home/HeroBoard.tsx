@@ -35,6 +35,7 @@ import { Sparkle } from '@/app/_icons/icons/sparkle'
 import { User } from '@/app/_icons/icons/user'
 import { BrandIcon } from '../components/BrandIcon'
 import { IconSvg } from '../icons/_components/IconSvg'
+import { PAID_STYLES } from '../icons/_lib/icon-utils'
 export type HeroIcon = { name: string; markup: string }
 export type BoardSystem = {
   slug: string
@@ -262,7 +263,7 @@ function Board({
               href="/icons"
               id="styles"
               title="Premium styles"
-              meta="Duotone, Solid, Solid duotone"
+              meta={PAID_STYLES.replace(' and ', ', ')}
               delay={land(2, 1)}
               tags={<Tier premium />}
             >

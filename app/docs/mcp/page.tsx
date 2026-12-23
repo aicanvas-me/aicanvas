@@ -1,5 +1,6 @@
 import { hostedMcpOAuthEnabled } from '../../../lib/flags'
 import { HOSTED_MCP_URL } from '../../lib/hosted-mcp'
+import { PAID_STYLES } from '../../icons/_lib/icon-utils'
 import { pageMetadata } from '../../lib/page-metadata'
 import { ConnectAgentCard } from '../../mcp/ConnectAgentCard'
 import { CopyBlock } from '../_components/CopyBlock'
@@ -335,7 +336,7 @@ export default function McpDocsPage() {
         <li>Browsing, search, props and install commands need no account.</li>
         <li>Reading source needs a free account: set <C>AICANVAS_TOKEN</C>.</li>
         <li>Premium components, Andromeda Pro, its templates and the AI Brain need an account with <A href="/pricing">Premium</A>.</li>
-        <li>Icons in the Line style install with no account. Duotone, Solid and Solid duotone need Premium.</li>
+        <li>Icons in the Line style install with no account. {PAID_STYLES} need Premium.</li>
         {hosted && (
           <li>
             With sign-in, your plan comes along: Premium items show as locked with an upgrade link, and upgrading unlocks them on the

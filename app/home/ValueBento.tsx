@@ -324,7 +324,7 @@ function Included() {
     { icon: <Grid2x2 size={15} />, name: 'Andromeda Pro', note: 'the full design system' },
     { icon: <Puzzle size={15} />, name: 'AI Canvas Icons', note: 'your agent adds the icons' },
     { icon: <Clapperboard size={15} />, name: 'AI Canvas Video', note: 'your agent makes the video' },
-    { icon: <Shapes size={15} />, name: 'Icon styles', note: 'every icon, all four styles' },
+    { icon: <Shapes size={15} />, name: 'Icon styles', note: 'every icon, every style' },
     { icon: <Brain size={15} />, name: 'The AI Brain', note: 'the system, for your agent' },
     { icon: <Browser size={15} />, name: 'Pro templates', note: 'whole apps, ready to edit' },
     { icon: <Box size={15} />, name: 'Premium standalones', note: 'every premium piece' },
