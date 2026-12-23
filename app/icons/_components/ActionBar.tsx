@@ -14,7 +14,7 @@ import { buttonClasses } from '@/app/components/buttonClasses'
 import { copyText, useCopied } from '@/app/components/useCopied'
 import { agentPrompt, iconInstallCommand, iconJsxLine } from '../_lib/constants'
 import { DEFAULT_VIEW_3D, type View3D } from '../_lib/gradients'
-import type { IconWeight } from '../_lib/icon-utils'
+import { iconFileName, type IconWeight } from '../_lib/icon-utils'
 import { isPreview } from '../_lib/preview'
 import { save3DAnimation, save3DPng } from '../_lib/save-3d'
 import { saveBlob } from '../_lib/save-blob'
@@ -96,8 +96,15 @@ export function ActionBar({
   // The tokenless variant: copyText falls back to it when the token fetch resolves empty.
   const promptNoToken = agentPrompt(name, size, weight, style, colour, null, view3D)
   const jsx = iconJsxLine(name, size, weight, style, colour, view3D)
+  const fileName = iconFileName(name, style)
   const svg = preview ? '' : buildSvg(markup, size, weight, colour, style)
-  const { copied, copy } = useCopied(prompt, 2000, promptNoToken)
+  // A copy from the menu reports on the main button: the menu is closed by then.
+  const [copied, setCopied] = useState(false)
+  const copy = async (text: string, noTokenText?: string) => {
+    if (!(await copyText(text, noTokenText))) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
   const jsxCopy = useCopied(jsx)
 
   const close = () => {
@@ -148,17 +155,17 @@ export function ActionBar({
   }
   const png3D = (side?: number) => save3D('PNG', () => save3DPng(name, look3D, side))
   const items = [
-    { label: 'Copy for agent', icon: Bot, action: () => gate.blocked() || copyText(prompt, promptNoToken) },
-    { label: 'Copy install command', icon: SquareTerminal, action: () => gate.blocked() || copyText(iconInstallCommand(name, style, installToken), iconInstallCommand(name, style, null)) },
-    { label: 'Copy JSX', icon: Code, action: () => copyText(jsx) },
+    { label: 'Copy for agent', icon: Bot, action: () => gate.blocked() || copy(prompt, promptNoToken) },
+    { label: 'Copy install command', icon: SquareTerminal, action: () => gate.blocked() || copy(iconInstallCommand(name, style, installToken), iconInstallCommand(name, style, null)) },
+    { label: 'Copy JSX', icon: Code, action: () => copy(jsx) },
     ...(in3D
       ? motion && !no3D
         ? [{ label: 'Download animation', icon: Clapperboard, action: () => save3D('Animation', () => save3DAnimation(name, look3D, motion, setSaving)) }]
         : []
       : [
-          { label: 'Copy SVG', icon: Copy, action: file(() => copyText(svg)), waits: true },
-          { label: 'Download SVG', icon: FileImage, action: file(() => downloadSvg(name, svg)), waits: true },
-          { label: 'Download PNG', icon: Download, action: file(() => downloadPng(name, svg, size).catch(() => setFailed('PNG'))), waits: true },
+          { label: 'Copy SVG', icon: Copy, action: file(() => copy(svg)), waits: true },
+          { label: 'Download SVG', icon: FileImage, action: file(() => downloadSvg(fileName, svg)), waits: true },
+          { label: 'Download PNG', icon: Download, action: file(() => downloadPng(fileName, svg, size).catch(() => setFailed('PNG'))), waits: true },
         ]),
   ]
   const sizes = in3D && !no3D
@@ -199,13 +206,14 @@ export function ActionBar({
         <button
           type="button"
           onClick={() => {
-            if (!gate.blocked()) void copy()
+            if (!gate.blocked()) void copy(prompt, promptNoToken)
           }}
           className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-l-control sm:flex-none bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent/85 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         >
           {copied ? <Check size={14} /> : <Bot size={14} />}
           {copied ? 'Copied' : 'Copy for agent'}
         </button>
+        <span aria-live="polite" className="sr-only">{copied ? 'Copied' : ''}</span>
         <button
           ref={triggerRef}
           type="button"
@@ -288,7 +296,7 @@ export function ActionBar({
         // not disabled, which would drop the keyboard's place while it saves
         aria-disabled={saving !== null || undefined}
         title={in3D ? 'Download a transparent 1024 px PNG' : undefined}
-        onClick={in3D ? () => void png3D() : file(() => downloadSvg(name, svg))}
+        onClick={in3D ? () => void png3D() : file(() => downloadSvg(fileName, svg))}
         className={`h-8 ${buttonClasses({ variant: 'outline', size: 'xs' })}`}
       >
         <Download size={14} />
@@ -301,7 +309,7 @@ export function ActionBar({
       )}
       {failed && (
         <p role="alert" className="col-span-2 text-xs text-sand-700 sm:basis-full dark:text-sand-300">
-          {failed === 'plan' ? 'Could not check your plan, try again' : failed === 'PNG' ? 'PNG download failed, try again' : 'Animation download failed. Try Chrome, Edge or Firefox'}
+          {failed === 'plan' ? 'Could not check your plan, try again' : failed === 'PNG' ? 'PNG download failed, try again' : 'Animation download failed, try again'}
         </p>
       )}
     </div>

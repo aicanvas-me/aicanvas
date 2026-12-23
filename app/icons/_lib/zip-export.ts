@@ -123,6 +123,6 @@ export async function buildIconZip(input: IconZipInput): Promise<Uint8Array> {
   return zipSync(entries, { level: 6 })
 }
 
-export function zipFileName(style: IconStyle, format: ZipFormat): string {
-  return `aicanvas-icons-${style}-${format}.zip`
+export function zipFileName(style: IconStyle, format: ZipFormat, category?: string): string {
+  return `aicanvas-icons-${category ? `${category}-` : ''}${style}-${format}.zip`
 }

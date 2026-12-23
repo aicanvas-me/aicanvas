@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { createContext, memo, useContext, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { Check } from '@/app/_icons/icons/check'
 import { Code } from '@/app/_icons/icons/code'
 import { Copy } from '@/app/_icons/icons/copy'
 import { Download } from '@/app/_icons/icons/download'
 import { TriangleAlert } from '@/app/_icons/icons/triangle-alert'
-import { copyText } from '@/app/components/useCopied'
+import { useCopied } from '@/app/components/useCopied'
 import { iconJsxLine } from '../_lib/constants'
 import type { IconWeight } from '../_lib/icon-utils'
 import { isPreview } from '../_lib/preview'
@@ -129,6 +130,16 @@ function TileIcon({ markup, own }: { markup: string; own: TileLook | null }) {
 const ACTION_CLASS =
   'flex h-6 w-6 items-center justify-center rounded-full border border-sand-300 bg-sand-50 text-sand-700 shadow-sm hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-sand-700 dark:bg-sand-800 dark:text-sand-300 dark:hover:text-sand-50'
 
+function CopyAction({ label, title, text, icon: Icon }: { label: string; title: string; text: string; icon: typeof Copy }) {
+  const { copied, copy } = useCopied(text)
+  return (
+    <button type="button" aria-label={label} title={copied ? 'Copied' : title} onClick={() => void copy()} className={ACTION_CLASS}>
+      {copied ? <Check size={12} className="text-success" /> : <Icon size={12} />}
+      <span aria-live="polite" className="sr-only">{copied ? 'Copied' : ''}</span>
+    </button>
+  )
+}
+
 const FAILED = { plan: 'Could not check your plan, try again', PNG: 'PNG download failed, try again' }
 type Saving = 'saving' | keyof typeof FAILED | null
 
@@ -167,25 +178,9 @@ function TileActions({
     <div className="absolute right-1.5 top-1.5 z-20 flex gap-1">
       {/* A raster preview and a 3D icon have no SVG to copy; JSX stays, its install is gated on /r. */}
       {!isPreview(markup) && style !== '3d' && (
-        <button
-          type="button"
-          aria-label={`Copy ${name} SVG`}
-          title="Copy SVG"
-          onClick={() => void copyText(buildSvg(markup, exportSize, weight, exportColour, style))}
-          className={ACTION_CLASS}
-        >
-          <Copy size={12} />
-        </button>
+        <CopyAction label={`Copy ${name} SVG`} title="Copy SVG" text={buildSvg(markup, exportSize, weight, exportColour, style)} icon={Copy} />
       )}
-      <button
-        type="button"
-        aria-label={`Copy ${name} JSX`}
-        title="Copy JSX"
-        onClick={() => void copyText(iconJsxLine(name, exportSize, weight, style, exportColour, { ...stored3D(), motion: null }))}
-        className={ACTION_CLASS}
-      >
-        <Code size={12} />
-      </button>
+      <CopyAction label={`Copy ${name} JSX`} title="Copy JSX" text={iconJsxLine(name, exportSize, weight, style, exportColour, { ...stored3D(), motion: null })} icon={Code} />
       {depth && depth !== 'none' && (
         <button type="button" aria-label={`Download ${name} as a 3D PNG`} title={failed ?? 'Download 3D PNG'} aria-disabled={saving === 'saving' || undefined} onClick={() => void save()} className={ACTION_CLASS}>
           {failed ? <TriangleAlert size={12} /> : <Download size={12} />}

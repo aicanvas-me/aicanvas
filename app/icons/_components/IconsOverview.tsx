@@ -228,16 +228,14 @@ export function IconsOverview({
     [metadata],
   )
   const normalizedQuery = query.trim().toLowerCase()
-  const visible = useMemo(
-    () =>
-      icons.filter(
-        (icon) =>
-          !normalizedQuery ||
-          icon.name.toLowerCase().includes(normalizedQuery) ||
-          metadataByName.get(icon.name)?.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery)),
-      ),
-    [icons, metadataByName, normalizedQuery],
-  )
+  const visible = useMemo(() => {
+    // Every word has to match, so "Arrow Right" finds arrow-right.
+    const words = normalizedQuery.split(/\s+/).filter(Boolean)
+    return icons.filter((icon) => {
+      const texts = [icon.name, ...(metadataByName.get(icon.name)?.tags ?? [])].map((text) => text.toLowerCase())
+      return words.every((word) => texts.some((text) => text.includes(word)))
+    })
+  }, [icons, metadataByName, normalizedQuery])
   const grouped = useMemo(
     () =>
       ICON_CATEGORIES.map(([slug, label]) => ({
@@ -453,7 +451,7 @@ export function IconsOverview({
                 }}
                 placeholder={`Search ${category ? icons.length : ICON_COUNT} icons by name or tag`}
                 aria-keyshortcuts="/"
-                className="h-10 w-full rounded-full border border-sand-200 bg-sand-50 pl-10 pr-4 text-sm text-sand-900 outline-none transition-colors placeholder:text-sand-600 focus:border-sand-400 focus-visible:ring-2 focus-visible:ring-accent/40 @min-[480px]:pr-12 dark:border-sand-800 dark:bg-sand-950 dark:text-sand-50 dark:placeholder:text-sand-400 dark:focus:border-sand-600"
+                className="[&::-webkit-search-cancel-button]:grayscale h-10 w-full rounded-full border border-sand-200 bg-sand-50 pl-10 pr-4 text-sm text-sand-900 outline-none transition-colors placeholder:text-sand-600 focus:border-sand-400 focus-visible:ring-2 focus-visible:ring-accent/40 @min-[480px]:pr-12 dark:border-sand-800 dark:bg-sand-950 dark:text-sand-50 dark:placeholder:text-sand-400 dark:focus:border-sand-600"
               />
               {!query && (
                 <kbd

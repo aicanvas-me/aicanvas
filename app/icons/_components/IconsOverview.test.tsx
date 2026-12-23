@@ -79,3 +79,17 @@ describe('overview bulk install', () => {
     expect(state.copy).not.toHaveBeenCalled()
   })
 })
+
+describe('overview search', () => {
+  const icons = ['arrow-right', 'arrow-left', 'circle-arrow-right', 'heart'].map((name) => ({ name, category: 'arrows' as const, isNew: false }))
+  it.each([
+    ['Arrow Right', ['arrow-right', 'circle-arrow-right']],
+    ['arrow-left', ['arrow-left']],
+    [' heart ', ['heart']],
+    ['', ['arrow-right', 'arrow-left', 'circle-arrow-right', 'heart']],
+  ])('finds "%s"', (query, found) => {
+    render(<IconsOverview icons={icons} lineIcons={{}} loadFullLine={false} />)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: query } })
+    expect(screen.queryAllByRole('link', { name: /^Open .* details$/ }).map((link) => link.getAttribute('aria-label')!.split(' ')[1])).toEqual(found)
+  })
+})

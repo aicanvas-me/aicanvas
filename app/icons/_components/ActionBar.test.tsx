@@ -112,6 +112,29 @@ describe('ActionBar downloads', () => {
     expect(await blobs[1].text()).not.toContain('<!--')
   })
 
+  it('reports a copy from the menu on the main button', async () => {
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: vi.fn(async () => {}) } })
+    openMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy install command' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy())
+    vi.unstubAllGlobals()
+  })
+
+  it('names a paid style in its file, so two styles of one icon never clash', () => {
+    const names: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }))
+    for (const style of ['line', 'solid-duotone'] as const) {
+      render(<ActionBar name="heart" markup={MARKUP} size={24} weight="regular" colour={null} style={style} />)
+      fireEvent.click(screen.getByRole('button', { name: 'SVG' }))
+      cleanup()
+    }
+    expect(names).toEqual(['heart.svg', 'heart-solid-duotone.svg'])
+    vi.unstubAllGlobals()
+  })
+
   it('says so when the PNG export fails', async () => {
     URL.createObjectURL = () => {
       throw new Error('no blob URLs')

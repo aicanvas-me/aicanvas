@@ -143,5 +143,6 @@ describe('buildIconZip', () => {
 
   it('names archives by style and format', () => {
     expect(zipFileName('solid-duotone', 'svg')).toBe('aicanvas-icons-solid-duotone-svg.zip')
+    expect(zipFileName('solid', 'svg', 'arrows')).toBe('aicanvas-icons-arrows-solid-svg.zip')
   })
 })

@@ -85,7 +85,7 @@ export async function POST(req: Request) {
   return new Response(zip as BodyInit, {
     headers: {
       'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${zipFileName(iconStyle, format as ZipFormat)}"`,
+      'Content-Disposition': `attachment; filename="${zipFileName(iconStyle, format as ZipFormat, category as string | undefined)}"`,
       ...NO_STORE,
     },
   })
