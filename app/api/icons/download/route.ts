@@ -23,7 +23,7 @@ const inRange = (value: unknown, min: number, max: number, step: number): value 
 
 // Each read is scoped to its own folder: a free-form path makes the bundler trace the whole repo.
 const readJson = async <T,>(path: string): Promise<T> => JSON.parse(await readFile(path, 'utf8')) as T
-// One file per style: a server opens 1,024 files at most, fewer than the icons of one style.
+// One file per style: a server opens 1,024 files at most, about as many as one style has icons.
 const reactFiles = async (style: IconStyle, names: string[]) => {
   const { files } = await readJson<{ files: { target: string; content: string }[] }>(
     join(process.cwd(), 'registry-data', `icons${styleSuffix(style)}.json`),
