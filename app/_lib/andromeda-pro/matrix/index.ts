@@ -1,6 +1,9 @@
 // The barrel. Hand-written on purpose: one import line per component means
 // parallel builders adding specs never touch the same lines twice, and it
 // mirrors the per-component .rules.md convention the brain already uses.
+// It pulls in every component, so only a surface that draws many of them imports
+// it. A component page takes its one declaration from lazy.tsx: a new component
+// gets a line in both files.
 import type { MatrixSpec } from './types'
 import { accordion } from './accordion'
 import { alert } from './alert'

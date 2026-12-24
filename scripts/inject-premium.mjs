@@ -45,7 +45,8 @@ const PREVIEWS_SHIM = join(ROOT, 'app/lib/premium-previews.generated.tsx')
 // free-lane names from it and must never be edited to point elsewhere.
 const V2_SHIM = join(ROOT, 'app/lib/andromeda-v2.generated.tsx')
 // Andromeda PRO's own shims — separate slug, separate files.
-const V2_PRO_SHIM = join(ROOT, 'app/lib/andromeda-pro.generated.tsx')
+const V2_PRO_SHIM_DIR = join(ROOT, 'app/lib/andromeda-pro.generated')
+const V2_PRO_SHIM = join(V2_PRO_SHIM_DIR, 'index.tsx')
 const V2_PRO_EXAMPLES_SHIM = join(ROOT, 'app/lib/andromeda-pro-examples.generated.tsx')
 const V2_PRO_HELPERS_SHIM = join(ROOT, 'app/lib/andromeda-pro-helpers.generated.tsx')
 const BRAIN_TEASER_MODULE = join(ROOT, 'app/lib/andromeda-brain-teaser.generated.ts')
@@ -449,15 +450,6 @@ function writeFreeDsPlaceholders(system, expectedNames, injectedSet) {
 // components still run the page at runtime, but the exported TYPES are `any`,
 // so Pro's app files (written against Pro's prop/token shapes) are never
 // typechecked against Legacy's narrower ones. See the module header comment.
-// Planet is the only component that imports three.js. Starred like the rest, it
-// put the whole 3D engine on every Andromeda Pro page; lazy, only a page that
-// draws a Planet loads it.
-const lazyPlanet = (root) => [
-  "import dynamic from 'next/dynamic'",
-  `export const Planet = dynamic(() => import('${root}/components/Planet').then((m) => m.Planet))`,
-  `export type { PlanetProps } from '${root}/components/Planet'`,
-]
-
 function writeShimFile(outFile, root, injectedNames, fromV2Tree, headerLines, anyTypedDegraded = false) {
   // `export *` rather than one named export per file: a component file also
   // exports its parts (Card → CardHeader/CardTitle/…, Table → TableRow/…), and
@@ -490,10 +482,7 @@ function writeShimFile(outFile, root, injectedNames, fromV2Tree, headerLines, an
       out.push(...placeholderAnyBlock(name))
     }
   } else {
-    for (const name of names) {
-      if (fromV2Tree && name === 'Planet') out.push(...lazyPlanet(root))
-      else out.push(`export * from '${root}/components/${name}'`)
-    }
+    for (const name of names) out.push(`export * from '${root}/components/${name}'`)
     if (!fromV2Tree) {
       for (const name of V2_ONLY_NAMES) {
         if (names.includes(name)) continue
@@ -567,8 +556,16 @@ function writeLegacyV2Shim(freeInjectedNames) {
 // shapes (component props, and the token object's brand/success/neutral/role
 // fields Legacy genuinely lacks) — without this a degraded build renders fine
 // but `next build`'s typecheck fails on Pro's ~74 app files.
+//
+// A folder, not a file, so it can carry its own package.json. `sideEffects:
+// false` is what lets the bundler take one name from this barrel and leave the
+// other 69 components behind; without it, a page that reads only `tokens` ships
+// every component. Keep the injected branch to re-exports: a component defined
+// in this file brings all the others along.
 function writeProV2Shim(injectedNames, fromV2Tree) {
-  const root = fromV2Tree ? '../../design-systems/andromeda-pro' : '../../design-systems/andromeda'
+  const root = fromV2Tree ? '../../../design-systems/andromeda-pro' : '../../../design-systems/andromeda'
+  mkdirSync(V2_PRO_SHIM_DIR, { recursive: true })
+  writeFileSync(join(V2_PRO_SHIM_DIR, 'package.json'), JSON.stringify({ private: true, sideEffects: false }, null, 2) + '\n')
   writeShimFile(
     V2_PRO_SHIM,
     root,
@@ -972,7 +969,8 @@ rmSync(TARGET, { recursive: true, force: true })
 rmSync(SHIM, { force: true })
 rmSync(PREVIEWS_SHIM, { force: true })
 rmSync(V2_SHIM, { force: true })
-rmSync(V2_PRO_SHIM, { force: true })
+rmSync(V2_PRO_SHIM_DIR, { recursive: true, force: true })
+rmSync(join(ROOT, 'app/lib/andromeda-pro.generated.tsx'), { force: true }) // was one file before it became a folder; left behind, it would win over the folder
 rmSync(V2_PRO_EXAMPLES_SHIM, { force: true })
 rmSync(V2_PRO_HELPERS_SHIM, { force: true })
 rmSync(BRAIN_TEASER_MODULE, { force: true })
