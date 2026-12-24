@@ -144,6 +144,7 @@ export class Lamp {
     window.addEventListener('pointerdown', this.onPress, true)
     // capture: the page scrolls inside its own column, and scroll does not bubble
     window.addEventListener('scroll', this.onScroll, { capture: true, passive: true })
+    this.dpr = devicePixelRatio
     window.addEventListener('resize', this.onResize)
     this.unwatch = onDensity(this.onResize)
   }
