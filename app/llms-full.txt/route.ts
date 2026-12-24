@@ -1,6 +1,7 @@
 import { COMPONENTS } from '../lib/component-registry'
 import { SITE_URL } from '../lib/config'
 import { ICON_CATEGORIES } from '../icons/_lib/categories'
+import { HAS_3D, PAID_STYLES, STYLE_COUNT } from '../icons/_lib/icon-utils'
 import { icons } from '../icons/_lib/server-data'
 import { installTier } from '@/lib/registry/premium-gate'
 import { loadContentLookup } from '@/lib/registry/lookup'
@@ -59,7 +60,7 @@ No account needed to read: every free component's complete source is inlined bel
       const names = icons.filter((icon) => icon.category === slug).map((icon) => icon.name)
       return names.length ? `${label}: ${names.join(', ')}` : ''
     }).filter(Boolean)
-    parts.push(`---\n\n## Icons\n\n${icons.length} React icons at ${SITE_URL}/icons, four styles each: Line (${tier('icon-search')}), Duotone, Solid and Solid duotone (${tier('icon-search-duotone')}). Install one with \`npx shadcn@latest add @aicanvas/icon-<name>\` (add -duotone, -solid or -solid-duotone for the other styles). Setup and usage: ${SITE_URL}/llms.txt\n\n${byCategory.join('\n\n')}`)
+    parts.push(`---\n\n## Icons\n\n${icons.length} React icons at ${SITE_URL}/icons, ${STYLE_COUNT} styles each: Line (${tier('icon-search')}), ${PAID_STYLES} (${tier('icon-search-duotone')}). Install one with \`npx shadcn@latest add @aicanvas/icon-<name>\` (add -duotone, -solid${HAS_3D ? ', -solid-duotone or -in-3d' : ' or -solid-duotone'} for the other styles). Setup and usage: ${SITE_URL}/llms.txt\n\n${byCategory.join('\n\n')}`)
   }
 
   const body = parts.join('\n\n') + '\n'

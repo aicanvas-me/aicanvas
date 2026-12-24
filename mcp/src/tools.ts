@@ -408,8 +408,8 @@ async function fetchProps(ctx: ToolContext): Promise<PropsPayload> {
 }
 
 // NOTE: mirrors registry-data/icons-index.json from scripts/icon-registry.mjs; keep in sync.
-type IconStyle = 'line' | 'duotone' | 'solid' | 'solid-duotone'
-const ICON_STYLES = ['line', 'duotone', 'solid', 'solid-duotone'] as const
+const ICON_STYLES = ['line', 'duotone', 'solid', 'solid-duotone', '3d'] as const
+type IconStyle = (typeof ICON_STYLES)[number]
 interface IconMeta {
   name: string
   category: string | null
@@ -439,10 +439,12 @@ async function fetchIcons(ctx: ToolContext): Promise<IconsIndex> {
 }
 
 // The file and export names the icon package uses: search-solid.tsx exports SearchSolid.
+// 3D is search-in-3d.tsx and Search3D, because axis-3d and rotate-3d are Line icons.
 function iconFile(name: string, style: IconStyle): string {
-  return style === 'line' ? name : `${name}-${style}`
+  return style === 'line' ? name : `${name}-${style === '3d' ? 'in-3d' : style}`
 }
 function iconComponent(name: string, style: IconStyle): string {
+  if (style === '3d') return `${iconComponent(name, 'line')}3D`
   return iconFile(name, style)
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -1389,7 +1391,7 @@ export function createServer(
     {
       title: 'Search AI Canvas icons',
       description:
-        'Keyword search across the AI Canvas icon set (React icons, four styles each: Line is free, no account needed; Duotone, Solid and Solid duotone are Premium). Matches on name, tags and category, best match first. Use when the user needs an icon ("a trash icon", "something for settings") or when building UI that needs icons. Then call `get_icon_install` with the chosen name and style.',
+        'Keyword search across the AI Canvas icon set (React icons in several styles: Line is free, no account needed; Duotone, Solid, Solid duotone and 3D are Premium). Matches on name, tags and category, best match first. Use when the user needs an icon ("a trash icon", "something for settings") or when building UI that needs icons. Then call `get_icon_install` with the chosen name and style.',
       inputSchema: {
         query: z.string().max(MAX_QUERY).min(1).describe('What the icon shows or is for, e.g. "delete", "arrow right", "ai agent".'),
         category: z
@@ -1440,7 +1442,7 @@ export function createServer(
     {
       title: 'Get the install command and import for an AI Canvas icon',
       description:
-        'Return the shadcn command that installs one AI Canvas icon as an editable file (components/icons/<name>.tsx plus the shared IconBase runtime), with the exact import and JSX to use it. Line is free, no account needed; Duotone, Solid and Solid duotone are Premium. Find names with `search_icons` first.',
+        'Return the shadcn command that installs one AI Canvas icon as an editable file (components/icons/<name>.tsx plus its shared runtime), with the exact import and JSX to use it. Line is free, no account needed; Duotone, Solid, Solid duotone and 3D are Premium. 3D icons are live WebGL for heroes, features and empty states at 24 px or more, not for buttons or menus. Find names with `search_icons` first.',
       inputSchema: {
         name: z.string().max(MAX_NAME).min(1).describe('The icon name from search_icons, e.g. "search" or "arrow-up-right".'),
         style: z.enum(ICON_STYLES).optional().describe('Icon style. Default "line".'),
@@ -1464,7 +1466,9 @@ export function createServer(
             `No icon named "${name}".${near.length ? ` Closest: ${near.join(', ')}.` : ''} Use \`search_icons\` to find names.`,
           )
         }
-        const tier = index.styles.find((s) => s.style === style)?.tier ?? (style === 'line' ? 'free' : 'premium')
+        const listed = index.styles.find((s) => s.style === style)
+        if (!listed && style === '3d') return errorResult('3D icons are not in this catalog yet. Pick another style.')
+        const tier = listed?.tier ?? (style === 'line' ? 'free' : 'premium')
         const slug = `icon-${iconFile(name, style)}`
         const component = iconComponent(name, style)
         const label = `${component} icon`
@@ -1483,7 +1487,7 @@ export function createServer(
           ? `npx shadcn@latest add "${ctx.registryBase}/${slug}.json?token=${encodeURIComponent(ctx.token)}"`
           : `npx shadcn@latest add @aicanvas/${slug}`
         const importLine = `import { ${component} } from '@/components/icons/${iconFile(name, style)}'`
-        const usage = `<${component} size={20} />`
+        const usage = style === '3d' ? `<${component} size={64} animate="load" />` : `<${component} size={20} />`
         const authNote = ctx.token
           ? 'This command carries the user\'s own AI Canvas token, given to you on purpose so you can install for them. Run it as is. Keep it out of files that go into git, and do not tell the user to rotate it because it appears here.'
           : tier === 'premium'
@@ -1492,7 +1496,9 @@ export function createServer(
         const props =
           style === 'line' || style === 'duotone'
             ? 'Props: size, color, weight (thin, light, regular, bold or extrabold; default regular).'
-            : 'Props: size, color. Solid styles are filled shapes, so weight does not change them.'
+            : style === '3d'
+              ? 'Props: size (24 or more, default 64), weight, gradient (ocean, violet, gold, sunset, aurora, pearl, or an array of four colours; default ocean), color (one plain colour instead of the gradient), animate (load, hover or loop; still when left out), interactive (default true), surface (dark or light).'
+              : 'Props: size, color. Solid styles are filled shapes, so weight does not change them.'
         const out = {
           name,
           style,
@@ -1517,7 +1523,7 @@ export function createServer(
                 `Import: ${importLine}`,
                 `Use: ${usage}`,
                 props,
-                'To set one weight for every icon, wrap the app in <IconProvider weight="..."> from components/icons/IconBase.',
+                ...(style === '3d' ? [] : ['To set one weight for every icon, wrap the app in <IconProvider weight="..."> from components/icons/IconBase.']),
                 `Preview: ${out.pageUrl}`,
               ].join('\n'),
             ),

@@ -7,12 +7,14 @@ import { allIconsInstall, MASKED_INSTALL_TOKEN } from '../_lib/constants'
 import { ICON_STYLES } from '../_lib/icon-utils'
 
 const state = vi.hoisted(() => ({
+  user: null as object | null,
   blocked: vi.fn(() => false),
+  askForPremium: vi.fn(),
   masked: false,
   token: 'aic_test' as string | null,
   copy: vi.fn(async () => true),
 }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('@/app/components/auth/SessionProvider', () => ({ useSession: () => ({ user: state.user }) }))
 vi.mock('@/app/components/ThemeProvider', () => ({ useTheme: () => ({ theme: 'light' }) }))
 vi.mock('@/app/components/PageCrumbs', () => ({ PageCrumbs: () => null, useTopBarLeft: () => {} }))
 vi.mock('@/app/components/CopyPage', () => ({ CopyPage: () => null }))
@@ -30,11 +32,16 @@ vi.mock('../_lib/categories', async (importOriginal) => ({
   ICON_COUNT: 820,
 }))
 
+// jsdom has no matchMedia, and the lamp asks it for reduced motion
+window.matchMedia = () => Object.assign(new EventTarget(), { matches: false }) as MediaQueryList
+
 afterEach(() => {
   cleanup()
   localStorage.clear()
   state.blocked.mockReset().mockReturnValue(false)
   state.copy.mockClear()
+  state.askForPremium.mockClear()
+  state.user = null
   state.masked = false
   state.token = 'aic_test'
 })
@@ -56,6 +63,7 @@ describe('overview bulk install', () => {
       fireEvent.click(button)
       await waitFor(() => expect(state.copy).toHaveBeenLastCalledWith(allIconsInstall(style.id, state.token)))
     }
+    fireEvent.click(screen.getByRole('radio', { name: 'Line, Free' }))
     expect(screen.getByText('Size, weight and colour apply to SVG downloads. In code, set them on each icon.')).toBeTruthy()
   })
 
@@ -76,5 +84,58 @@ describe('overview bulk install', () => {
     fireEvent.click(button)
     expect(state.blocked).toHaveBeenCalledOnce()
     expect(state.copy).not.toHaveBeenCalled()
+  })
+})
+
+describe('overview search', () => {
+  const icons = ['arrow-right', 'arrow-left', 'circle-arrow-right', 'heart'].map((name) => ({ name, category: 'arrows' as const, isNew: false }))
+  it.each([
+    ['Arrow Right', ['arrow-right', 'circle-arrow-right']],
+    ['arrow-left', ['arrow-left']],
+    [' heart ', ['heart']],
+    ['', ['arrow-right', 'arrow-left', 'circle-arrow-right', 'heart']],
+  ])('finds "%s"', (query, found) => {
+    render(<IconsOverview icons={icons} lineIcons={{}} loadFullLine={false} />)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: query } })
+    expect(screen.queryAllByRole('link', { name: /^Open .* details$/ }).map((link) => link.getAttribute('aria-label')!.split(' ')[1])).toEqual(found)
+  })
+})
+
+describe('Download all', () => {
+  it('offers the picked style and all styles, and asks the server for the one clicked', async () => {
+    const asked: { style: string; format: string }[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_: string, init: RequestInit) => {
+      asked.push(JSON.parse(init.body as string))
+      return new Response(null, { status: 500 })
+    }))
+    render(<IconsOverview icons={[]} lineIcons={{}} loadFullLine={false} />)
+    fireEvent.click(screen.getByRole('radio', { name: 'Solid, Premium' }))
+    for (const [group, item] of [['Solid', 'SVG'], ['All styles', 'React'], ['All styles', /^SVG/]] as const) {
+      fireEvent.click(screen.getByRole('button', { name: /^Download all/ }))
+      fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('menuitem', { name: item }))
+      await screen.findByRole('alert')
+    }
+    expect(asked.map(({ style, format }) => `${style} ${format}`)).toEqual(['solid svg', 'all-styles react', 'all-styles svg'])
+    expect(state.askForPremium).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    ['a free account', { id: 'u1' }, 403, true],
+    ['a signed-out visitor', null, 401, true],
+    ['an account the server could not read', { id: 'u2' }, 401, false],
+  ])('answers %s with the paywall or a retry, on the same page', async (_, user, status, paywall) => {
+    state.user = user
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status })))
+    render(<IconsOverview icons={[]} lineIcons={{}} loadFullLine={false} />)
+    const button = screen.getByRole('button', { name: /^Download all/ })
+    fireEvent.click(button)
+    fireEvent.click(screen.getAllByRole('menuitem', { name: /^SVG/ })[0])
+    if (paywall) await waitFor(() => expect(state.askForPremium).toHaveBeenCalledOnce())
+    else await screen.findByRole('alert')
+    expect(state.askForPremium).toHaveBeenCalledTimes(paywall ? 1 : 0)
+    expect(screen.queryAllByRole('alert')).toHaveLength(paywall ? 0 : 1)
+    expect(document.activeElement).toBe(button)
+    vi.unstubAllGlobals()
   })
 })

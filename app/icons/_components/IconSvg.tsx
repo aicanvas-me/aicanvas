@@ -5,9 +5,9 @@ import { weightStroke, type IconWeight } from '../_lib/icon-utils'
 import { isPreview, previewSrc } from '../_lib/preview'
 
 // Keeps the last icon drawn until a new preview image is decoded, so a swap never blanks.
-function useShown(markup: string, weight: IconWeight, large: boolean) {
+function useShown(markup: string, weight: IconWeight, large: boolean, first?: string) {
   const next = { markup, weight }
-  const [shown, setShown] = useState(next)
+  const [shown, setShown] = useState(first ? { markup: first, weight } : next)
   const src = isPreview(markup) ? previewSrc(markup, large, weight) : null
   const same = shown.markup === markup && shown.weight === weight
   // a vector draws at once: take it during render, so a later preview swaps from it
@@ -25,6 +25,13 @@ function useShown(markup: string, weight: IconWeight, large: boolean) {
   return same || !src ? next : shown
 }
 
+/** The Line drawing behind a 3D icon: what the flat icon that replaces it starts from. */
+export function useLineOf3D(markup: string, in3D: boolean) {
+  const [line, setLine] = useState<string>()
+  if (in3D && line !== markup) setLine(markup)
+  return line
+}
+
 export function IconSvg({
   markup,
   size,
@@ -33,6 +40,7 @@ export function IconSvg({
   className = '',
   label,
   large = false,
+  first,
 }: {
   markup: string
   // pixels, or any CSS length when the box decides the size
@@ -43,8 +51,10 @@ export function IconSvg({
   label?: string
   // a paid preview drawn big takes the sharp large raster
   large?: boolean
+  // drawn until a preview has loaded, where there is no earlier icon to hold
+  first?: string
 }) {
-  const shown = useShown(markup, weight, large)
+  const shown = useShown(markup, weight, large, first)
   markup = shown.markup
   weight = shown.weight
   if (isPreview(markup)) {

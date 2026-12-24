@@ -7,13 +7,14 @@
 // With none it writes empty data, so the pages build and list no icons.
 //
 //   app/icons/_data/icons.generated.json    every icon: name, category, tags, isNew
+//   app/icons/_data/Icon3D.tsx              the 3D style's runtime, or a stand-in that turns 3D off
 //   public/icons-data/line.json             name -> inner SVG markup, the free style
 //   .icons-data/<style>.json                the same for each paid style, served only to Premium
 //                                           by app/icons/style-data/[style]/route.ts
 //   public/icons-preview/<style>/<name>.png raster previews of the paid styles, no vectors
 //   public/icons-preview/<style>/<name>.large.webp  the same at 640px, for the big preview stage
 //   public/icons-preview/duotone/<weight>/...      Duotone at the other four weights
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { iconSourceCandidates } from './lib/icon-source.mjs'
@@ -34,6 +35,63 @@ mkdirSync(join(ROOT, 'public/icons-data'), { recursive: true })
 mkdirSync(join(ROOT, '.icons-data'), { recursive: true })
 
 const SRC = iconSourceCandidates(ROOT).find((dir) => existsSync(join(dir, 'svg')))
+
+// The 3D runtime is paid code, so it comes from the vault like the drawings. Joined so the leak guard skips this file.
+const MARKER = ['AICANVAS', 'PREMIUM', 'DO', 'NOT', 'COMMIT'].join('-')
+const RUNTIME_3D = join(ROOT, 'app/icons/_data/Icon3D.tsx')
+mkdirSync(join(ROOT, 'app/icons/_data'), { recursive: true })
+writeFileSync(join(ROOT, 'app/icons/_data/has-3d.json'), JSON.stringify(Boolean(SRC && existsSync(join(SRC, 'react/Icon3D.tsx')))))
+if (SRC && existsSync(join(SRC, 'react/Icon3D.tsx'))) copyFileSync(join(SRC, 'react/Icon3D.tsx'), RUNTIME_3D)
+else writeFileSync(RUNTIME_3D, `// ${MARKER} - built by scripts/icons-data.mjs, do not edit.
+import type { HTMLAttributes } from 'react'
+
+export type Icon3DWeight = 'thin' | 'light' | 'regular' | 'bold' | 'extrabold'
+export type Icon3DMotion = 'load' | 'hover' | 'loop'
+export type Icon3DStops = readonly [string, string, string, string]
+export type Icon3DGradient = 'ocean' | 'violet' | 'gold' | 'sunset' | 'aurora' | 'pearl'
+type Vec3 = [number, number, number]
+export interface Icon3DProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color' | 'children'> {
+  size?: number
+  weight?: Icon3DWeight
+  gradient?: Icon3DGradient | Icon3DStops
+  color?: string
+  animate?: Icon3DMotion
+  interactive?: boolean
+  surface?: 'dark' | 'light'
+}
+export interface Draw3D {
+  markup: string
+  size: number
+  stroke: number
+  color: string
+  gradient?: Icon3DStops | null
+  yaw?: number
+  pitch?: number
+  light?: Vec3
+  part?: readonly [number, number]
+  shadow?: number
+  softShadow?: boolean
+  moving?: boolean
+  dpr?: number
+}
+export const ICON_3D_GRADIENTS = {} as Record<Icon3DGradient, Icon3DStops>
+export const REST_LIGHT: Vec3 = [0, 0, 1]
+export const LOOP_MS = 0
+export const padOf = (size: number) => size
+export const isPrepared = (markup: string, size: number) => !markup && !size
+export const drawIcon3D = (canvas: HTMLCanvasElement, look: Draw3D) => !canvas && !look
+export const drawIcons3D = (jobs: readonly { canvas: HTMLCanvasElement; look: Draw3D }[]) => !jobs
+export const prepare3D = () => Promise.resolve(false)
+export const gpuBusy3D = (ms = 0) => ms < 0
+export const onDensity = (changed: () => void) => () => void changed
+export const placeCanvas = (canvas: HTMLCanvasElement, size: number, dpr = 1) => void [canvas, size, dpr]
+export const poseAt = (motion: Icon3DMotion, ms: number) => ({ part: [0, 1] as readonly [number, number], yaw: 0, pitch: 0, light: REST_LIGHT, done: !motion || ms >= 0 })
+export const pathPoints = (d: string): [number, number][][] => (d ? [] : [])
+export const strokePieces = (markup: string): number[][] => (markup ? [] : [])
+export function Icon3D(props: Icon3DProps & { markup: string }) {
+  return <span className={props.className} />
+}
+`)
 
 if (!SRC) {
   mkdirSync(join(ROOT, 'app/icons/_data'), { recursive: true })

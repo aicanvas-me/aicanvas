@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { iconImportLine, iconInstallCommand, iconJsxLine, MASKED_INSTALL_TOKEN, PREMIUM_ICON_INSTALL_NOTE } from '../_lib/constants'
+import { DEFAULT_VIEW_3D, type View3D } from '../_lib/gradients'
 import type { IconWeight } from '../_lib/icon-utils'
 import { isPreview } from '../_lib/preview'
 import { buildSvg } from '../_lib/svg'
@@ -9,7 +10,9 @@ import type { IconStyle } from '../_lib/types'
 import { useInstallGate } from './useInstallGate'
 
 type CodeTab = 'React' | 'SVG' | 'Install'
-const TABS: CodeTab[] = ['React', 'SVG', 'Install']
+const ALL_TABS: CodeTab[] = ['React', 'SVG', 'Install']
+// An SVG cannot hold the 3D look.
+const TABS_3D: CodeTab[] = ['React', 'Install']
 
 const TOKEN_RE = /(import|from)|('[^'\n]*'|"[^"\n]*")|(<\/?[A-Za-z][\w-]*)|([A-Za-z_:][\w:.-]*)(?==)|(\{[\d.]+\})|(\/?>)/g
 
@@ -57,6 +60,7 @@ export function CodeTabs({
   compact = false,
   installToken,
   exportReady = true,
+  view3D = DEFAULT_VIEW_3D,
 }: {
   name: string
   markup: string
@@ -69,14 +73,17 @@ export function CodeTabs({
   compact?: boolean
   installToken?: string | null
   exportReady?: boolean
+  view3D?: View3D
 }) {
-  const [tab, setTab] = useState<CodeTab>('React')
+  const TABS = style === '3d' ? TABS_3D : ALL_TABS
+  const [picked, setTab] = useState<CodeTab>('React')
+  const tab = TABS.includes(picked) ? picked : 'React'
   const id = useId()
   const gate = useInstallGate(style)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const code =
     tab === 'React'
-      ? `${iconImportLine(name, style)}\n\n${iconJsxLine(name, size, weight, style, colour)}`
+      ? `${iconImportLine(name, style)}\n\n${iconJsxLine(name, size, weight, style, colour, view3D)}`
       : tab === 'SVG'
         ? isPreview(markup)
           ? exportReady

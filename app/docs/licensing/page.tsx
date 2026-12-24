@@ -1,4 +1,5 @@
 import { pageMetadata } from '../../lib/page-metadata'
+import { PAID_STYLES } from '../../icons/_lib/icon-utils'
 import { A, DocPage, H2, P, Table, UL } from '../_components/DocsKit'
 
 export const metadata = pageMetadata({
@@ -38,7 +39,7 @@ export default function LicensingDocPage() {
         Icons are not MIT. The Line icons the free components use are free under the{' '}
         <A href="/premium-license">AI Canvas Premium License</A> (Section 11), with a one-line credit kept in the code: keep the
         AI Canvas notice at the top of each Line icon file, and name AI Canvas in your credits or licence file when you publish your
-        source. No visible credit is needed, and Premium members need neither. Duotone, Solid and Solid duotone come with Premium.
+        source. No visible credit is needed, and Premium members need neither. {PAID_STYLES} come with Premium.
       </P>
 
       <H2 id="what-needs-what">What needs what</H2>

@@ -37,8 +37,8 @@ export function TuneSlider({
   disabledValue?: string
 }) {
   const t = Math.max(0, Math.min(1, (value - min) / (max - min)))
-  // Matches the 24px native thumb's travel, so the needle sits under the pointer.
-  const position = `calc(12px + (100% - 24px) * ${t})`
+  // The 12px native thumb's travel: the needle sits under the pointer, clear of the text.
+  const position = `calc(6px + (100% - 12px) * ${t})`
   const display = disabled && disabledValue ? disabledValue : format(value)
   const hintId = useId()
   const showHint = disabled && Boolean(hint)
@@ -57,7 +57,7 @@ export function TuneSlider({
           aria-label={label}
           aria-valuetext={disabled && disabledValue ? disabledValue : valueText(value)}
           aria-describedby={showHint ? hintId : undefined}
-          className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize appearance-none opacity-0 disabled:pointer-events-none [&::-moz-range-thumb]:h-8 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none"
+          className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize appearance-none opacity-0 disabled:pointer-events-none [&::-moz-range-thumb]:h-8 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:h-8 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none"
         />
         <div className="relative flex h-8 items-center overflow-hidden rounded-full border border-sand-200 bg-sand-50 transition-colors peer-hover:border-sand-300 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 dark:border-sand-800 dark:bg-sand-950 dark:peer-hover:border-sand-700">
           {/* Ticks run in the gap between label and value, so they never cross

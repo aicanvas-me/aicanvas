@@ -57,8 +57,9 @@ export function CopyPageButton({ markdown, markdownHref }: { markdown?: Markdown
     }
   }, [open])
 
-  const copy = async () => {
-    if (!(await copyMarkdown(markdown, markdownHref))) return
+  // The menu's copies report here too: it is closed by the time they are done.
+  const report = async (done: Promise<boolean>) => {
+    if (!(await done)) return
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -74,7 +75,7 @@ export function CopyPageButton({ markdown, markdownHref }: { markdown?: Markdown
     <div ref={menuRef} className="relative inline-flex">
       <button
         type="button"
-        onClick={() => void copy()}
+        onClick={() => void report(copyMarkdown(markdown, markdownHref))}
         className="inline-flex h-8 items-center gap-1.5 rounded-l-control border border-sand-300 px-3 text-xs font-semibold text-sand-800 hover:border-sand-400 hover:text-sand-900 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-sand-700 dark:text-sand-200 dark:hover:border-sand-600 dark:hover:text-sand-50"
       >
         {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -94,7 +95,7 @@ export function CopyPageButton({ markdown, markdownHref }: { markdown?: Markdown
           <button
             type="button"
             onClick={() => {
-              void copyMarkdown(markdown, markdownHref)
+              void report(copyMarkdown(markdown, markdownHref))
               setOpen(false)
             }}
             className={ITEM}
@@ -116,7 +117,7 @@ export function CopyPageButton({ markdown, markdownHref }: { markdown?: Markdown
           <button
             type="button"
             onClick={() => {
-              void copyText(window.location.href)
+              void report(copyText(window.location.href))
               setOpen(false)
             }}
             className={ITEM}

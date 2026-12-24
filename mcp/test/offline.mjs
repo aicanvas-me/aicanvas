@@ -585,6 +585,13 @@ try {
       /Premium/.test(giSolid?.result?.content?.[0]?.text ?? ''),
     JSON.stringify(sc(giSolid))?.slice(0, 200),
   )
+  const gi3D = sc(await call('get_icon_install', { name: 'search', style: '3d' }))
+  record(
+    'local: get_icon_install(3d) names the in-3d file, never the free search-3d one',
+    gi3D?.installCommand === 'npx shadcn@latest add @aicanvas/icon-search-in-3d' &&
+      gi3D?.importLine === "import { Search3D } from '@/components/icons/search-in-3d'" && gi3D?.tier === 'premium',
+    JSON.stringify(gi3D)?.slice(0, 200),
+  )
   const giMiss = await call('get_icon_install', { name: 'serch' })
   record(
     'local: get_icon_install on an unknown name is an error with suggestions',

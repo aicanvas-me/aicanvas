@@ -3,6 +3,7 @@ import { BRAIN_TEASER } from './andromeda-pro-brain-teaser.generated'
 import type { FaqRow } from '../components/FaqRows'
 import { lifetimeEnabled } from '../../lib/flags'
 import { HOSTED_MCP_URL } from './hosted-mcp'
+import { HAS_3D, PAID_STYLE_COUNT, PAID_STYLES, STYLE_COUNT } from '../icons/_lib/icon-utils'
 
 // Every FAQ answer on the site, in one place. A question that appears on more
 // than one page (homepage, /faq, pricing, the AI Brain page) is ONE entry here,
@@ -21,7 +22,7 @@ export const FAQ_CATEGORY_META: { slug: string; category: string; blurb: string 
   { slug: 'design-systems', category: 'Design systems', blurb: 'Design systems your agent builds with and you reshape. Change the tokens and every component follows.' },
   { slug: 'ai-design-skills', category: 'AI design skills', blurb: 'Give Claude Code, Cursor, and Codex the whole system, so what they build next fits it.' },
   { slug: 'standalone', category: 'Standalone components', blurb: 'Effects, motion and blocks that belong to no design system and drop into any of them.' },
-  { slug: 'icons', category: 'Icons', blurb: 'An in-house icon set in four styles, with the size and weight yours to set. Line is free to use, the other three come with Premium.' },
+  { slug: 'icons', category: 'Icons', blurb: `An in-house icon set in ${STYLE_COUNT} styles, with the size and weight yours to set. Line is free to use, the other ${PAID_STYLE_COUNT} come with Premium.` },
   { slug: 'plans', category: 'Plans and Premium', blurb: 'Start free with unlimited installs. Upgrade for Andromeda Pro, its templates, the AI Brain, complete systems, and premium standalone components and blocks.' },
   { slug: 'billing', category: 'Payments and billing', blurb: 'Paddle handles checkout, taxes, and payment details. Cancel Premium at any time and keep access through the paid period.' },
   { slug: 'about', category: 'About AI Canvas', blurb: 'Understand the code, licences, compatibility, and people it serves. One designer builds the project one component at a time.' },
@@ -77,7 +78,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'is-ai-canvas-free',
     category: 'getting-started',
     q: 'Is AI Canvas free?',
-    a: 'Yes. Browsing, previews, the MCP, the Line icons, saving favorites, and full remix prompts for free components cost nothing; public browsing, previews, prompts and Line icon installs need no account. A free account adds unlimited one-command installs forever, while Premium adds proprietary source and full prompts for premium items, Andromeda Pro, its templates, the AI Brain, the other three icon styles, and premium standalone components and blocks.',
+    a: `Yes. Browsing, previews, the MCP, the Line icons, saving favorites, and full remix prompts for free components cost nothing; public browsing, previews, prompts and Line icon installs need no account. A free account adds unlimited one-command installs forever, while Premium adds proprietary source and full prompts for premium items, Andromeda Pro, its templates, the AI Brain, the other ${PAID_STYLE_COUNT} icon styles, and premium standalone components and blocks.`,
     links: [
       { label: 'MCP', href: '/mcp' },
       { label: 'Line icons', href: '/icons' },
@@ -270,14 +271,14 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'ai-canvas-icons',
     category: 'icons',
     q: 'Does AI Canvas have icons?',
-    a: 'Yes. AI Canvas has its own icon set, drawn in house on one 24-pixel grid, in four styles: line, duotone, solid, and solid duotone. You set the size and pick one of five weights, thin, light, regular, bold or extra bold, and the line scales with the icon.',
+    a: `Yes. AI Canvas has its own icon set, drawn in house on one 24-pixel grid, in ${STYLE_COUNT} styles: ${HAS_3D ? 'line, duotone, solid, solid duotone, and 3D' : 'line, duotone, solid, and solid duotone'}. You set the size and pick one of five weights, thin, light, regular, bold or extra bold, and the line scales with the icon.`,
     links: [{ label: 'icon set', href: '/icons' }],
   },
   {
     id: 'are-icons-free',
     category: 'icons',
     q: 'Are the icons free?',
-    a: 'The Line style is. Every Line icon is free to use, to install, copy or download one at a time, under the AI Canvas Premium License with a one-line credit kept in the code and AI Canvas named in your credits when you publish your source; no visible credit is needed, and Premium members need none. Duotone, Solid and Solid duotone come with Premium, and so does the download of the whole set. The icons are not MIT, and there is no public icon repository.',
+    a: `The Line style is. Every Line icon is free to use, to install, copy or download one at a time, under the AI Canvas Premium License with a one-line credit kept in the code and AI Canvas named in your credits when you publish your source; no visible credit is needed, and Premium members need none. ${PAID_STYLES} come with Premium, and so does the download of the whole set. The icons are not MIT, and there is no public icon repository.`,
     links: [
       { label: 'Line style', href: '/icons' },
       { label: 'AI Canvas Premium License', href: '/premium-license' },
@@ -354,7 +355,7 @@ export const SITE_FAQ: FaqEntry[] = [
     id: 'premium-includes',
     category: 'plans',
     q: 'What does Premium include?',
-    a: 'Your free account keeps unlimited installs. Premium includes Andromeda Pro and its templates, the AI Brain, every premium standalone component and block with full source, plus the full remix prompt where one exists, the Duotone, Solid and Solid duotone icons, the agent skills AI Canvas Icons and AI Canvas Video, and complete design systems installed in one command. New premium pieces are included as they ship.',
+    a: `Your free account keeps unlimited installs. Premium includes Andromeda Pro and its templates, the AI Brain, every premium standalone component and block with full source, plus the full remix prompt where one exists, the ${PAID_STYLES} icons, the agent skills AI Canvas Icons and AI Canvas Video, and complete design systems installed in one command. New premium pieces are included as they ship.`,
     links: [
       { label: 'Andromeda Pro', href: PRO },
       { label: 'AI Brain', href: BRAIN },

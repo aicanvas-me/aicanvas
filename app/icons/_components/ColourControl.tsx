@@ -6,6 +6,7 @@ import { ChevronDown } from '@/app/_icons/icons/chevron-down'
 import { TriangleAlert } from '@/app/_icons/icons/triangle-alert'
 import { SHADE_MAX, SHADE_MIN, contrast, hexToOklch, normalizeHex, oklchToHex, type Oklch } from '../_lib/colour'
 import { COLOUR_SWATCHES, DARK_PREVIEW_COLOUR, LIGHT_PREVIEW_COLOUR } from '../_lib/constants'
+import { GRADIENTS, gradientCss, gradientId, type Gradient } from '../_lib/gradients'
 
 // No pick means the theme's own ink, drawn as a split disc: the colour icons
 // take on a dark page and on a light one.
@@ -36,6 +37,8 @@ export function ColourControl({
   align = 'end',
   className = 'relative',
   triggerClassName = 'h-8 pl-3 pr-2',
+  gradient = null,
+  onGradient,
 }: {
   /** The picked colour, or null for the theme's own ink. */
   value: string | null
@@ -49,6 +52,9 @@ export function ColourControl({
    *  anchor it to a wider row on a phone by leaving this unpositioned there. */
   className?: string
   triggerClassName?: string
+  gradient?: Gradient | null
+  /** Offers the 3D gradients; a picked one paints over the colour. */
+  onGradient?: (gradient: Gradient) => void
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -83,7 +89,7 @@ export function ColourControl({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={`Icon colour, ${value ?? 'theme default'}`}
+        aria-label={`Icon colour, ${gradientId(gradient) ?? value ?? 'theme default'}`}
         onClick={() => setOpen((state) => !state)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && !open) {
@@ -99,7 +105,7 @@ export function ColourControl({
         className={`inline-flex shrink-0 items-center gap-2 rounded-full text-xs font-semibold text-sand-700 transition-colors hover:bg-sand-200/70 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 aria-expanded:bg-sand-200 aria-expanded:text-sand-900 dark:text-sand-300 dark:hover:bg-sand-800/70 dark:hover:text-sand-50 dark:aria-expanded:bg-sand-800 dark:aria-expanded:text-sand-50 ${triggerClassName}`}
       >
         Colour
-        <span aria-hidden className={`size-5 rounded-full ${DOT_RING}`} style={value ? { backgroundColor: value } : THEME_DISC} />
+        <span aria-hidden className={`size-5 rounded-full ${DOT_RING}`} style={gradient ? { background: gradientCss(gradient) } : value ? { backgroundColor: value } : THEME_DISC} />
         <ChevronDown
           aria-hidden
           className={`size-3 text-sand-600 transition-transform dark:text-sand-400 ${open ? 'rotate-180' : ''}`}
@@ -115,6 +121,8 @@ export function ColourControl({
             align={align}
             onChange={onChange}
             onClose={close}
+            gradient={gradient}
+            onGradient={onGradient}
           />
         )}
       </AnimatePresence>
@@ -130,6 +138,8 @@ function ColourPanel({
   align,
   onChange,
   onClose,
+  gradient,
+  onGradient,
 }: {
   id: string
   value: string | null
@@ -138,6 +148,8 @@ function ColourPanel({
   align: 'start' | 'end'
   onChange: (value: string | null) => void
   onClose: () => void
+  gradient: Gradient | null
+  onGradient?: (gradient: Gradient) => void
 }) {
   const reduce = useReducedMotion()
   const current = value ?? resolved
@@ -147,13 +159,15 @@ function ColourPanel({
   if (tune.hex !== current) setTune({ hex: current, ...hexToOklch(current) })
   const [draft, setDraft] = useState<string | null>(null)
   const swatchRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const gradientsRef = useRef<HTMLDivElement>(null)
   const checkedIndex = PRESETS.findIndex((preset) => preset.hex === value)
   const tabIndex = checkedIndex === -1 ? 0 : checkedIndex
   const [openOn] = useState(tabIndex)
 
-  // Opening lands on the picked swatch, the way a radio group is entered.
+  // Opening lands on the pick, the way a radio group is entered.
   useEffect(() => {
-    swatchRefs.current[openOn]?.focus()
+    const picked = gradientsRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    ;(picked ?? swatchRefs.current[openOn])?.focus()
   }, [openOn])
 
   const apply = ({ l, c, h }: Oklch) => {
@@ -192,7 +206,7 @@ function ColourPanel({
   const shadeStrip = `linear-gradient(to right, ${Array.from({ length: 7 }, (_, step) =>
     oklchToHex({ ...tune, l: SHADE_MIN + ((SHADE_MAX - SHADE_MIN) * step) / 6 }),
   ).join(', ')})`
-  const lowContrast = value !== null && background !== undefined && contrast(value, background) < 3
+  const lowContrast = !gradient && value !== null && background !== undefined && contrast(value, background) < 3
 
   return (
     <motion.div
@@ -219,7 +233,7 @@ function ColourPanel({
     >
       <div role="radiogroup" aria-label="Preset colours" className="grid grid-cols-5 justify-items-center gap-y-2">
         {PRESETS.map((preset, index) => {
-          const checked = preset.hex === value
+          const checked = !gradient && preset.hex === value
           return (
             <button
               key={preset.label}
@@ -242,6 +256,25 @@ function ColourPanel({
           )
         })}
       </div>
+
+      {onGradient && (
+        <div ref={gradientsRef} role="group" aria-label="3D gradients" className="mt-3 flex justify-between border-t border-sand-200 px-0.5 pt-3 dark:border-sand-800">
+          {GRADIENTS.map(({ label, stops }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={gradient === stops}
+              aria-label={`${label} gradient`}
+              title={label}
+              onClick={() => onGradient(stops)}
+              style={{ background: gradientCss(stops) }}
+              className={`size-7 rounded-full outline-offset-2 transition-transform hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100 ${DOT_RING} ${
+                gradient === stops ? 'outline-2 outline-accent' : 'focus-visible:outline-2 focus-visible:outline-accent/40'
+              }`}
+            />
+          ))}
+        </div>
+      )}
 
       <div className="mt-3 space-y-1">
         <Strip

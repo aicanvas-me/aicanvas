@@ -286,7 +286,7 @@ function iconItemFor(spec, allowPaid = false) {
   const m = spec.match(/^@\/app\/_icons\/(?:icons\/([a-z0-9-]+)|(IconBase))$/)
   if (!m) return null
   // A paid style would lock a free install; a premium item installs with premium.
-  if (!allowPaid && /-(duotone|solid|solid-duotone)$/.test(m[1] ?? '')) throw new Error(`generate-registry: ${spec} is a paid icon style`)
+  if (!allowPaid && /-(duotone|solid|solid-duotone|in-3d)$/.test(m[1] ?? '')) throw new Error(`generate-registry: ${spec} is a paid icon style`)
   return m[1] ? `icon-${m[1]}` : 'icon-base'
 }
 

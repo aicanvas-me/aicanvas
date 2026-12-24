@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll, afterEach } from 'vitest'
-import { copyFileSync, existsSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Only the identity layer is stubbed. The registry reads the REAL registry-data/ files through
@@ -601,5 +601,15 @@ describe('hosted MCP: icons', () => {
     expect(r.structuredContent!.installCommand).toBe(
       `npx shadcn@latest add "https://aicanvas.me/r/icon-search-solid-duotone.json?token=${TOKEN}"`,
     )
+  })
+
+  it('refuses 3D to a free account and names its own file to a premium one', async () => {
+    asPlan('free')
+    expect((await call('get_icon_install', { name: 'search', style: '3d' })).isError).toBe(true)
+    if (!readFileSync(catalog, 'utf8').includes('"style":"3d"')) return
+    asPlan('premium')
+    const r = await call('get_icon_install', { name: 'search', style: '3d' })
+    expect(r.structuredContent!.installCommand).toBe(`npx shadcn@latest add "https://aicanvas.me/r/icon-search-in-3d.json?token=${TOKEN}"`)
+    expect(r.structuredContent!.importLine).toBe("import { Search3D } from '@/components/icons/search-in-3d'")
   })
 })

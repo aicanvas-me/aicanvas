@@ -38,7 +38,7 @@ export interface ContentLookup {
 // Catalog/index files the CLI and MCP need to browse — never gated.
 const META_SLUGS = new Set(['registry', 'aicanvas-mcp', 'aicanvas-props', 'icons-index'])
 
-export const PAID_ICON_STYLE = /-(duotone|solid|solid-duotone)$/
+export const PAID_ICON_STYLE = /-(duotone|solid|solid-duotone|in-3d)$/
 
 /**
  * Classify a registry slug (with or without a trailing `.json`).
@@ -99,7 +99,7 @@ export function classifyContent(slugOrFile: string, lookup: ContentLookup): Cont
     if (slug.startsWith(`${system}-`)) return 'premium-standalone'
   }
 
-  // Icons: the Line style is free; Duotone, Solid and Solid duotone are paid. The
+  // Icons: the Line style is free; Duotone, Solid, Solid duotone and 3D are paid. The
   // suffix alone decides for one icon (icon-) and a whole style set (icons-), fail-closed.
   if (/^icons?-/.test(slug) && PAID_ICON_STYLE.test(slug)) return 'premium-standalone'
 

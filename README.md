@@ -46,7 +46,7 @@ Starting a new project? `npx shadcn@latest init` first, then add.
 **Signed out, that command writes a placeholder file instead of the component.**
 The CLI install is tied to a free AI Canvas account, and the setup below takes a
 minute. Signed out you can still install every Line icon
-(`npx shadcn@latest add @aicanvas/icon-search`, or `@aicanvas/icons` for all 820)
+(`npx shadcn@latest add @aicanvas/icon-search`, or `@aicanvas/icons` for all 1,009)
 and the design-system foundation (`@aicanvas/andromeda-tokens`), and reading or
 copying source is free to everyone, on every component page and in this repo
 under [`components-workspace/`](./components-workspace).
@@ -89,7 +89,7 @@ is the default target, not a requirement.
 | --- | --- | --- |
 | **Standalone components and blocks** | 78, MIT, in this repo | 20 |
 | **Design systems** | Andromeda Legacy: 39 components, 4 templates, MIT, in this repo | Andromeda Pro: 70 components, 9 templates |
-| **Icons** | Line style, 820 icons, free with a credit line | Duotone, Solid, Solid duotone |
+| **Icons** | Line style, 1,009 icons, free with a credit line | Duotone, Solid, Solid duotone, 3D |
 | **Remix prompts** | On many free components | The setup is public, the rest needs Premium |
 | **AI Brain**, the rules an agent reads before it builds | Andromeda Legacy's own rules file, in this repo | The installable Brain, for both systems |
 | **[Agent skills](https://aicanvas.me/skills)** | None | Premium, installed through the MCP server |

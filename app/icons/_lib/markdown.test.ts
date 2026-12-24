@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { GRADIENTS } from './gradients'
+import { ICON_STYLES } from './icon-utils'
 import { iconMarkdown } from './markdown'
 import type { IconMeta } from './types'
 
@@ -9,7 +11,7 @@ describe('iconMarkdown', () => {
   it('has no Added date', () => {
     const md = iconMarkdown(icon, '<svg />', line)
     expect(md).not.toContain('Added')
-    expect(md).toContain('- Styles: 4\n- Tags: up')
+    expect(md).toContain(`- Styles: ${ICON_STYLES.length}\n- Tags: up`)
   })
 
   it('uses the picked size, weight and colour', () => {
@@ -23,6 +25,14 @@ describe('iconMarkdown', () => {
     expect(md).toContain("import { ArrowUpSolid } from '@/components/icons/arrow-up-solid'")
     expect(md).toContain('Requires Premium.')
     expect(md).toContain('The SVG of this style comes with AI Canvas Premium.')
+  })
+
+  it('names the 3D icon with its gradient and motion, and has no SVG section', () => {
+    const md = iconMarkdown(icon, null, { ...line, style: '3d' }, { gradient: GRADIENTS[2].stops, motion: 'loop' })
+    expect(md).toContain('@aicanvas/icon-arrow-up-in-3d')
+    expect(md).toContain('<ArrowUp3D size={48} gradient="gold" animate="loop" />')
+    expect(md).toContain('this page shows the 3D style (Premium)')
+    expect(md).not.toContain('SVG')
   })
 
   it('says Line needs no account', () => {
