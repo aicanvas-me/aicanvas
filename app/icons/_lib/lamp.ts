@@ -33,6 +33,11 @@ const RETRY_MS = 1000
 // Page speed, px a ms, where icons under the cursor begin to rest; at twice this all do.
 const RUSH = 1.5
 const GLOW = 128
+// How fast the lamp follows the cursor, lights up and goes out, in ms: over 50 it trails.
+const FOLLOW = 22
+const LIGHT_UP = 40
+const GO_OUT = 140
+const FRAME = 16
 const ease = (dt: number, time: number) => 1 - Math.exp(-dt / time)
 
 /** On screen first, then what the scroll brings (`flow` above 0 is down), then the rest. */
@@ -58,6 +63,8 @@ export class Lamp {
   private open = false
   private last = 0
   private moved = false
+  // after a pause the lamp starts with a normal frame, for a long one would make it jump
+  private rested = true
   // 1, and 0 while the page rushes past
   private calm = 1
   private stale = new Set<Element>()
@@ -216,7 +223,7 @@ export class Lamp {
     this.last = now
     const { at } = this
     const { x: wasX, y: wasY, on: wasOn } = at
-    let busy = this.glide(dt)
+    let busy = this.glide(this.rested ? FRAME : dt)
     const lamp = this.moved || at.x !== wasX || at.y !== wasY || at.on !== wasOn
 
     if (this.stale.size) this.measure()
@@ -282,6 +289,7 @@ export class Lamp {
     const from = performance.now()
     if (jobs.length && !this.draw(jobs)) busy = true
     this.took = performance.now() - from
+    this.rested = !busy
     if (busy) this.wake()
   }
 
@@ -296,8 +304,9 @@ export class Lamp {
     let moving = false
     for (const key of ['x', 'y', 'on'] as const) {
       const gap = goal[key] - at[key]
+      const time = key !== 'on' ? FOLLOW : gap > 0 ? LIGHT_UP : GO_OUT
       if (Math.abs(gap) > (key === 'on' ? 0.004 : 0.3)) {
-        at[key] += gap * (this.still ? 1 : ease(dt, key === 'on' ? 140 : 70))
+        at[key] += gap * (this.still ? 1 : ease(dt, time))
         moving = true
       } else at[key] = goal[key]
     }
@@ -350,7 +359,8 @@ export class Lamp {
     const aim = [dx / far - 0.25, -dy / far + 0.5, 0.8]
     const length = Math.hypot(...aim)
     const turn = this.still ? 0 : lit * 1.15
-    const lean = (away: number) => Math.max(-1, Math.min(1, (away / reach) * 1.5)) * turn
+    // steep in the middle, so a small move shows, and level towards the edge
+    const lean = (away: number) => 0.55 * Math.tanh((away / reach) * 4) * turn
     item.lit = lit
     const mix = (k: 0 | 1 | 2) => REST_LIGHT[k] + (aim[k] / length - REST_LIGHT[k]) * lit
     return {
