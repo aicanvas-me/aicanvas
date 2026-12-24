@@ -78,7 +78,6 @@ export const ICON_3D_GRADIENTS = {} as Record<Icon3DGradient, Icon3DStops>
 export const REST_LIGHT: Vec3 = [0, 0, 1]
 export const LOOP_MS = 0
 export const padOf = (size: number) => size
-export const supports3D = () => false
 export const isPrepared = (markup: string, size: number) => !markup && !size
 export const drawIcon3D = (canvas: HTMLCanvasElement, look: Draw3D) => !canvas && !look
 export const drawIcons3D = (jobs: readonly { canvas: HTMLCanvasElement; look: Draw3D }[]) => !jobs

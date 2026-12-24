@@ -29,6 +29,7 @@ const MARGIN = 160
 // A batch may still run in the next frame; an older one means the GPU falls behind.
 const LATE_MS = 25
 const REST_MS = 120
+const RETRY_MS = 1000
 // Page speed, px a ms, where icons under the cursor begin to rest; at twice this all do.
 const RUSH = 1.5
 const GLOW = 128
@@ -84,6 +85,12 @@ export class Lamp {
     if (!this.items.size) this.listen()
     this.items.add(item)
     this.stale.add(tile.parentElement!)
+    // after a GPU crash the browser hands every canvas back empty
+    const redraw = () => {
+      item.due = Math.min(item.due, performance.now())
+      this.wake()
+    }
+    canvas.addEventListener('contextrestored', redraw)
     this.wake()
     return {
       update: (next: Look3D) => {
@@ -97,9 +104,12 @@ export class Lamp {
         this.wake()
       },
       remove: () => {
+        canvas.removeEventListener('contextrestored', redraw)
         this.items.delete(item)
         this.stale.add(item.grid)
-        if (!this.items.size) this.unlisten()
+        // the tiles that stay move up
+        if (this.items.size) this.wake()
+        else this.unlisten()
       },
     }
   }
@@ -218,7 +228,8 @@ export class Lamp {
       flow ||= top - box.top || 0
       this.tops.set(grid, box.top)
     }
-    const calm = Math.max(0, Math.min(1, 2 - Math.abs(flow) / dt / RUSH))
+    // two frames can carry the same time
+    const calm = Math.max(0, Math.min(1, 2 - Math.abs(flow) / Math.max(1, dt) / RUSH))
     this.calm = Math.abs(calm - this.calm) < 0.02 ? calm : this.calm + (calm - this.calm) * ease(dt, 60)
     if (this.calm < 1) busy = true
     this.cover(this.calm === 0)
@@ -269,7 +280,7 @@ export class Lamp {
     }
     if (lamp) this.shine()
     const from = performance.now()
-    if (jobs.length) this.draw(jobs)
+    if (jobs.length && !this.draw(jobs)) busy = true
     this.took = performance.now() - from
     if (busy) this.wake()
   }
@@ -320,12 +331,16 @@ export class Lamp {
   private draw(jobs: Job[]) {
     const batch = jobs.map((job) => ({ canvas: job.item.canvas, look: this.lookOf(job) }))
     const all = drawIcons3D(batch)
-    batch.forEach(({ canvas, look }) => {
-      if (!all && !drawIcon3D(canvas, look)) return
+    batch.forEach(({ canvas, look }, i) => {
+      if (!all && !drawIcon3D(canvas, look)) {
+        jobs[i].item.due = performance.now() + RETRY_MS
+        return
+      }
       // placed with its pixels, so an icon that waits for its turn is never stretched
       placeCanvas(canvas, look.size)
       if (canvas.dataset.drawn === undefined) canvas.dataset.drawn = ''
     })
+    return all
   }
 
   private lookOf({ item, x, y, lit, reach }: Job): Draw3D {

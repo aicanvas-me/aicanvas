@@ -2,10 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { inOrder, type Look3D } from './lamp'
 
-const gpu = vi.hoisted(() => ({ busy: false, late: false, compiled: Promise.resolve(true), batches: [] as { canvas: HTMLCanvasElement; look: { yaw: number } }[][] }))
+const gpu = vi.hoisted(() => ({ busy: false, late: false, dead: false, compiled: Promise.resolve(true), batches: [] as { canvas: HTMLCanvasElement; look: { yaw: number } }[][] }))
 vi.mock('../_data/Icon3D', () => ({
-  drawIcons3D: (jobs: (typeof gpu.batches)[0]) => (gpu.batches.push(jobs), true),
-  drawIcon3D: () => true,
+  drawIcons3D: (jobs: (typeof gpu.batches)[0]) => (gpu.batches.push(jobs), !gpu.dead),
+  drawIcon3D: () => !gpu.dead,
   gpuBusy3D: (ms = 0) => (ms ? gpu.late : gpu.busy),
   isPrepared: () => false,
   prepare3D: () => gpu.compiled,
@@ -56,7 +56,7 @@ async function column(count: number, press?: [number, number]) {
 
 beforeEach(() => {
   vi.useFakeTimers()
-  Object.assign(gpu, { busy: false, late: false, compiled: Promise.resolve(true), batches: [] })
+  Object.assign(gpu, { busy: false, late: false, dead: false, compiled: Promise.resolve(true), batches: [] })
   ;[scrolled, clock, frames] = [0, 0, []]
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.stubGlobal('devicePixelRatio', 2)
@@ -173,5 +173,47 @@ describe('the lamp', () => {
     expect(rows()).toEqual([0, 1, 2, 3, 4])
     for (let i = 0; i < 12; i++) frame()
     expect(rows()).toEqual(Array.from({ length: 12 }, (_, i) => i))
+  })
+
+  it('goes on after two frames with the same time', async () => {
+    const { grid } = await column(12)
+    grid.dispatchEvent(Object.assign(new Event('pointermove', { bubbles: true }), { clientX: 70, clientY: 150 }))
+    for (let i = 0; i < 5; i++) frame()
+    frame(0)
+    for (let i = 0; i < 40; i++) frame()
+    const { yaw } = gpu.batches.at(-1)!.at(-1)!.look
+    expect(Number.isFinite(yaw)).toBe(true)
+    expect(gpu.batches.flat().every(({ look }) => Number.isFinite(look.yaw))).toBe(true)
+  })
+
+  it('shows an icon that moves up because others left', async () => {
+    const { added, canvases } = await column(12)
+    for (let i = 0; i < 20; i++) frame()
+    const last = canvases[11]
+    expect(last.style.display).not.toBe('block')
+    last.parentElement!.getBoundingClientRect = () => rect(0, SIDE)
+    added.slice(0, 11).forEach((item) => item.remove())
+    frame()
+    expect(last.style.display).toBe('block')
+  })
+
+  it('draws an icon again when the browser hands its canvas back empty', async () => {
+    const { canvases, rowOf } = await column(4)
+    for (let i = 0; i < 20; i++) frame()
+    gpu.batches = []
+    canvases[2].dispatchEvent(new Event('contextrestored'))
+    for (let i = 0; i < 4; i++) frame()
+    expect(gpu.batches.flat().map(({ canvas }) => rowOf(canvas))).toEqual([2])
+  })
+
+  it('tries again after a draw that failed, but not in every frame', async () => {
+    gpu.dead = true
+    const { canvases } = await column(3)
+    for (let i = 0; i < 20; i++) frame()
+    expect(gpu.batches).toHaveLength(1)
+    expect(canvases[0].dataset.drawn).toBeUndefined()
+    gpu.dead = false
+    for (let i = 0; i < 70; i++) frame()
+    expect(canvases.every((canvas) => canvas.dataset.drawn === '')).toBe(true)
   })
 })
