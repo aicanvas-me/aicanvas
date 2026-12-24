@@ -8,7 +8,7 @@
 // untabbable). Reduced motion shows it still. Every card opens its component page.
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Pause } from '@/app/_icons/icons/pause'
 import { Play } from '@/app/_icons/icons/play'
 import { buttonClasses } from '../components/buttonClasses'

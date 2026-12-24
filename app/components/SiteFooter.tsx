@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 
 // ─── SiteFooter ───────────────────────────────────────────────────────────────
 // Shared page footer: a single flat, wrapped row of text links. Order is

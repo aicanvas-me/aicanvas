@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { notFound, redirect } from 'next/navigation'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Download } from '@/app/_icons/icons/download'

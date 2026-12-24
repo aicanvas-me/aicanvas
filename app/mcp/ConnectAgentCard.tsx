@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { motion } from 'framer-motion'
 import { Code } from '@/app/_icons/icons/code'
 import { Bot } from '@/app/_icons/icons/bot'

@@ -1,5 +1,5 @@
 import { Scale } from '@/app/_icons/icons/scale'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { CONTACT_EMAIL } from '../lib/config'
 import { PageHero, PageShell } from '../components/PageKit'
 import { LegalArticle } from '../components/LegalArticle'

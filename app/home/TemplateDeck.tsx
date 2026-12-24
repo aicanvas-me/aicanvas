@@ -11,7 +11,7 @@
 // page fades in.
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight } from '@/app/_icons/icons/arrow-up-right'
 import { Broadcast } from '@/app/_icons/icons/broadcast'

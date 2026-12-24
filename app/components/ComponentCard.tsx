@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ImageSquare } from '@/app/_icons/icons/image-square'
 import { BoltSolid } from '@/app/_icons/icons/bolt-solid'
 import { BadgeCheckSolid } from '@/app/_icons/icons/badge-check-solid'

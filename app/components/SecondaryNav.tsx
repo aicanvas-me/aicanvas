@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { BookOpenText } from '@/app/_icons/icons/book-open-text'
 import { MessageCircleText } from '@/app/_icons/icons/message-circle-text'
 import { Mail } from '@/app/_icons/icons/mail'

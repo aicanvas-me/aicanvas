@@ -5,7 +5,7 @@
 //
 // Every number is counted from source, the same way the Pro overview counts.
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { buttonClasses } from '../components/buttonClasses'
 import { SystemTierChip } from '../_components/SystemTierChip'
 import { ANDROMEDA_COMPONENT_META as PRO_COMPONENT_META } from '../_lib/andromeda-pro/andromeda-meta'

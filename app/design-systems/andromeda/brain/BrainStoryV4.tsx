@@ -19,7 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Group, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { motion, useInView } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Rotate3d } from 'lucide-react'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right';
 import { Fire } from '@/app/_icons/icons/fire';

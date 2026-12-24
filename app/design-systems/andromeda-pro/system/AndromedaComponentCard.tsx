@@ -9,7 +9,7 @@
 //
 // A component with hero card art renders the standalone grid's own card, so the
 // Pro grid looks and works exactly like it; the text card is the fallback.
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowUpRight } from '@/app/_icons/icons/arrow-up-right'
 import { ComponentCard } from '../../../components/ComponentCard'
 import type { CardSource } from '../../../lib/analytics'

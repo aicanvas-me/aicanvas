@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Handshake } from '@/app/_icons/icons/handshake'
 import { PageHero, PageShell } from '../components/PageKit'
 import { LegalArticle } from '../components/LegalArticle'

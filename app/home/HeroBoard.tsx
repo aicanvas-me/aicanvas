@@ -16,7 +16,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { motion, useInView, useReducedMotion, type Transition } from 'framer-motion'
 import { ArrowUp } from '@/app/_icons/icons/arrow-up'
 import { BadgeCheckSolid } from '@/app/_icons/icons/badge-check-solid'

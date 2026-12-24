@@ -4,7 +4,7 @@
 'use client'
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { jetbrainsMono } from '@/app/_fonts/jetbrains-mono'
 import { PageFrame, PageTitle, PageLead } from '../../../_components/DesignSystemPage'
 import { Search } from '@/app/_icons/icons/search';

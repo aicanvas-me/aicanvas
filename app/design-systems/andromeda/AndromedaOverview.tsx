@@ -14,7 +14,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ArrowLeft } from '@/app/_icons/icons/arrow-left';
 import { ArrowRight } from '@/app/_icons/icons/arrow-right';

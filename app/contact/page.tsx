@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { CircleCheck } from '@/app/_icons/icons/circle-check'
 import { Mail } from '@/app/_icons/icons/mail'
 import { Button } from '../components/Button'

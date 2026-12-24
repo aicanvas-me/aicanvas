@@ -22,7 +22,7 @@
 'use client'
 
 import { Fragment, useRef, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { jetbrainsMono } from '@/app/_fonts/jetbrains-mono'
 import { ArrowUpRight } from '@/app/_icons/icons/arrow-up-right'
 import { tokens } from '../../../../lib/andromeda-pro.generated'

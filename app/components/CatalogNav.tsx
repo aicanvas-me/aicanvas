@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type UIEvent } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion'
@@ -236,14 +236,12 @@ function CatalogRow({
   label,
   active,
   onNavigate,
-  prefetch,
   children,
 }: {
   href: string
   label: string
   active: boolean
   onNavigate?: () => void
-  prefetch?: false
   // Anything after the label: a mark, or a word only a screen reader hears.
   children?: ReactNode
 }) {
@@ -251,7 +249,6 @@ function CatalogRow({
     <li>
       <Link
         href={href}
-        prefetch={prefetch}
         onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
         className={`${ROW} ${active ? ROW_ACTIVE : ROW_IDLE}`}
@@ -609,7 +606,7 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
             title={s.label}
             tabIndex={selected ? 0 : -1}
             onClick={() => open(s.id)}
-            onPointerEnter={rail ? () => router.prefetch(LANDING[s.id]) : undefined}
+            onPointerEnter={rail ? () => router.prefetch(LANDING[s.id], { kind: 'full' }) : undefined}
             // Sized so the longest label, "Design systems", fits the 256px
             // rail whole: 12px text, 32px idle tabs, tight active padding.
             className={`relative inline-flex h-8 items-center justify-center gap-1 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
@@ -696,9 +693,6 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
                         href={`/components/${c.slug}`}
                         label={c.name}
                         active={pathname === `/components/${c.slug}`}
-                        // Nearly a hundred rows: prefetching every one in view
-                        // would fetch pages nobody opens.
-                        prefetch={false}
                         onNavigate={onNavigate}
                       >
                         {NEW_COMPONENTS.has(c.slug) && <NewChip />}

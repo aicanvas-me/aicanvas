@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { useMemo, useState } from 'react'
 import { ChevronDown } from '@/app/_icons/icons/chevron-down'
 import { Check } from '@/app/_icons/icons/check'

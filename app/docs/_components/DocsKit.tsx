@@ -6,7 +6,7 @@
 // Server-safe: the interactive pieces (copy buttons, tabs, the nav) are their
 // own client files.
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import type { ReactNode } from 'react'
 import { ArrowLeft } from '@/app/_icons/icons/arrow-left'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'

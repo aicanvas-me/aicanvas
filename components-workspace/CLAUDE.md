@@ -89,7 +89,7 @@ Every component must work on mobile. This is not optional.
 2. Verify there are no TypeScript errors in the files you created
 3. Do NOT write `prompts.ts`: new components ship without a remix prompt (ruled 2026-12-11)
 4. **Add a preliminary registry entry** in `app/lib/component-registry.tsx` with:
-   - The import for the component (no prompts module)
+   - The component added to `app/lib/component-previews.tsx` and imported from there (no prompts module)
    - A temporary entry in `COMPONENTS_RAW` with: slug, name, placeholder description (can be a draft, refined at Integrate step), tags, `dualTheme: true` if applicable, `image: ''` (empty — replaced with the real ImageKit URL at step 8), `PreviewComponent`, `code: componentCodes[slug]`, `prompts: {}`
    - This makes `/components/<slug>` render with full page chrome (title, description, Light/Dark toggle) so the user can iterate with real page context — the Supervisor's new Preview flow lives on `/components/<slug>`, not the bare `/preview/<slug>` route
    - The registry is regenerated automatically when you run `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` — don't forget to run this

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { redirect } from 'next/navigation'
 import { CircleCheck } from '@/app/_icons/icons/circle-check'
 import { ConnectAgentCard } from '../../../mcp/ConnectAgentCard'

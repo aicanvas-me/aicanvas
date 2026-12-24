@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Bug } from '@/app/_icons/icons/bug'
 import { MessageCircleText } from '@/app/_icons/icons/message-circle-text'
 import { CircleCheck } from '@/app/_icons/icons/circle-check'

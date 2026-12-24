@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { buttonClasses } from '../../components/buttonClasses'
 
 // Placeholder for /ideation/components. The Components pole exists in the

@@ -92,6 +92,7 @@ app/lib/standalone-props.generated.ts
 /design-systems/zz-premium-*/
 /registry-data/_premium.json
 app/lib/premium-registry.generated.tsx
+app/lib/premium-previews.generated.tsx
 app/lib/premium-build-info.generated.ts
 /skills-premium/
 app/lib/component-copy.premium.generated.ts

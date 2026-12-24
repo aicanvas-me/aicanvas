@@ -13,15 +13,14 @@
 // the categories stay crawlable through the sidebar on every other page and
 // through /components.
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { useEffect, useId, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ChevronDown } from '@/app/_icons/icons/chevron-down'
 import { CATEGORIES } from '../lib/categories'
 import { BrandIcon } from './BrandIcon'
 
-// prefetch false: a page linked ahead of its launch (/icons) is not prefetched.
-type NavLink = { label: string; href: string; prefetch?: false }
+type NavLink = { label: string; href: string }
 
 const DESIGN_SYSTEMS: NavLink[] = [
   { label: 'Andromeda Pro', href: '/design-systems/andromeda-pro' },
@@ -122,7 +121,6 @@ function Menu({
             <li key={l.href}>
               <Link
                 href={l.href}
-                prefetch={l.prefetch}
                 onClick={() => setOpen(false)}
                 aria-current={pathname === l.href ? 'page' : undefined}
                 className="block rounded-control px-2.5 py-2 text-sm text-sand-700 transition-colors hover:bg-sand-100 hover:text-sand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 aria-[current=page]:bg-sand-100 aria-[current=page]:font-semibold aria-[current=page]:text-sand-900 dark:text-sand-300 dark:hover:bg-sand-900 dark:hover:text-sand-50 dark:aria-[current=page]:bg-sand-900 dark:aria-[current=page]:text-sand-50"
@@ -152,7 +150,7 @@ export function HomeLogo() {
 // the info pages on a tablet.
 const MORE_COMPACT: NavLink[] = [
   { label: 'Docs', href: '/docs' },
-  { label: 'Icons', href: '/icons', prefetch: false },
+  { label: 'Icons', href: '/icons' },
   ...SKILLS,
   { label: 'MCP', href: '/mcp' },
   ...MORE,
@@ -170,7 +168,7 @@ export function HomeNav() {
         <Link href="/docs" aria-current={isOn(pathname, '/docs') ? 'page' : undefined} className={ITEM}>
           Docs
         </Link>
-        <Link href="/icons" prefetch={false} aria-current={isOn(pathname, '/icons') ? 'page' : undefined} className={ITEM}>
+        <Link href="/icons" aria-current={isOn(pathname, '/icons') ? 'page' : undefined} className={ITEM}>
           Icons
         </Link>
         <Menu label="Skills" links={SKILLS} section="/skills" />

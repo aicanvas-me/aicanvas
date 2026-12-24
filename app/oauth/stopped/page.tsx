@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { notFound } from 'next/navigation'
 import { hostedMcpOAuthEnabled } from '../../../lib/flags'
 import { ChevronDown } from '@/app/_icons/icons/chevron-down'

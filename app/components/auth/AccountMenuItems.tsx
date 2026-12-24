@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { History } from '@/app/_icons/icons/history'
 import { Gear } from '@/app/_icons/icons/gear'
 import { Bookmark } from '@/app/_icons/icons/bookmark'

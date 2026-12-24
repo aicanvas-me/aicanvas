@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Flask } from '@/app/_icons/icons/flask'
 import { createClient } from '../../../lib/supabase/server'
 import type { SerializedParticleConfig } from '../../../lab/_lib/preset/serialize'

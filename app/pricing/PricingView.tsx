@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { CircleCheck } from '@/app/_icons/icons/circle-check'
 import { Sparkle } from '@/app/_icons/icons/sparkle'
 import { buttonClasses } from '../components/buttonClasses'

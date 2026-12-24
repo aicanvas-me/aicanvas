@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft } from '@/app/_icons/icons/arrow-left';
 import { ArrowRight } from '@/app/_icons/icons/arrow-right';

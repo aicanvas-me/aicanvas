@@ -3,7 +3,7 @@
 // `/lab/*` (see app/components/{Sidebar,MobileNav}.tsx), so this layout owns
 // the whole chrome for LAB routes.
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { TopAuthPill } from '../components/auth/TopAuthPill'
 import { LabLogo } from './_components/LabLogo'
 
