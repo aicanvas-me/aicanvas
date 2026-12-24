@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { PresetThumb } from './PresetThumb'
 import { summarizeParticleConfig, type SerializedParticleConfig } from './serialize'
 

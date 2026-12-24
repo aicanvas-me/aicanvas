@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { useRouter } from 'next/navigation'
 import { Bot } from '@/app/_icons/icons/bot'
 import { Plus } from '@/app/_icons/icons/plus'

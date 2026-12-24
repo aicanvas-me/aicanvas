@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { cookies, headers } from 'next/headers'
 import { manrope, geistMono } from '@/app/_fonts/site'
 import { GeistPixelCircle } from 'geist/font/pixel'
-import { Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
@@ -237,25 +236,21 @@ export default async function RootLayout({
              <NewYearRibbon />
              {/* The one top bar, across the whole window above the rail and
                  the content, drawn from md up and never remounted: a
-                 navigation swaps only what is below it. It reads the URL, so
-                 it sits inside a Suspense like the rail. */}
-             <Suspense fallback={null}>
-               <TopBar />
-             </Suspense>
+                 navigation swaps only what is below it.
+                 No Suspense around the bars or the rail: React sends a large
+                 boundary after the page and reveals it up to 300ms later, so
+                 the page painted without them and then jumped sideways. */}
+             <TopBar />
              {/* Mobile nav — visible only below md */}
-             <Suspense fallback={null}>
-               <MobileNav />
-             </Suspense>
+             <MobileNav />
              {/* The rail and the content sit side by side under the bar.
                  min-h-0 lets the row take the height the bar leaves and no
                  more, so each of the two scrolls on its own. */}
              <div className="flex min-h-0 flex-1">
              {/* Desktop sidebar — hidden on mobile */}
-             <Suspense fallback={null}>
-               <div className="hidden md:flex">
-                 <Sidebar />
-               </div>
-             </Suspense>
+             <div className="hidden md:flex">
+               <Sidebar />
+             </div>
              {/* Content area scrolls independently of the sidebar.
                  .app-scroll-column (globals.css) reserves the scrollbar
                  gutter so the visible width never shifts between auth

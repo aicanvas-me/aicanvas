@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowLeft } from '@/app/_icons/icons/arrow-left'
 
 export function BackButton({ slug }: { slug: string }) {

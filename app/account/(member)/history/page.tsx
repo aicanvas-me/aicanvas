@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { History } from '@/app/_icons/icons/history'
 import { createClient } from '../../../lib/supabase/server'
 import type { InstallHistoryRow } from '../../../lib/supabase/types'

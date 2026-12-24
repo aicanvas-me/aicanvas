@@ -11,7 +11,7 @@
 // stays plain text for the FAQPage JSON-LD.
 
 import { useState, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { Plus } from '@/app/_icons/icons/plus'
 

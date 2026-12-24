@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { createClient } from '../../lib/supabase/client'
 import { formatAuthError } from '../../lib/auth-errors'
 import { GoogleSignInButton } from '../../account/GoogleSignInButton'

@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['framer-motion'],
     // No upgrade reminders for coding agents in AGENTS.md; upgrades are planned by hand.
     agentUpgrade: false,
+    // A page loaded ahead by SiteLink is reused for 30s (the minimum), not the default
+    // 5 minutes: pages show what the visitor can open, and that changes with a purchase.
+    staleTimes: { static: 30 },
   },
   env: {
     NEXT_PUBLIC_GIT_BRANCH: currentGitBranch(),

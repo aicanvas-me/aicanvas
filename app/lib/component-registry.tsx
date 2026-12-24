@@ -2,161 +2,163 @@ import type { ComponentType, ReactNode } from 'react'
 import type { Tag, Platform } from '../components/ComponentCard'
 import { COMPONENT_COPY, ACCURATE_STACKS } from './component-copy'
 import type { DesignSystemSlug } from './design-system-meta'
-import FloatingCards from '../../components-workspace/floating-cards'
+import {
+  FloatingCards,
+  TextBlurReveal,
+  ParticleSphere,
+  PolaroidStack,
+  GlitchButton,
+  FlipCalendar,
+  RunwayLoader,
+  ChargingWidget,
+  InteractiveDotGrid,
+  RadialToolbar,
+  XGrid,
+  BlindPullToggle,
+  PillToggle,
+  MarkToggle,
+  TagaToggle,
+  NoiseBg,
+  BubbleField,
+  GridLines,
+  DistortionGrid,
+  WaveLines,
+  SphereLines,
+  MagneticDots,
+  MagneticLogoCluster,
+  ParticleConstellation,
+  ScrambleText,
+  NeonClock,
+  NoiseField,
+  EmojiBurst,
+  GlassNavbar,
+  GlassTabBar,
+  GlassTags,
+  GlassCard,
+  GlassModal,
+  GlassDock,
+  GlassSlider,
+  GlassToggle,
+  GlassMusicPlayer,
+  GlassNotification,
+  GlassSidebar,
+  GlassUserMenu,
+  GlassToast,
+  GlassSearchBar,
+  GlassStepper,
+  GlassProgress,
+  GlassAiCompose,
+  AvatarPicker,
+  TaskCards,
+  SlideDeck,
+  LabelCards,
+  AiJobCards,
+  DangerStripes,
+  StickerWall,
+  PeelCornerReveal,
+  JarOfEmotions,
+  ResponsiveLetters,
+  GoodVibes,
+  Playful,
+  Orbit,
+  HaloType,
+  SliceType,
+  StackTower,
+  RippleType,
+  RadialCards,
+  NewProjectModal,
+  VoiceChatPill,
+  UploadProgress,
+  SignaturePad,
+  CuriousAi,
+  CubeCarousel,
+  TiltedCoverflow,
+  InteractiveCardStack,
+  ProductCardDeck,
+  CryptoSwap,
+  MoodTracker,
+  ExpandingTabs,
+  DeleteButton,
+  ScrollWipeGallery,
+  DiamondGrid,
+} from './component-previews'
 import { prompts as floatingCardsPrompts } from '../../components-workspace/floating-cards/prompts'
-import TextBlurReveal from '../../components-workspace/text-blur-reveal'
 import { prompts as textBlurRevealPrompts } from '../../components-workspace/text-blur-reveal/prompts'
-import ParticleSphere from '../../components-workspace/particle-sphere'
 import { prompts as particleSpherePrompts } from '../../components-workspace/particle-sphere/prompts'
-import PolaroidStack from '../../components-workspace/polaroid-stack'
 import { prompts as polaroidStackPrompts } from '../../components-workspace/polaroid-stack/prompts'
-import GlitchButton from '../../components-workspace/glitch-button'
 import { prompts as glitchButtonPrompts } from '../../components-workspace/glitch-button/prompts'
-import FlipCalendar from '../../components-workspace/flip-calendar'
 import { prompts as flipCalendarPrompts } from '../../components-workspace/flip-calendar/prompts'
-import RunwayLoader from '../../components-workspace/runway-loader'
 import { prompts as runwayLoaderPrompts } from '../../components-workspace/runway-loader/prompts'
-import ChargingWidget from '../../components-workspace/charging-widget'
 import { prompts as chargingWidgetPrompts } from '../../components-workspace/charging-widget/prompts'
-import InteractiveDotGrid from '../../components-workspace/dot-grid'
 import { prompts as dotGridPrompts } from '../../components-workspace/dot-grid/prompts'
-import RadialToolbar from '../../components-workspace/radial-toolbar'
 import { prompts as radialToolbarPrompts } from '../../components-workspace/radial-toolbar/prompts'
-import XGrid from '../../components-workspace/x-grid'
 import { prompts as xGridPrompts } from '../../components-workspace/x-grid/prompts'
-import BlindPullToggle from '../../components-workspace/blind-pull-toggle'
 import { prompts as blindPullTogglePrompts } from '../../components-workspace/blind-pull-toggle/prompts'
-import PillToggle from '../../components-workspace/pill-toggle'
 import { prompts as pillTogglePrompts } from '../../components-workspace/pill-toggle/prompts'
-import MarkToggle from '../../components-workspace/mark-toggle'
 import { prompts as markTogglePrompts } from '../../components-workspace/mark-toggle/prompts'
-import TagaToggle from '../../components-workspace/taga-toggle'
 import { prompts as tagaTogglePrompts } from '../../components-workspace/taga-toggle/prompts'
-import NoiseBg from '../../components-workspace/noise-bg'
 import { prompts as noiseBgPrompts } from '../../components-workspace/noise-bg/prompts'
-import BubbleField from '../../components-workspace/bubble-field'
 import { prompts as bubbleFieldPrompts } from '../../components-workspace/bubble-field/prompts'
-import GridLines from '../../components-workspace/grid-lines'
 import { prompts as gridLinesPrompts } from '../../components-workspace/grid-lines/prompts'
-import DistortionGrid from '../../components-workspace/distortion-grid'
 import { prompts as distortionGridPrompts } from '../../components-workspace/distortion-grid/prompts'
-import WaveLines from '../../components-workspace/wave-lines'
 import { prompts as waveLinesPrompts } from '../../components-workspace/wave-lines/prompts'
-import SphereLines from '../../components-workspace/sphere-lines'
 import { prompts as sphereLinesPrompts } from '../../components-workspace/sphere-lines/prompts'
-import MagneticDots from '../../components-workspace/magnetic-dots'
 import { prompts as magneticDotsPrompts } from '../../components-workspace/magnetic-dots/prompts'
-import MagneticLogoCluster from '../../components-workspace/magnetic-logo-cluster'
 import { prompts as magneticLogoClusterPrompts } from '../../components-workspace/magnetic-logo-cluster/prompts'
-import ParticleConstellation from '../../components-workspace/particle-constellation'
 import { prompts as particleConstellationPrompts } from '../../components-workspace/particle-constellation/prompts'
-import ScrambleText from '../../components-workspace/scramble-text'
 import { prompts as scrambleTextPrompts } from '../../components-workspace/scramble-text/prompts'
-import NeonClock from '../../components-workspace/neon-clock'
 import { prompts as neonClockPrompts } from '../../components-workspace/neon-clock/prompts'
-import NoiseField from '../../components-workspace/noise-field'
 import { prompts as noiseFieldPrompts } from '../../components-workspace/noise-field/prompts'
-import EmojiBurst from '../../components-workspace/emoji-burst'
 import { prompts as emojiBurstPrompts } from '../../components-workspace/emoji-burst/prompts'
-import GlassNavbar from '../../components-workspace/glass-navbar'
 import { prompts as glassNavbarPrompts } from '../../components-workspace/glass-navbar/prompts'
-import GlassTabBar from '../../components-workspace/glass-tab-bar'
 import { prompts as glassTabBarPrompts } from '../../components-workspace/glass-tab-bar/prompts'
-import GlassTags from '../../components-workspace/glass-tags'
 import { prompts as glassTagsPrompts } from '../../components-workspace/glass-tags/prompts'
-import GlassCard from '../../components-workspace/glass-card'
 import { prompts as glassCardPrompts } from '../../components-workspace/glass-card/prompts'
-import GlassModal from '../../components-workspace/glass-modal'
 import { prompts as glassModalPrompts } from '../../components-workspace/glass-modal/prompts'
-import GlassDock from '../../components-workspace/glass-dock'
 import { prompts as glassDockPrompts } from '../../components-workspace/glass-dock/prompts'
-import GlassSlider from '../../components-workspace/glass-slider'
 import { prompts as glassSliderPrompts } from '../../components-workspace/glass-slider/prompts'
-import GlassToggle from '../../components-workspace/glass-toggle'
 import { prompts as glassTogglePrompts } from '../../components-workspace/glass-toggle/prompts'
-import GlassMusicPlayer from '../../components-workspace/glass-music-player'
 import { prompts as glassMusicPlayerPrompts } from '../../components-workspace/glass-music-player/prompts'
-import GlassNotification from '../../components-workspace/glass-notification'
 import { prompts as glassNotificationPrompts } from '../../components-workspace/glass-notification/prompts'
-import GlassSidebar from '../../components-workspace/glass-sidebar'
 import { prompts as glassSidebarPrompts } from '../../components-workspace/glass-sidebar/prompts'
-import GlassUserMenu from '../../components-workspace/glass-user-menu'
 import { prompts as glassUserMenuPrompts } from '../../components-workspace/glass-user-menu/prompts'
-import GlassToast from '../../components-workspace/glass-toast'
 import { prompts as glassToastPrompts } from '../../components-workspace/glass-toast/prompts'
-import GlassSearchBar from '../../components-workspace/glass-search-bar'
 import { prompts as glassSearchBarPrompts } from '../../components-workspace/glass-search-bar/prompts'
-import GlassStepper from '../../components-workspace/glass-stepper'
 import { prompts as glassStepperPrompts } from '../../components-workspace/glass-stepper/prompts'
-import GlassProgress from '../../components-workspace/glass-progress'
 import { prompts as glassProgressPrompts } from '../../components-workspace/glass-progress/prompts'
-import GlassAiCompose from '../../components-workspace/glass-ai-compose'
 import { prompts as glassAiComposePrompts } from '../../components-workspace/glass-ai-compose/prompts'
-import AvatarPicker from '../../components-workspace/avatar-picker'
 import { prompts as avatarPickerPrompts } from '../../components-workspace/avatar-picker/prompts'
-import TaskCards from '../../components-workspace/task-cards'
 import { prompts as taskCardsPrompts } from '../../components-workspace/task-cards/prompts'
-import SlideDeck from '../../components-workspace/slide-deck'
 import { prompts as slideDeckPrompts } from '../../components-workspace/slide-deck/prompts'
-import LabelCards from '../../components-workspace/label-cards'
 import { prompts as labelCardsPrompts } from '../../components-workspace/label-cards/prompts'
-import AiJobCards from '../../components-workspace/ai-job-cards'
 import { prompts as aiJobCardsPrompts } from '../../components-workspace/ai-job-cards/prompts'
-import DangerStripes from '../../components-workspace/danger-stripes'
 import { prompts as dangerStripesPrompts } from '../../components-workspace/danger-stripes/prompts'
-import StickerWall from '../../components-workspace/sticker-wall'
 import { prompts as stickerWallPrompts } from '../../components-workspace/sticker-wall/prompts'
-import PeelCornerReveal from '../../components-workspace/peel-corner-reveal'
 import { prompts as peelCornerRevealPrompts } from '../../components-workspace/peel-corner-reveal/prompts'
-import JarOfEmotions from '../../components-workspace/jar-of-emotions'
 import { prompts as jarOfEmotionsPrompts } from '../../components-workspace/jar-of-emotions/prompts'
-import ResponsiveLetters from '../../components-workspace/responsive-letters'
 import { prompts as responsiveLettersPrompts } from '../../components-workspace/responsive-letters/prompts'
-import GoodVibes from '../../components-workspace/good-vibes'
 import { prompts as goodVibesPrompts } from '../../components-workspace/good-vibes/prompts'
-import Playful from '../../components-workspace/playful'
 import { prompts as playfulPrompts } from '../../components-workspace/playful/prompts'
-import Orbit from '../../components-workspace/orbit'
 import { prompts as orbitPrompts } from '../../components-workspace/orbit/prompts'
-import HaloType from '../../components-workspace/halo-type'
 import { prompts as haloTypePrompts } from '../../components-workspace/halo-type/prompts'
-import SliceType from '../../components-workspace/slice-type'
 import { prompts as sliceTypePrompts } from '../../components-workspace/slice-type/prompts'
-import StackTower from '../../components-workspace/stack-tower'
 import { prompts as stackTowerPrompts } from '../../components-workspace/stack-tower/prompts'
-import RippleType from '../../components-workspace/ripple-type'
 import { prompts as rippleTypePrompts } from '../../components-workspace/ripple-type/prompts'
-import RadialCards from '../../components-workspace/radial-cards'
 import { prompts as radialCardsPrompts } from '../../components-workspace/radial-cards/prompts'
-import NewProjectModal from '../../components-workspace/new-project-modal'
 import { prompts as newProjectModalPrompts } from '../../components-workspace/new-project-modal/prompts'
-import VoiceChatPill from '../../components-workspace/voice-chat-pill'
 import { prompts as voiceChatPillPrompts } from '../../components-workspace/voice-chat-pill/prompts'
-import UploadProgress from '../../components-workspace/upload-progress'
 import { prompts as uploadProgressPrompts } from '../../components-workspace/upload-progress/prompts'
-import SignaturePad from '../../components-workspace/signature-pad'
 import { prompts as signaturePadPrompts } from '../../components-workspace/signature-pad/prompts'
-import CuriousAi from '../../components-workspace/curious-ai'
 import { prompts as curiousAiPrompts } from '../../components-workspace/curious-ai/prompts'
-import CubeCarousel from '../../components-workspace/cube-carousel'
 import { prompts as cubeCarouselPrompts } from '../../components-workspace/cube-carousel/prompts'
-import TiltedCoverflow from '../../components-workspace/tilted-coverflow'
 import { prompts as tiltedCoverflowPrompts } from '../../components-workspace/tilted-coverflow/prompts'
-import InteractiveCardStack from '../../components-workspace/interactive-card-stack'
 import { prompts as interactiveCardStackPrompts } from '../../components-workspace/interactive-card-stack/prompts'
-import ProductCardDeck from '../../components-workspace/product-card-deck'
 import { prompts as productCardDeckPrompts } from '../../components-workspace/product-card-deck/prompts'
-import CryptoSwap from '../../components-workspace/crypto-swap'
 import { prompts as cryptoSwapPrompts } from '../../components-workspace/crypto-swap/prompts'
-import MoodTracker from '../../components-workspace/mood-tracker'
 import { prompts as moodTrackerPrompts } from '../../components-workspace/mood-tracker/prompts'
-import ExpandingTabs from '../../components-workspace/expanding-tabs'
 import { prompts as expandingTabsPrompts } from '../../components-workspace/expanding-tabs/prompts'
-import DeleteButton from '../../components-workspace/delete-button'
 import { prompts as deleteButtonPrompts } from '../../components-workspace/delete-button/prompts'
-import ScrollWipeGallery from '../../components-workspace/scroll-wipe-gallery'
 import { prompts as scrollWipeGalleryPrompts } from '../../components-workspace/scroll-wipe-gallery/prompts'
-import DiamondGrid from '../../components-workspace/diamond-grid'
 import { prompts as diamondGridPrompts } from '../../components-workspace/diamond-grid/prompts'
 import { componentCodes } from './component-codes.generated'
 

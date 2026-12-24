@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Clock } from '@/app/_icons/icons/clock'
 import { buttonClasses } from '../buttonClasses'
 import { usePremiumStatus } from './usePremiumStatus'

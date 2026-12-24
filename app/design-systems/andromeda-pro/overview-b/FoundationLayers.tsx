@@ -11,7 +11,7 @@
 // against the brand ramp, per theme, so the cards cannot drift from tokens.ts.
 
 import type { CSSProperties, ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowDown } from '@/app/_icons/icons/arrow-down'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { buttonClasses } from '../../../components/buttonClasses'

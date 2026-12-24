@@ -4,7 +4,7 @@
 // template frame, the FAQ stickers, the agent install panel and the islands
 // hydrate.
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { ChevronRight } from '@/app/_icons/icons/chevron-right'
 import { Code } from '@/app/_icons/icons/code'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Lock } from '@/app/_icons/icons/lock'
 import { LogIn } from '@/app/_icons/icons/log-in'
 import { CodeBlock, Toast, useToast } from '../mcp/InstallCards'

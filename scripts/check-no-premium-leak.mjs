@@ -5,7 +5,7 @@
  * Refuses to let premium material enter the PUBLIC aicanvas repo, by PATH, by
  * CONTENT MARKER, and by SECRET SHAPE:
  *   - injected premium working folders   (components-workspace|design-systems)/zz-premium-*
- *   - generated premium shims            *.premium.generated.(ts|tsx), premium-registry.generated.*
+ *   - generated premium shims            *.premium.generated.(ts|tsx), premium-{registry,previews}.generated.*
  *   - injected vault systems and output  design-systems/andromeda-pro/, the inject shims, _premium.json
  *   - the premium source marker          a fixed token the inject script stamps
  *                                         into every premium file (in ANY path)
@@ -56,7 +56,7 @@ function readContent(f) {
 const PREMIUM_PATH =
   /(^|\/)(components-workspace-premium|design-systems-premium)\/|(^|\/)(components-workspace|design-systems)\/zz-premium-/
 const PREMIUM_GENERATED =
-  /\.premium\.generated\.(ts|tsx|js)$|(^|\/)premium-registry\.generated\.|(^|\/)component-copy\.premium\.generated\./
+  /\.premium\.generated\.(ts|tsx|js)$|(^|\/)premium-(registry|previews)\.generated\.|(^|\/)component-copy\.premium\.generated\./
 // Whole-system trees inject copies from the vault (manifest key `systems`), and
 // the shims and stamps inject writes beside them. All gitignored, so only a
 // force-add reaches here. Slugs are static, one per injected-only system, the

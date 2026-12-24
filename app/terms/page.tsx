@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Scale } from '@/app/_icons/icons/scale'
 import { CONTACT_EMAIL } from '../lib/config'
 import { PageHero, PageShell } from '../components/PageKit'

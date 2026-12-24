@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import type { SectionProps } from '../section-types'
 import { Reveal } from '../Reveal'
 import { StageLight } from '@/app/components/StageLight'

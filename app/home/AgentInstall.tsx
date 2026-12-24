@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { Check } from '@/app/_icons/icons/check'
 import { Sparkle } from '@/app/_icons/icons/sparkle'

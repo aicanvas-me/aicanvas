@@ -56,7 +56,7 @@ After adding or confirming the comment, run `node scripts/generate-component-cod
 ### Step 2 — Finalize the registry entry
 The Builder already added a **preliminary entry** at Build time (imports, slug, name, placeholder description, tags, `image: ''`, `prompts: {}` or similar). Your job is to FINALIZE it:
 
-1. Verify the component import (plus the prompts import, only when `prompts.ts` exists) is present at the top of `app/lib/component-registry.tsx`
+1. Verify the component has its lazy line in `app/lib/component-previews.tsx` and is imported from there in `app/lib/component-registry.tsx`, never straight from `components-workspace/` (that puts its code on every component page). The prompts import stays in the registry, only when `prompts.ts` exists
 2. Review the `description` field:
    - Passes SEO audit (75–90 chars, ends with period, names visual + interaction, category keyword)
    - Reflects what the component ACTUALLY does (may have drifted during Adjust cycles)
@@ -102,7 +102,7 @@ Before reporting back, verify every item:
 
 - [ ] Font comment (`// font:` or `// font-pkg:`) added to `index.tsx` if component uses a specific named font
 - [ ] `node scripts/generate-component-codes.mjs && node scripts/generate-registry.mjs` ran after any `index.tsx` change
-- [ ] Component imported in `component-registry.tsx`
+- [ ] Component added to `component-previews.tsx` and imported from it in `component-registry.tsx`
 - [ ] Prompts imported in `component-registry.tsx` only when `prompts.ts` exists; otherwise `prompts: {}`
 - [ ] Registry entry appended to `COMPONENTS` array
 - [ ] `description` passes SEO audit (see `supervisor/skills/seo-metadata.md`): 75–90 chars, ends with period, names the visual + interaction, includes category keyword

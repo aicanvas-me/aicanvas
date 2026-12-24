@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { CircleCheck } from '@/app/_icons/icons/circle-check'
 import { Infinity as InfinityIcon } from '@/app/_icons/icons/infinity'
 import { Bolt } from '@/app/_icons/icons/bolt'

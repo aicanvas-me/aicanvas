@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { PageHero } from '../components/PageKit'
 import { StackedCards } from '../home/islands'
 import { useCheckoutHandoff } from '../lib/checkout-handoff'

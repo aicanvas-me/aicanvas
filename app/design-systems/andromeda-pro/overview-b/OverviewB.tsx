@@ -5,7 +5,7 @@
 'use client'
 
 import { Fragment, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { Brain } from '@/app/_icons/icons/brain'
 import { MessageCircleText } from '@/app/_icons/icons/message-circle-text'

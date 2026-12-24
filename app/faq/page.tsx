@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { CircleQuestion } from '@/app/_icons/icons/circle-question'
 import { SITE_URL } from '../lib/config'

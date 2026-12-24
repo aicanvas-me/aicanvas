@@ -8,7 +8,7 @@
 // height, the same as the FAQ page.
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { Plus } from '@/app/_icons/icons/plus'
 import { FaqAnswer, type FaqRow } from '../components/FaqRows'

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { Bolt } from '@/app/_icons/icons/bolt'
 import { Info } from '@/app/_icons/icons/info'

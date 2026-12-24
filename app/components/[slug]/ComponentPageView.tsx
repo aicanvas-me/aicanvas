@@ -4,7 +4,7 @@ import { Fragment, useState, useEffect, useLayoutEffect, useRef, useCallback } f
 import { useRouter } from 'next/navigation'
 import type { CSSProperties, ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Eye } from '@/app/_icons/icons/eye'
 import { Code } from '@/app/_icons/icons/code'
 import { Check } from '@/app/_icons/icons/check'

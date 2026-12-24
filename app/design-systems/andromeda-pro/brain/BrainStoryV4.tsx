@@ -18,7 +18,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { Mesh } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { Rotate3d } from 'lucide-react'
 import { Check } from '@/app/_icons/icons/check'
 import { LockSimple } from '@/app/_icons/icons/lock-simple'

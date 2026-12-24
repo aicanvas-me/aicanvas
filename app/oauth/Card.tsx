@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 
 // A focus page: the site rail and top bar step aside (FOCUS_ROUTE_RE), so the card is the
 // whole screen. The logo is the only way out.

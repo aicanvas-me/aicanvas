@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/app/components/SiteLink'
 import { ArrowRight } from '@/app/_icons/icons/arrow-right'
 import { buttonClasses } from '../../components/buttonClasses'
 import { SectionHead } from '../../components/PageKit'
