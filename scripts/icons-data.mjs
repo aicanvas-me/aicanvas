@@ -70,7 +70,7 @@ export interface Draw3D {
   light?: Vec3
   part?: readonly [number, number]
   shadow?: number
-  softShadow?: boolean
+  onLight?: boolean
   moving?: boolean
   dpr?: number
 }
