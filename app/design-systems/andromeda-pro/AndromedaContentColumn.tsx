@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { RailFooter } from '../../components/RailFooter'
+import { SpecAhead } from '../../_lib/andromeda-pro/matrix/SpecAhead'
 import { tokens } from '../../lib/andromeda-pro.generated'
 
 // Template leaf routes own the full viewport (sidebar + topbar are suppressed).
@@ -50,6 +51,7 @@ export function AndromedaContentColumn({ children }: { children: ReactNode }) {
 
   return (
     <div className={className} style={style}>
+      <SpecAhead />
       {/* isolate: page content forms its OWN stacking context, so a component
           z-index (menus mount at zIndex 1000) can never climb over the site's
           top bar, which the root layout renders above this column.
