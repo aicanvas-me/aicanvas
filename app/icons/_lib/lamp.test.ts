@@ -2,12 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { inOrder, type Look3D } from './lamp'
 
-const gpu = vi.hoisted(() => ({ busy: false, late: false, dead: false, compiled: Promise.resolve(true), batches: [] as { canvas: HTMLCanvasElement; look: { yaw: number } }[][] }))
+const gpu = vi.hoisted(() => ({ busy: false, late: false, dead: false, compiled: Promise.resolve(true), density: null as (() => void) | null, batches: [] as { canvas: HTMLCanvasElement; look: { yaw: number } }[][] }))
 vi.mock('../_data/Icon3D', () => ({
   drawIcons3D: (jobs: (typeof gpu.batches)[0]) => (gpu.batches.push(jobs), !gpu.dead),
   drawIcon3D: () => !gpu.dead,
   gpuBusy3D: (ms = 0) => (ms ? gpu.late : gpu.busy),
   isPrepared: () => false,
+  onDensity: (changed: () => void) => ((gpu.density = changed), () => (gpu.density = null)),
   prepare3D: () => gpu.compiled,
   placeCanvas: (canvas: HTMLCanvasElement, size: number) => (canvas.style.width = `${size}px`),
   REST_LIGHT: [0, 0, 1],
@@ -113,6 +114,18 @@ describe('the lamp', () => {
     for (const by of [600, 200, -800]) scroll(by)
     for (let i = 0; i < 30; i++) frame()
     expect(gpu.batches).toHaveLength(drawn)
+  })
+
+  it('draws again on a screen with another pixel density, and stops watching when empty', async () => {
+    const { added } = await column(3)
+    for (let i = 0; i < 10; i++) frame()
+    const drawn = gpu.batches.length
+    vi.stubGlobal('devicePixelRatio', 1)
+    gpu.density!()
+    for (let i = 0; i < 10; i++) frame()
+    expect(gpu.batches.slice(drawn).flat()).toHaveLength(3)
+    added.forEach(({ remove }) => remove())
+    expect(gpu.density).toBeNull()
   })
 
   it('gives the GPU no new icons once it falls behind', async () => {

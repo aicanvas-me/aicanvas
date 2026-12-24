@@ -1,5 +1,5 @@
 import type { Gradient } from './gradients'
-import { drawIcon3D, drawIcons3D, gpuBusy3D, isPrepared, placeCanvas, prepare3D, REST_LIGHT, type Draw3D } from '../_data/Icon3D'
+import { drawIcon3D, drawIcons3D, gpuBusy3D, isPrepared, onDensity, placeCanvas, prepare3D, REST_LIGHT, type Draw3D } from '../_data/Icon3D'
 
 // Draws a grid's 3D icons and lights them: the cursor is a small lamp, and only the
 // icon under it and its close neighbours turn towards it.
@@ -73,6 +73,7 @@ export class Lamp {
   private took = 0
   private cut = false
   private dpr = devicePixelRatio
+  private unwatch = () => {}
   private still = matchMedia('(prefers-reduced-motion: reduce)').matches
   private touch = matchMedia('(hover: none)').matches
 
@@ -115,8 +116,10 @@ export class Lamp {
         this.items.delete(item)
         this.stale.add(item.grid)
         // the tiles that stay move up
-        if (this.items.size) this.wake()
-        else this.unlisten()
+        if (this.items.size) return this.wake()
+        this.stale.clear()
+        this.tops.clear()
+        this.unlisten()
       },
     }
   }
@@ -142,6 +145,7 @@ export class Lamp {
     // capture: the page scrolls inside its own column, and scroll does not bubble
     window.addEventListener('scroll', this.onScroll, { capture: true, passive: true })
     window.addEventListener('resize', this.onResize)
+    this.unwatch = onDensity(this.onResize)
   }
 
   private unlisten() {
@@ -156,6 +160,7 @@ export class Lamp {
     window.removeEventListener('pointerdown', this.onPress, true)
     window.removeEventListener('scroll', this.onScroll, { capture: true })
     window.removeEventListener('resize', this.onResize)
+    this.unwatch()
   }
 
   private onMove = (event: PointerEvent) => {
