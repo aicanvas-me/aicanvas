@@ -450,8 +450,8 @@ function writeFreeDsPlaceholders(system, expectedNames, injectedSet) {
 // so Pro's app files (written against Pro's prop/token shapes) are never
 // typechecked against Legacy's narrower ones. See the module header comment.
 // Planet is the only component that imports three.js. Starred like the rest, it
-// put the whole 3D engine on every Andromeda Pro page; lazy, only a page that
-// draws a Planet loads it.
+// put the whole 3D engine on every page that reads this shim. The examples shim
+// still brings it to the template pages.
 const lazyPlanet = (root) => [
   "import dynamic from 'next/dynamic'",
   `export const Planet = dynamic(() => import('${root}/components/Planet').then((m) => m.Planet))`,
