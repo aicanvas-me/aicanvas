@@ -41,6 +41,15 @@ describe('SiteLink', () => {
     expect(ahead(a)).toBe('false')
   })
 
+  it('does not load a second time after a quick click', () => {
+    const a = render(h(SiteLink, { href: '/icons' }, 'Icons')).getByText('Icons')
+    fireEvent.pointerEnter(a)
+    fireEvent.focus(a)
+    fireEvent.click(a)
+    wait(500)
+    expect(ahead(a)).toBe('false')
+  })
+
   it('loads on keyboard focus too', () => {
     const a = render(h(SiteLink, { href: '/icons' }, 'Icons')).getByText('Icons')
     fireEvent.focus(a)

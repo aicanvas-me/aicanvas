@@ -20,6 +20,7 @@ export default function SiteLink({
   onPointerLeave,
   onFocus,
   onBlur,
+  onClick,
   ...props
 }: ComponentProps<typeof NextLink>) {
   const [pointed, setPointed] = useState(false)
@@ -58,6 +59,11 @@ export default function SiteLink({
       onBlur={(e) => {
         onBlur?.(e)
         leave()
+      }}
+      // The click loads the page itself: a wait still running would load it twice.
+      onClick={(e) => {
+        clearTimeout(timer.current)
+        onClick?.(e)
       }}
     />
   )
