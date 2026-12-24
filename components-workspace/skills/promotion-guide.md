@@ -215,9 +215,12 @@ For the first promotion (`andromeda-button`), only the Claude Code lane was fill
 
 Once the wrapper folder exists with `index.tsx`, `prompts.ts`, and `spec.md`, follow these steps to get the card on the homepage grid. This is the same flow as any standalone integration — the `integration/CLAUDE.md` file documents it, and promotion adds no special cases.
 
-1. **Register imports** in `app/lib/component-registry.tsx`:
+1. **Register imports**: the preview in `app/lib/component-previews.tsx`, then both in `app/lib/component-registry.tsx`:
    ```tsx
-   import { AndromedaButton } from '../../components-workspace/andromeda-button'
+   // component-previews.tsx
+   export const AndromedaButton = dynamic<object>(() => import('../../components-workspace/andromeda-button').then((m) => m.AndromedaButton))
+   // component-registry.tsx
+   import { AndromedaButton } from './component-previews'
    import { prompts as andromedaButtonPrompts } from '../../components-workspace/andromeda-button/prompts'
    ```
 

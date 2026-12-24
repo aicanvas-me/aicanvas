@@ -107,6 +107,7 @@ app/lib/andromeda-v2.generated.tsx
 # injected Pro example, else the committed Legacy one, else a placeholder), and
 # the component-lib helpers (client-only, kept out of the components shim).
 app/lib/andromeda-pro.generated/
+app/lib/andromeda-pro.generated.tsx
 app/lib/andromeda-pro-examples.generated.tsx
 app/lib/andromeda-pro-helpers.generated.tsx
 

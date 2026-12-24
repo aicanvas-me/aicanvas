@@ -1,6 +1,6 @@
 'use client'
 
-import Link from '@/app/components/SiteLink'
+import Link, { DWELL } from '@/app/components/SiteLink'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type UIEvent } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion'
@@ -471,10 +471,14 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
   const segment = hand ?? segmentForPath(pathname)
   const pick = (next: CatalogSegment) => setHand(next)
   const router = useRouter()
+  // The tabs are buttons, so they load their page ahead by the same rule as SiteLink.
+  const aim = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(aim.current), [])
   // A click on the rail: the list flips at once, the page follows. A segment
   // the route already belongs to stays where it is (Components on a
   // component page does not throw you back to the grid).
   const open = (next: CatalogSegment) => {
+    clearTimeout(aim.current)
     pick(next)
     if (rail && next !== segmentForPath(pathname)) router.push(LANDING[next])
   }
@@ -606,7 +610,12 @@ export function CatalogNav({ onNavigate, rail = false }: { onNavigate?: () => vo
             title={s.label}
             tabIndex={selected ? 0 : -1}
             onClick={() => open(s.id)}
-            onPointerEnter={rail ? () => router.prefetch(LANDING[s.id], { kind: 'full' }) : undefined}
+            onPointerEnter={(e) => {
+              if (!rail || e.pointerType === 'touch' || s.id === segmentForPath(pathname)) return
+              clearTimeout(aim.current)
+              aim.current = setTimeout(() => router.prefetch(LANDING[s.id], { kind: 'full' }), DWELL)
+            }}
+            onPointerLeave={() => clearTimeout(aim.current)}
             // Sized so the longest label, "Design systems", fits the 256px
             // rail whole: 12px text, 32px idle tabs, tight active padding.
             className={`relative inline-flex h-8 items-center justify-center gap-1 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${

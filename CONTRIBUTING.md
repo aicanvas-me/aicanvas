@@ -61,8 +61,9 @@ here. A clone builds the free library only, and that is the supported path.
 3. Every component ships one platform-agnostic remix prompt in `prompts.ts`.
    `npm run lint:prompts` reports on every prompt and always exits 0;
    `node scripts/lint-prompts.mjs --strict <slug>` is the one that fails.
-4. Register it in `app/lib/component-registry.tsx`. Never rename or delete an
-   existing entry.
+4. Add its lazy line to `app/lib/component-previews.tsx`, then register it in
+   `app/lib/component-registry.tsx`, importing it from there. Never rename or
+   delete an existing entry.
 5. Keep shipped component code close to comment-free. Buyers copy these files
    into their own projects: a comment earns its place only when removing it
    breaks something silently. `skills/code-comments.md` is the full rule.

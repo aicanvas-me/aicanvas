@@ -25,7 +25,7 @@ Verify the component renders without errors before handing off to the integrator
 
 ### 5. Done
 Your job ends here. The Integrator Agent will:
-- Add the component to `app/lib/component-registry.tsx`
+- Add the component to `app/lib/component-previews.tsx` and `app/lib/component-registry.tsx`
 - Make it available on the website at `/components/your-component-name`
 - Add it to the homepage grid automatically
 
