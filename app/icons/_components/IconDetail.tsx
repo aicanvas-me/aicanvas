@@ -34,7 +34,7 @@ import { OtherStyleMark, PreviewStage } from './PreviewStage'
 import { MotionPicker, StageIcon3D } from './Stage3D'
 import { StylePicker } from './StylePicker'
 import { TuneSlider } from './TuneSlider'
-import { use3D } from './use3D'
+import { use3D, warm3D } from './use3D'
 import { useIconVariant } from './useIconVariant'
 import { iconMarkdown } from '../_lib/markdown'
 import { isPreview } from '../_lib/preview'
@@ -43,6 +43,9 @@ import { buildSvg } from '../_lib/svg'
 // The overview's tiles stop at 64px; a bigger pick here still draws the related
 // tiles at the size they were built for.
 const TILE_MAX_SIZE = 64
+
+// A page that opens in 3D gets its drawing code ready before React has started.
+if (typeof window !== 'undefined' && fromIconQuery(window.location.search).style === '3d') warm3D()
 
 const ROUND_BUTTON =
   'inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-sand-300 text-sand-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-sand-700 dark:text-sand-300'
@@ -363,7 +366,7 @@ export function IconDetail({
                   ))}
                 </div>
               </TileLookContext.Provider>
-              {in3D && engine && <GridGlow lamp={engine.gridLamp()} />}
+              {in3D && engine && <GridGlow lamp={engine.gridLamp()} dark={theme === 'dark'} />}
             </div>
           </section>
         )}

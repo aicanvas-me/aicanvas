@@ -4,6 +4,7 @@ import { Fragment, useRef, useState, type KeyboardEvent } from 'react'
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import { ICON_STYLES } from '../_lib/icon-utils'
 import type { IconStyle } from '../_lib/types'
+import { warm3D } from './use3D'
 
 // The style switch: one track, the pick sliding between segments. Line, the
 // free style, stands apart from the paid ones, and nothing looks locked:
@@ -72,6 +73,8 @@ export function StylePicker({
               disabled={off}
               title={off ? 'This browser cannot draw 3D' : premium ? 'Free to preview, download with Premium' : undefined}
               tabIndex={selected ? 0 : -1}
+              onPointerEnter={is3D ? warm3D : undefined}
+              onFocus={is3D ? warm3D : undefined}
               onClick={(event) => onChange(style.id, event.currentTarget)}
               onKeyDown={(event) => onKey(event, index)}
               className={`relative inline-flex h-8 min-w-0 flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-40 @min-[560px]:gap-2 @min-[560px]:px-3 ${

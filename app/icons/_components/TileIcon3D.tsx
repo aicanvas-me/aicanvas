@@ -5,7 +5,7 @@ import { weightStroke, type IconWeight } from '../_lib/icon-utils'
 import type { Gradient } from '../_lib/gradients'
 import type { Lamp, Look3D } from '../_lib/lamp'
 
-export type Depth = { lamp: Lamp; padOf: (size: number) => number; gradient: Gradient | null; dark: boolean }
+export type Depth = { lamp: Lamp; gradient: Gradient | null; dark: boolean }
 
 /** A grid's 3D icon. Its lamp draws it and fades it in; nothing flat shows before that. */
 export function TileIcon3D({
@@ -13,7 +13,7 @@ export function TileIcon3D({
   size,
   weight,
   colour,
-  depth: { lamp, padOf, gradient, dark },
+  depth: { lamp, gradient, dark },
 }: {
   markup: string
   size: number
@@ -43,14 +43,12 @@ export function TileIcon3D({
       item.current = null
     }
   }, [lamp])
-  const box = size + 2 * padOf(size)
   return (
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <canvas
         ref={canvasRef}
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 hidden max-w-none -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-200 ease-out data-[drawn]:opacity-100 motion-reduce:transition-none"
-        style={{ width: box, height: box }}
+        className="pointer-events-none absolute hidden max-w-none opacity-0 transition-opacity duration-200 ease-out data-[drawn]:opacity-100 motion-reduce:transition-none"
       />
     </span>
   )

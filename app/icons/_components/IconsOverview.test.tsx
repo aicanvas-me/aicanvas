@@ -32,6 +32,9 @@ vi.mock('../_lib/categories', async (importOriginal) => ({
   ICON_COUNT: 820,
 }))
 
+// jsdom has no matchMedia, and the lamp asks it for reduced motion
+window.matchMedia = () => Object.assign(new EventTarget(), { matches: false }) as MediaQueryList
+
 afterEach(() => {
   cleanup()
   localStorage.clear()

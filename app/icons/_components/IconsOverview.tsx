@@ -33,12 +33,12 @@ import { SIZE_MAX, SIZE_MIN, SIZE_MIN_3D, SIZE_STEP, sizeFor, toIconQuery } from
 import { saveBlob } from '../_lib/save-blob'
 import { ICON_DEFAULTS, storeSettings, storedSettings } from '../_lib/settings-store'
 import { RailFooter } from '@/app/components/RailFooter'
-import { ICON_GRID_CLASS } from '../_lib/tile-grid'
 import type { IconGridMeta, IconMarkupMap, IconMeta, IconStyle } from '../_lib/types'
 import { ColourControl } from './ColourControl'
 import { IconTile, TileLookContext } from './IconTile'
 import { GridGlow } from './LampGlow'
 import { StylePicker } from './StylePicker'
+import { TileParts } from './TileParts'
 import { TuneSlider } from './TuneSlider'
 import { use3D } from './use3D'
 import { useIconVariant } from './useIconVariant'
@@ -349,7 +349,7 @@ export function IconsOverview({
                   {group.label}
                   <span className="ml-2 font-normal text-sand-600 dark:text-sand-400">{group.icons.length}</span>
                 </h2>
-                <div className={ICON_GRID_CLASS}>
+                <TileParts>
                   {group.icons.map((icon) => (
                     <IconTile
                       key={icon.name}
@@ -358,7 +358,7 @@ export function IconsOverview({
                       liveQuery
                     />
                   ))}
-                </div>
+                </TileParts>
               </section>
             ))}
           </div>
@@ -550,7 +550,7 @@ export function IconsOverview({
 
         <div data-lamp-area="" className="relative isolate">
           <TileLookContext.Provider value={gridLook}>{grid}</TileLookContext.Provider>
-          {in3D && engine && <GridGlow lamp={engine.gridLamp()} />}
+          {in3D && engine && <GridGlow lamp={engine.gridLamp()} dark={theme === 'dark'} />}
         </div>
       </PageFrame>
     </main>

@@ -19,7 +19,7 @@ import type { IconGridMeta, IconStyle } from '../_lib/types'
 import { IconSvg, useLineOf3D } from './IconSvg'
 import { TileIcon3D, type Depth } from './TileIcon3D'
 import { useMaySave } from './useMaySave'
-import { useNearView } from './useNearView'
+import { NearContext } from './useNearView'
 
 export type TileLook = {
   size: number
@@ -73,7 +73,7 @@ export const IconTile = memo(function IconTile({
       ? null
       : { size, weight, colour, exportColour, exportSize: exportSize ?? size, style }
   const tileRef = useRef<HTMLDivElement>(null)
-  const near = useNearView(tileRef)
+  const near = useContext(NearContext)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [saving, setSaving] = useState<Saving>(null)
