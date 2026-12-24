@@ -21,8 +21,9 @@
  *                            tree (design-systems/andromeda/components/)
  * and always writes the gitignored app/lib/andromeda-v2.generated.tsx (Andromeda
  * Legacy's bridge for the vault-authored free-lane components) and the Andromeda
- * Pro shims (app/lib/andromeda-pro*.generated.tsx: components + tokens, helpers,
- * template compositions): real re-exports when injected, the committed Legacy
+ * Pro shims (app/lib/andromeda-pro.generated/index.tsx: components + tokens;
+ * app/lib/andromeda-pro-{helpers,examples}.generated.tsx: helpers, template
+ * compositions): real re-exports when injected, the committed Legacy
  * tree or placeholder panels on degraded builds, so a fork with no vault still
  * compiles and renders. On a degraded Pro build every re-exported name is also
  * typed `any` (values still come from Legacy at runtime) so Pro's app files are
