@@ -407,7 +407,7 @@ const PROPS_3D: typeof PROPS = [
   { prop: 'color', type: 'string', fallback: '', note: 'One plain metal colour instead of the gradient.' },
   { prop: 'animate', type: MOTIONS.map(({ id }) => `'${id}'`).join(' | '), fallback: '', note: 'Draws itself in view, on hover, or in a loop. Still when left out.' },
   { prop: 'interactive', type: 'boolean', fallback: 'true', note: 'Tilts towards the cursor. Put data-icon-hover on a parent to react to all of it.' },
-  { prop: 'surface', type: "'dark' | 'light'", fallback: '', note: 'What it sits on, for the shadow and colours. Read from the text colour when left out.' },
+  { prop: 'surface', type: "'dark' | 'light'", fallback: '', note: 'What it sits on, for the shadow. Read from the text colour when left out.' },
   { prop: 'className', type: 'string', fallback: '', note: 'Any utility class, passed to the span around it.' },
 ]
 

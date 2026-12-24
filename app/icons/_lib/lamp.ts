@@ -359,7 +359,7 @@ export class Lamp {
       yaw: lean(dx),
       pitch: lean(dy),
       shadow: dark ? 0.7 : 0.12,
-      onLight: !dark,
+      softShadow: !dark,
     }
   }
 }
