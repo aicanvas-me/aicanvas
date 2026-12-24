@@ -50,6 +50,13 @@ describe('SiteLink', () => {
     expect(ahead(a)).toBe('false')
   })
 
+  it('loads nothing ahead for a finger', () => {
+    const a = render(h(SiteLink, { href: '/icons' }, 'Icons')).getByText('Icons')
+    fireEvent(a, Object.assign(new MouseEvent('pointerover', { bubbles: true }), { pointerType: 'touch' }))
+    wait(500)
+    expect(ahead(a)).toBe('false')
+  })
+
   it('loads on keyboard focus too', () => {
     const a = render(h(SiteLink, { href: '/icons' }, 'Icons')).getByText('Icons')
     fireEvent.focus(a)

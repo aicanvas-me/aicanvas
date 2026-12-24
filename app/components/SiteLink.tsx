@@ -3,8 +3,9 @@
 // The site's own Link. Next's Link loads every link in view, and every page
 // here is rendered per visitor, so each of those loads ran a function on the
 // server and brought back nothing a click could use. This one waits until
-// someone points at the link (mouse, finger or keyboard), then loads the whole
-// page, so the click opens it at once.
+// someone points at the link (mouse or keyboard), then loads the whole page, so
+// the click opens it at once. A finger points and clicks in one move, so a tap
+// just loads the page.
 import NextLink from 'next/link'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
 
@@ -46,7 +47,7 @@ export default function SiteLink({
       prefetch={ahead && pointed}
       onPointerEnter={(e) => {
         onPointerEnter?.(e)
-        point()
+        if (e.pointerType !== 'touch') point()
       }}
       onPointerLeave={(e) => {
         onPointerLeave?.(e)
