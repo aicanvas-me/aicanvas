@@ -64,7 +64,7 @@ const PREMIUM_GENERATED =
 // same folder. app/_lib/andromeda-pro/ is the public site's own code, not matched.
 const INJECTED_SYSTEM = /^design-systems\/andromeda-pro\//i
 const INJECTED_GENERATED =
-  /^app\/lib\/(andromeda-(v2|pro|pro-examples|pro-helpers|pro-brain-teaser|brain-teaser)|premium-build-info)\.generated\.(ts|tsx)$/i
+  /^app\/lib\/(andromeda-(v2|pro|pro-examples|pro-helpers|pro-brain-teaser|brain-teaser)|premium-build-info)\.generated(\.(ts|tsx)$|\/)/i
 // Inject's manifest stamp; brain bundles beside it are BRAIN_JSON below.
 const INJECTED_MANIFEST = /^registry-data\/_premium\.json$/i
 // Paid agent skill zips inject builds from the vault. Binary, so only this path check catches them.

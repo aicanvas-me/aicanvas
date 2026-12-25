@@ -28,7 +28,8 @@ import { HighlightedCodeView } from '../../../components/HighlightedCodeView'
 // which is why this page could not show Destructive at lg while the system page
 // could.
 import { MatrixPreview, MatrixSolo, matrixSectionHeading } from '../../../_lib/andromeda-pro/matrix/Matrix'
-import { SPEC_BY_SLUG, matrixId } from '../../../_lib/andromeda-pro/matrix'
+import { LAZY_SPECS } from '../../../_lib/andromeda-pro/matrix/lazy'
+import { matrixId, type MatrixSpec } from '../../../_lib/andromeda-pro/matrix/types'
 import { andromedaRegistrySlug } from '../../../_lib/andromeda-pro/andromeda-meta'
 import { tokens } from '../../../lib/andromeda-pro.generated'
 import { trackInstall } from '../../../lib/track-install'
@@ -108,8 +109,17 @@ const SOLO_HERO_CASE = 'Live'
 // during hydration, true after.
 const noopSubscribe = () => () => {}
 
-export function AndromedaComponentView({
+// The declaration loads with the page it belongs to (matrix/lazy.tsx), so the
+// view below always has it: the preview, the fullscreen preview and the
+// coverage chips all render from the same one.
+export function AndromedaComponentView(props: Props) {
+  const WithSpec = LAZY_SPECS[props.slug]
+  return WithSpec ? <WithSpec>{(spec) => <ComponentView {...props} spec={spec} />}</WithSpec> : <ComponentView {...props} />
+}
+
+function ComponentView({
   slug,
+  spec,
   name,
   description,
   related,
@@ -118,7 +128,7 @@ export function AndromedaComponentView({
   iconItems = [],
   remixPrompt = null,
   promptLocked = false,
-}: Props) {
+}: Props & { spec?: MatrixSpec }) {
   const { preferences } = useSession()
   // The registry slug is normally `andromeda-pro-<metaSlug>`. The exceptions are
   // pages renamed for the docs (table-basic, chart-radar and the rest), whose
@@ -129,9 +139,6 @@ export function AndromedaComponentView({
 
   // Signed in: the copied command carries the user's token. Signed out: plain @aicanvas.
   const userToken = useInstallToken()
-  // One lookup for the whole page: the preview, the fullscreen preview and the
-  // coverage chips all render from the same declaration.
-  const spec = SPEC_BY_SLUG[slug]
   const [tab, setTab] = useState<'preview' | 'code'>('preview')
   const [codeCopied, setCodeCopied] = useState(false)
   const [cliCopied, setCliCopied] = useState(false)

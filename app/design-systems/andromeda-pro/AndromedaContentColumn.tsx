@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { RailFooter } from '../../components/RailFooter'
+import { useSpecAhead } from '../../_lib/andromeda-pro/matrix/useSpecAhead'
 import { tokens } from '../../lib/andromeda-pro.generated'
 
 // Template leaf routes own the full viewport (sidebar + topbar are suppressed).
@@ -15,6 +16,7 @@ import { tokens } from '../../lib/andromeda-pro.generated'
 // `min-h-0` so the flex child can shrink below content and actually scroll).
 const TEMPLATE_LEAF_RE = /^\/design-systems\/[^/]+\/templates\/[^/]+/
 export function AndromedaContentColumn({ children }: { children: ReactNode }) {
+  useSpecAhead()
   const pathname = usePathname() ?? ''
   const isTemplate = TEMPLATE_LEAF_RE.test(pathname)
 
