@@ -14,7 +14,7 @@ vi.mock('next/dynamic', () => ({
 }))
 
 import { SPECS } from './index'
-import { LAZY_SPECS } from './lazy'
+import { LAZY_SPECS, LOAD_SPEC } from './lazy'
 
 it('has every component of the barrel, and nothing else', () => {
   expect(Object.keys(LAZY_SPECS).sort()).toEqual(SPECS.map((s) => s.slug).sort())
@@ -28,6 +28,11 @@ it('hands each slug its own declaration', async () => {
     provider({ children: (s) => { given = s; return null } })
     expect(given, spec.slug).toBe(spec)
   }
+})
+
+it('asks ahead for the same file the page will draw', async () => {
+  expect(Object.keys(LOAD_SPEC).sort()).toEqual(Object.keys(LAZY_SPECS).sort())
+  for (const spec of SPECS) expect(Object.values((await LOAD_SPEC[spec.slug]!()) as object), spec.slug).toContain(spec)
 })
 
 // One import from the components barrel must not bring the other components with
