@@ -79,7 +79,7 @@
     "googleapis": "^171.4.0",
     "jiti": "^2.6.1",
     "jsdom": "^29.1.1",
-    "playwright": "^1.59.1",
+    "playwright": "^1.66.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5",
