@@ -38,8 +38,17 @@ function Panel({ film, open, play, own, onOpen, onEnd, onPlaying }: {
   // A film loads the first time its panel opens, so a visitor pays only for what plays.
   const [used, setUsed] = useState(open && play)
   if (open && play && !used) setUsed(true)
+  // Whether the film shows over its poster. A closed panel forgets it, so a film opened
+  // again stays hidden until it is back at its own moment.
   const [started, setStarted] = useState(false)
+  if (!open && started) setStarted(false)
   useFilmRetry(ref, used ? film.src : null)
+
+  // Each opening starts at the film's own moment again.
+  useEffect(() => {
+    const video = ref.current
+    if (open && video && video.readyState > 0) video.currentTime = film.from
+  }, [open, film.from])
 
   useEffect(() => {
     const video = ref.current
@@ -48,12 +57,6 @@ function Panel({ film, open, play, own, onOpen, onEnd, onPlaying }: {
     if (open && play) void video.play().catch((error: Error) => { if (error.name === 'NotAllowedError') onPlaying(false) })
     else video.pause()
   }, [open, play, used, onPlaying])
-
-  // Each opening starts at the film's own moment again.
-  useEffect(() => {
-    const video = ref.current
-    if (open && video && video.readyState > 0) video.currentTime = film.from
-  }, [open, film.from])
 
   const onTime = () => {
     const video = ref.current
@@ -76,11 +79,12 @@ function Panel({ film, open, play, own, onOpen, onEnd, onPlaying }: {
             playsInline
             preload="metadata"
             aria-hidden
-            onPlaying={() => setStarted(true)}
+            onPlaying={(event) => { if (open && !event.currentTarget.seeking) setStarted(true) }}
+            onSeeked={() => { if (open) setStarted(true) }}
             onPlay={() => open && onPlaying(true)}
             onPause={() => open && onPlaying(false)}
             onTimeUpdate={onTime}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${open && started ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${started ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
       </div>

@@ -61,7 +61,7 @@
   .closedName { bottom: auto; top: 50%; left: 16px; writing-mode: horizontal-tb; transform: translateY(-50%); }
   .panel:not([data-open]) .shade { background: linear-gradient(to right, color-mix(in srgb, var(--color-sand-950) 80%, transparent), transparent 70%); }
   /* The name takes a larger share of a small film, so the shade reaches above it. */
-  .panel[data-open] .shade { background: linear-gradient(to top, color-mix(in srgb, var(--color-sand-950) 88%, transparent), color-mix(in srgb, var(--color-sand-950) 70%, transparent) 38%, transparent 78%); }
+  .panel[data-open] .shade { background: linear-gradient(to top, color-mix(in srgb, var(--color-sand-950) 80%, transparent), color-mix(in srgb, var(--color-sand-950) 60%, transparent) 38%, transparent 78%); }
   .openName { bottom: 14px; left: 16px; right: 16px; }
 }
 

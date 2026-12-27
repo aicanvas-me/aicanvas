@@ -71,6 +71,22 @@ describe('StyleReel', () => {
     expect(pressed()).toEqual(['C. line'])
   })
 
+  it('keeps a film opened again hidden until it is back at its own moment', () => {
+    const { container } = render(<StyleReel films={films} />)
+    const video = container.querySelector('video')!
+    const shown = () => video.className.includes('opacity-100')
+    fireEvent.playing(video)
+    expect(shown()).toBe(true)
+    fireEvent.click(screen.getByLabelText('B. line'))
+    expect(shown()).toBe(false)
+    fireEvent.click(screen.getByLabelText('A. line'))
+    Object.defineProperty(video, 'seeking', { value: true, configurable: true })
+    fireEvent.playing(video)
+    expect(shown()).toBe(false)
+    fireEvent.seeked(video)
+    expect(shown()).toBe(true)
+  })
+
   it('offers Play again when the browser refuses the next film', async () => {
     const { container } = render(<StyleReel films={films} />)
     fireEvent.play(container.querySelector('[data-open] video')!)
