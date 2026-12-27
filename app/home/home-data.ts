@@ -38,39 +38,38 @@ const WALL_SLUGS = [
 // are skipped.
 const HERO_ICON_NAMES = ['agent-skill', 'mcp-server', 'palette', 'sparkle', 'code', 'terminal']
 
-// The icon specimen's Line spread, in this order: navigation, actions, commerce,
-// media, agent work and data, so the coverage reads as a working set rather than
-// a sampler. 32 names fill four rows of eight; narrower panels show the first 24 or 16.
-const SPECIMEN_ICON_NAMES = [
-  'house', 'compass', 'layout-dashboard', 'layers', 'kanban', 'search', 'download',
-  'share', 'trash', 'pen', 'shopping-cart', 'credit-card', 'wallet', 'tag',
-  'play', 'music', 'video', 'image', 'mic', 'terminal', 'code',
-  'cpu', 'brain', 'bot', 'database', 'mail', 'message-circle-text', 'chart-line-up',
-  'calendar', 'bell', 'user', 'globe',
+// The 3D stage's ring, in this order, row by row from the top left. Sixteen
+// names fill it; the first also opens large in the middle.
+const STAGE_ICON_NAMES = [
+  'rocket', 'heart', 'camera', 'gem', 'headphones',
+  'bell', 'star',
+  'crown', 'gift',
+  'cloud-lightning', 'trophy',
+  'palette', 'gamepad-2', 'flame', 'planet', 'key',
 ]
 
 // The hero board's standalone column, in this order; the agent pulls the first.
 const BOARD_SLUGS = ['agent-plan', 'glass-ai-compose', '3d-gem-pricing-section', 'charging-widget']
 
 // A build without the icon source writes empty data (or none at all), so this
-// never throws: no markup means an empty Line card and fallback glyphs in the
-// icon workbench, not a broken homepage. One read feeds both the hero board and the icon section.
-async function getLineIcons(): Promise<{ heroIcons: HeroIcon[]; specimenIcons: SpecimenIcon[] }> {
+// never throws: no markup means an empty Line card and no 3D stage, not a
+// broken homepage. One read feeds both the hero board and the icon section.
+async function getLineIcons(): Promise<{ heroIcons: HeroIcon[]; stageIcons: SpecimenIcon[] }> {
   try {
     const markup = await readLineIcons()
     const pick = (names: string[]) =>
       names.flatMap((name) =>
         typeof markup[name] === 'string' && markup[name] ? [{ name, markup: markup[name] }] : [],
       )
-    return { heroIcons: pick(HERO_ICON_NAMES), specimenIcons: pick(SPECIMEN_ICON_NAMES) }
+    return { heroIcons: pick(HERO_ICON_NAMES), stageIcons: pick(STAGE_ICON_NAMES) }
   } catch {
-    return { heroIcons: [], specimenIcons: [] }
+    return { heroIcons: [], stageIcons: [] }
   }
 }
 
 export async function getHomeData() {
   const total = COMPONENT_META.length
-  const [pulls, { heroIcons, specimenIcons }] = await Promise.all([getRegistryPulls(), getLineIcons()])
+  const [pulls, { heroIcons, stageIcons }] = await Promise.all([getRegistryPulls(), getLineIcons()])
   const iconCount = Array.isArray(icons) ? icons.length : 0
   // The free MIT standalones: everything not badged Premium.
   const freeTotal = COMPONENT_META.filter((c) => c.badge !== 'Premium').length
@@ -98,5 +97,5 @@ export async function getHomeData() {
     return c ? [{ slug, name: c.name, premium: c.badge === 'Premium', kind: kind === 'Blocks' ? 'Block' : kind }] : []
   })
 
-  return { total, freeTotal, pulls, templates, wall, heroIcons, specimenIcons, iconCount, boardPieces }
+  return { total, freeTotal, pulls, templates, wall, heroIcons, stageIcons, iconCount, boardPieces }
 }

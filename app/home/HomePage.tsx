@@ -27,7 +27,7 @@ import {
 import { TemplateDeck, type DeckTemplate } from './TemplateDeck'
 import { ComponentWall, type WallItem } from './ComponentWall'
 import type { SpecimenIcon } from './section-types'
-import { IconsSection, IconsSkillSection } from './launch-sections'
+import { IconsSection, VideoSkillSection } from './launch-sections'
 import { HeroBoard, type BoardPiece, type BoardSystem, type HeroIcon } from './HeroBoard'
 import { AgentInstall } from './AgentInstall'
 import { StickerFaq } from './StickerFaq'
@@ -48,8 +48,8 @@ interface Props {
   wall: WallItem[]
   /** The hero board's Line icons (markup); empty in a build without the icon source. */
   heroIcons: HeroIcon[]
-  /** The icon section's Line spread (markup); empty in a build without the icon source. */
-  specimenIcons: SpecimenIcon[]
+  /** The 3D stage's icons (markup); empty in a build without the icon source. */
+  stageIcons: SpecimenIcon[]
   /** Every icon in the set; 0 in a build without the icon source. */
   iconCount: number
   /** The hero board's standalone cards. */
@@ -95,11 +95,11 @@ export function HomePage({
   templates,
   wall,
   heroIcons,
-  specimenIcons,
+  stageIcons,
   iconCount,
   boardPieces,
 }: Props) {
-  const sectionProps = { iconCount, lineIcons: specimenIcons }
+  const sectionProps = { iconCount, showIcons: stageIcons }
   // Everything installable, counted from source so it can never drift from
   // reality: standalones (`total`, premium included) + the Andromeda
   // design-system components and templates, which live in their own registry.
@@ -382,11 +382,11 @@ export function HomePage({
         </div>
 
         <div className="mx-auto max-w-4xl">
-          <WireIcons target={PREMIUM ? 'home-icons-skill-section' : 'home-icons-section'} />
+          <WireIcons target={PREMIUM ? 'home-video-section' : 'home-icons-section'} />
         </div>
 
-        {/* ── The icon skill, then the icon set, above the Andromeda chapter ── */}
-        {PREMIUM && <IconsSkillSection />}
+        {/* ── The video skill, then the icon set, above the Andromeda chapter ── */}
+        {PREMIUM && <VideoSkillSection />}
         <IconsSection {...sectionProps} />
 
         {/* ── The Andromeda chapter: the system, its Brain, then its screens ── */}
