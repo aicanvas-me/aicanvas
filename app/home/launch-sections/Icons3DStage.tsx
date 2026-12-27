@@ -52,8 +52,8 @@ export function Icons3DStage({ icons }: { icons: SpecimenIcon[] }) {
   useEffect(() => {
     const field = fieldRef.current!
     let alive = true
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
       near.disconnect()
       load3D()
         .then(async (loaded) => {
@@ -67,7 +67,7 @@ export function Icons3DStage({ icons }: { icons: SpecimenIcon[] }) {
       // rootMargin grows the root only, so the root is the page's own scroller
     }, { root: field.closest('[data-owns-scroll]'), rootMargin: '600px 0px' })
     near.observe(field)
-    const inView = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.4 })
+    const inView = new IntersectionObserver((entries) => setSeen(entries[entries.length - 1].isIntersecting), { threshold: 0.4 })
     inView.observe(field)
     return () => {
       alive = false

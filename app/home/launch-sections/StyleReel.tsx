@@ -44,9 +44,10 @@ function Panel({ film, open, play, own, onOpen, onEnd, onPlaying }: {
   useEffect(() => {
     const video = ref.current
     if (!video || !used) return
-    if (open && play) void video.play().catch(() => {})
+    // The browser may refuse a film that no tap started; the button then has to offer Play.
+    if (open && play) void video.play().catch((error: Error) => { if (error.name === 'NotAllowedError') onPlaying(false) })
     else video.pause()
-  }, [open, play, used])
+  }, [open, play, used, onPlaying])
 
   // Each opening starts at the film's own moment again.
   useEffect(() => {
@@ -79,7 +80,7 @@ function Panel({ film, open, play, own, onOpen, onEnd, onPlaying }: {
             onPlay={() => open && onPlaying(true)}
             onPause={() => open && onPlaying(false)}
             onTimeUpdate={onTime}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${started ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${open && started ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
       </div>
@@ -112,8 +113,8 @@ export function StyleReel({ films, children }: { films: ReelFilm[]; children?: R
   useEffect(() => {
     let inView = false
     const sync = () => setSeen(inView && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting
+    const observer = new IntersectionObserver((entries) => {
+      inView = entries[entries.length - 1].isIntersecting
       sync()
     }, { threshold: 0.35 })
     observer.observe(root.current!)
@@ -127,9 +128,10 @@ export function StyleReel({ films, children }: { films: ReelFilm[]; children?: R
   // Play inside the tap itself: Safari in Low Power Mode refuses a play() started later.
   const toggle = () => {
     const video = root.current?.querySelector<HTMLVideoElement>('[data-open] video')
-    setWanted(!playing)
-    if (playing) video?.pause()
-    else void video?.play().catch(() => {})
+    const go = !video || video.paused
+    setWanted(go)
+    if (go) void video?.play().catch(() => {})
+    else video.pause()
   }
 
   return (

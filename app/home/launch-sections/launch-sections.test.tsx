@@ -71,6 +71,17 @@ describe('StyleReel', () => {
     expect(pressed()).toEqual(['C. line'])
   })
 
+  it('offers Play again when the browser refuses the next film', async () => {
+    const { container } = render(<StyleReel films={films} />)
+    fireEvent.play(container.querySelector('[data-open] video')!)
+    expect(screen.getByLabelText('Pause the films')).toBeTruthy()
+    play.mockRejectedValueOnce(new DOMException('no tap', 'NotAllowedError'))
+    await act(async () => finish(container))
+    play.mockClear()
+    fireEvent.click(screen.getByLabelText('Play the films'))
+    expect(play).toHaveBeenCalledTimes(1)
+  })
+
   it('loads and plays nothing by itself with reduced motion', () => {
     reduced = true
     const { container } = render(<StyleReel films={films} />)
