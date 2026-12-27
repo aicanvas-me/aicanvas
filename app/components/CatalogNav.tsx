@@ -196,13 +196,6 @@ function NewChip() {
   return <SystemTierChip tier="new" className="!py-0.5 !pr-[5.5px] !text-[9px] !leading-[12px]" />
 }
 
-const NEW_PRO_TEMPLATES = new Set(['city-operations', 'ai-chat', 'fintech-landing'])
-const NEW_PRO_COMPONENTS = new Set([
-  'select',
-  'orb', 'strength-meter', 'artifact', 'collapsible', 'combobox', 'cube', 'item', 'message',
-  'popover', 'prompt-input', 'skeleton', 'suggestion', 'tool', 'accordion', 'bento-grid', 'footer',
-  'logo-cloud', 'marquee', 'navbar', 'payment-card', 'pricing-card', 'section-heading', 'stepper', 'tabs',
-])
 const NEW_COMPONENTS = new Set([
   'ai-report', 'context-window-meter', 'confidence-score', 'saved-memory', 'error-state',
   'comparison-table', 'task-queue', 'terminal',
@@ -427,7 +420,6 @@ function SystemSections({
           >
             {/* The sr-only word folds "Premium" into the link's accessible name. */}
             {system.tier === 'pro' && <span className="sr-only">Premium</span>}
-            {system.tier === 'pro' && NEW_PRO_TEMPLATES.has(t.slug) && <NewChip />}
           </CatalogRow>
         ))}
       </Section>
@@ -439,9 +431,7 @@ function SystemSections({
             label={c.name}
             active={pathname === `${root}/${c.slug}`}
             onNavigate={onNavigate}
-          >
-            {system.tier === 'pro' && NEW_PRO_COMPONENTS.has(c.slug) && <NewChip />}
-          </CatalogRow>
+          />
         ))}
       </Section>
     </>
