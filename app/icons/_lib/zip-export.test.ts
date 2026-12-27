@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { buildSvg } from './svg'
-import { iconComponentName, iconFileName, takesStroke } from './icon-utils'
+import { HAS_3D, iconComponentName, iconFileName, takesStroke } from './icon-utils'
 import { buildAllStylesZip, buildIconZip, zipFileName, type IconZipInput } from './zip-export'
 
 const MARKUP = {
@@ -141,7 +141,7 @@ describe('buildIconZip', () => {
     expect(readme).not.toContain('IconBase')
   })
 
-  it('puts every style in one React file, with both runtimes and an import line per style', async () => {
+  it.runIf(HAS_3D)('puts every style in one React file, with both runtimes and an import line per style', async () => {
     const react = (style: IconZipInput['style'], base: string) =>
       input({ style, format: 'react', react: { base, files: Object.fromEntries(['alpha', 'beta'].map((name) => [`${iconFileName(name, style)}.tsx`, `${name} ${style}\n`])) } })
     const files = unzip(await buildAllStylesZip([react('line', 'flat\n'), react('solid', 'flat\n'), react('3d', 'runtime\n')]))

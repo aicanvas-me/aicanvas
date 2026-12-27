@@ -17,7 +17,7 @@ afterEach(() => {
 function renderTile() {
   const { container } = render(
     <IconTile
-      icon={{ name: 'arrow-right', category: 'arrows', isNew: false }}
+      icon={{ name: 'arrow-right', category: 'arrows' }}
       markup='<path d="M4 12h16" />'
       size={24}
       weight="regular"
@@ -53,10 +53,19 @@ describe('a 3D tile', () => {
   const look = { size: 48, weight: 'regular', colour: '#F4F4FA', exportColour: null, exportSize: 48, style: '3d', depth: { gradient: null } } as unknown as TileLook
   const tile = (value: TileLook, markup = LINE) => (
     <TileLookContext.Provider value={value}>
-      <IconTile icon={{ name: 'arrow-right', category: 'arrows', isNew: false }} markup={markup} />
+      <IconTile icon={{ name: 'arrow-right', category: 'arrows' }} markup={markup} />
     </TileLookContext.Provider>
   )
   const hover = (container: HTMLElement) => fireEvent.pointerEnter(container.querySelector('[data-icon-tile]')!, { pointerType: 'mouse' })
+
+  it('carries the New dot, and loses it in every flat style', () => {
+    const { container, rerender } = render(tile(look))
+    expect(container.querySelector('[data-icon-new]')).toBeTruthy()
+    for (const style of ['line', 'duotone', 'solid', 'solid-duotone'] as const) {
+      rerender(tile({ ...look, style }))
+      expect(container.querySelector('[data-icon-new]')).toBeNull()
+    }
+  })
 
   it('saves once for two quick clicks', async () => {
     const { container } = render(tile(look))

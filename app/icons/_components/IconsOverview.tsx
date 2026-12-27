@@ -389,11 +389,13 @@ export function IconsOverview({
             <span><strong className="font-bold text-sand-900 dark:text-sand-50">{icons.length}</strong> icons</span>
             <span><strong className="font-bold text-sand-900 dark:text-sand-50">{ICON_STYLES.length}</strong> styles</span>
             <span><strong className="font-bold text-sand-900 dark:text-sand-50">{ICON_CATEGORIES.length}</strong> categories</span>
-            {/* The key to the purple dot a new icon carries in the grid. */}
-            <span className="inline-flex items-center gap-1.5">
-              <i aria-hidden className="size-1.5 rounded-full bg-new" />
-              <span><strong className="font-bold text-sand-900 dark:text-sand-50">{icons.filter((icon) => icon.isNew).length}</strong> new</span>
-            </span>
+            {/* The key to the purple dot every 3D icon carries in the grid. */}
+            {in3D && (
+              <span className="inline-flex items-center gap-1.5">
+                <i aria-hidden className="size-1.5 rounded-full bg-new" />
+                <span><strong className="font-bold text-sand-900 dark:text-sand-50">{icons.length}</strong> new</span>
+              </span>
+            )}
           </div>
           {/* The install row shares the toolbar's edges and its 40px height, and
               its terminal glyph sits on the search glyph's line below. */}

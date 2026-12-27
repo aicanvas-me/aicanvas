@@ -7,7 +7,7 @@ export type IconMeta = {
   isNew: boolean
 }
 
-export type IconGridMeta = Pick<IconMeta, 'name' | 'category' | 'isNew'>
+export type IconGridMeta = Pick<IconMeta, 'name' | 'category'>
 
 export type IconStyle = 'line' | 'duotone' | 'solid' | 'solid-duotone' | '3d'
 export type IconMarkupMap = Record<string, string>

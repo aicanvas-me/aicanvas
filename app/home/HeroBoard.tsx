@@ -41,7 +41,6 @@ export type BoardSystem = {
   slug: string
   name: string
   premium: boolean
-  isNew: boolean
   components: number
   templates: number
 }
@@ -223,12 +222,7 @@ function Board({
                 title={s.name}
                 meta={`${s.components} components, ${s.templates} templates`}
                 delay={land(0, row)}
-                tags={
-                  <>
-                    <Tier premium={s.premium} />
-                    {s.isNew ? <Tag tone="new">New</Tag> : null}
-                  </>
-                }
+                tags={<Tier premium={s.premium} />}
               />
             ))}
           </Column>
@@ -381,10 +375,9 @@ function Glyphs({ children }: { children: ReactNode }) {
 const TONES = {
   premium: 'border-premium/30 text-premium',
   free: 'border-free/30 text-free',
-  new: 'border-new/30 text-new',
   plain: `border-sand-200 dark:border-sand-800 ${MUTED}`,
 }
-const DOTS = { premium: 'bg-premium', free: 'bg-free', new: 'bg-new', plain: '' }
+const DOTS = { premium: 'bg-premium', free: 'bg-free', plain: '' }
 
 function Tag({ tone = 'plain', children }: { tone?: keyof typeof TONES; children: ReactNode }) {
   return (
