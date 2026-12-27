@@ -104,7 +104,7 @@ export const IconTile = memo(function IconTile({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
     >
-      {icon.isNew && <i data-icon-new="" role="img" aria-label="New" />}
+      <NewDot own={own} />
       {/* In-app navigation keeps the section's look (lib/settings-store) and
           opens the icon page already in it; no prefetch for 800 tiles. */}
       <Link href={href} prefetch={false} data-icon-link="" aria-label={`Open ${icon.name} details`}>
@@ -119,6 +119,11 @@ export const IconTile = memo(function IconTile({
     </div>
   )
 })
+
+// 3D is the new style, so its icons all carry the dot and the flat ones none.
+function NewDot({ own }: { own: TileLook | null }) {
+  return useLook(own).style === '3d' ? <i data-icon-new="" aria-hidden /> : null
+}
 
 function TileIcon({ markup, own }: { markup: string; own: TileLook | null }) {
   const { size, weight, colour, style, depth } = useLook(own)

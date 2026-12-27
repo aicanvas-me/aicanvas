@@ -17,7 +17,9 @@ vi.mock('@/app/icons/_components/Stage3D', async () => {
 })
 
 import { GRADIENTS } from '@/app/icons/_lib/gradients'
-import { Icons3DStage } from './Icons3DStage'
+import { HAS_3D } from '@/app/icons/_lib/icon-utils'
+import { storedSettings } from '@/app/icons/_lib/settings-store'
+import { Explore3DLink, Icons3DStage } from './Icons3DStage'
 import { StyleReel } from './StyleReel'
 
 const media = (reduced: boolean) => ({ matches: reduced, addEventListener: () => {}, removeEventListener: () => {} })
@@ -118,5 +120,13 @@ describe('Icons3DStage', () => {
     expect(screen.queryByTestId('large')).toBeNull()
     expect(document.querySelectorAll('svg path').length).toBeGreaterThanOrEqual(17)
     expect(screen.queryByLabelText('Gold colours')).toBeNull()
+  })
+})
+
+describe('Explore3DLink', () => {
+  it.runIf(HAS_3D)('has the library open in 3D', () => {
+    render(<Explore3DLink className="" />)
+    fireEvent.click(screen.getByRole('link'))
+    expect(storedSettings().style).toBe('3d')
   })
 })

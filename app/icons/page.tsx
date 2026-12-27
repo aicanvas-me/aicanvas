@@ -32,7 +32,7 @@ export default async function IconsPage({
 
   return (
     <IconsOverview
-      icons={filtered.map(({ name, category: iconCategory, isNew }) => ({ name, category: iconCategory, isNew }))}
+      icons={filtered.map(({ name, category: iconCategory }) => ({ name, category: iconCategory }))}
       lineIcons={lineIcons}
       loadFullLine={!category}
       category={category}

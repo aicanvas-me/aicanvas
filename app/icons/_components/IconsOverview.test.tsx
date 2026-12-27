@@ -88,7 +88,7 @@ describe('overview bulk install', () => {
 })
 
 describe('overview search', () => {
-  const icons = ['arrow-right', 'arrow-left', 'circle-arrow-right', 'heart'].map((name) => ({ name, category: 'arrows' as const, isNew: false }))
+  const icons = ['arrow-right', 'arrow-left', 'circle-arrow-right', 'heart'].map((name) => ({ name, category: 'arrows' as const }))
   it.each([
     ['Arrow Right', ['arrow-right', 'circle-arrow-right']],
     ['arrow-left', ['arrow-left']],
