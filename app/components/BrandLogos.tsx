@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 
-// The icon set draws no brand marks, so the two the site links to live here.
+// The icon set draws no brand marks, so the ones the site links to live here.
 type LogoProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { size?: number | string }
 
 export function GithubLogo({ size = 24, ...rest }: LogoProps) {
@@ -15,6 +15,20 @@ export function XLogo({ size = 24, ...rest }: LogoProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden {...rest}>
       <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
+  )
+}
+
+// In its own colours, the one form the brand is drawn in.
+export function CookiesLogo({ size = 24, ...rest }: LogoProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden {...rest}>
+      <path
+        d="M6 5.97403C6 5.94635 5.99971 5.91875 5.99915 5.89121C8.15862 5.52924 9.92706 4.01379 10.6493 2C14.7639 2.33051 18 5.77435 18 9.97403C18 14.3923 14.4183 17.974 10 17.974C5.58172 17.974 2 14.3923 2 9.97403C4.20914 9.97403 6 8.18317 6 5.97403Z"
+        fill="#5650E0"
+      />
+      <rect x="14" y="7.02734" width="2" height="6" rx="1" fill="white" />
+      <rect x="9" y="6.97266" width="2" height="6" rx="1" fill="white" />
     </svg>
   )
 }
