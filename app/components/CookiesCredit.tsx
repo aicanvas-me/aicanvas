@@ -9,7 +9,7 @@ import { CookiesLogo } from './BrandLogos'
 // the whole line. noopener without noreferrer, so CookiesForAI can see the
 // visit came from here.
 export function CookiesCredit() {
-  // The cancellation page (§ 312k BGB) carries nothing beside its own job.
+  // Left off the cancellation page (§ 312k BGB).
   if (usePathname() === '/kuendigen') return null
 
   return (
@@ -22,7 +22,7 @@ export function CookiesCredit() {
           target="_blank"
           rel="noopener"
           onClick={() => track('Cookies Credit Click', {})}
-          className="rounded-sm text-sand-900 underline decoration-transparent underline-offset-2 transition-colors after:absolute after:-inset-2 group-hover:decoration-sand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-sand-100 dark:group-hover:decoration-sand-500"
+          className="rounded-sm text-sand-900 underline decoration-transparent underline-offset-2 transition-colors after:absolute after:-inset-2 group-hover:decoration-sand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 dark:text-sand-100 dark:group-hover:decoration-sand-500"
         >
           CookiesForAI
         </a>

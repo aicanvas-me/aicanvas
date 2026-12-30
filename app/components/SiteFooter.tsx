@@ -62,8 +62,8 @@ export function SiteFooter() {
       <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
         {COLUMNS.map(({ title, links }) => (
           <div key={title}>
-            <p className="font-semibold text-sand-900 dark:text-sand-50">{title}</p>
-            <ul className="mt-3 space-y-2.5">
+            <p id={`footer-${title}`} className="font-semibold text-sand-900 dark:text-sand-50">{title}</p>
+            <ul aria-labelledby={`footer-${title}`} className="mt-3 space-y-2.5">
               {links.map(([label, href]) => (
                 <li key={href}>
                   {href.startsWith('/') ? (
