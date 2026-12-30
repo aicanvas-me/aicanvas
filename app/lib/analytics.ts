@@ -37,6 +37,7 @@ type EventMap = {
    *  earned. The pill only sends people to /pricing. */
   'Offer Banner Click': Record<string, never>
   'Product Hunt Badge Click': Record<string, never>
+  'Cookies Credit Click': Record<string, never>
   'Offer Code Copy': { place: 'note' | 'lifetime-card' | 'checkout'; ok: boolean }
 }
 
@@ -61,6 +62,7 @@ export const BEACON_EVENTS = [
   'Sign Up',
   'Search',
   'Product Hunt Badge Click',
+  'Cookies Credit Click',
   'Offer Code Copy',
   'MCP Token Copy',
   'Manage Subscription Open',
